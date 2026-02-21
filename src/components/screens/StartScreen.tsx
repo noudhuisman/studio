@@ -3,7 +3,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Cookie, Play } from "lucide-react";
+import { Cookie, Play, Bot } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
@@ -18,13 +18,13 @@ export default function StartScreen() {
             <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
                 <Cookie size={48} />
             </div>
-          <CardTitle className="font-headline text-4xl">Welkom bij PensioenMeester</CardTitle>
-          <CardDescription className="text-base">
+          <CardTitle className="font-headline text-3xl">Welkom bij PensioenMeester</CardTitle>
+          <CardDescription className="text-sm">
             De simulatie voor het bestuur van {gameState.fundName}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord. Bent u klaar om de toekomst van pensioen te beheren?
           </p>
 
@@ -38,7 +38,7 @@ export default function StartScreen() {
                 <div>
                   <RadioGroupItem value="AI" id="ai-mode" className="sr-only" />
                   <Label htmlFor="ai-mode" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
-                    <Cookie className="mb-3 h-6 w-6" />
+                    <Bot className="mb-3 h-6 w-6" />
                     AI Gestimuleerd
                   </Label>
                 </div>

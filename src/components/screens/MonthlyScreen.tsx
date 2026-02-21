@@ -37,7 +37,7 @@ const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, va
                 {icon}
             </CardHeader>
             <CardContent>
-                <div className="text-xl font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
+                <div className="text-lg font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
                 {change !== undefined && (
                     <p className={`text-xs ${changeColor} flex items-center`}>
                         <ChangeIcon className="h-4 w-4 mr-1" />

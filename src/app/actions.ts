@@ -3,9 +3,16 @@
 import { generateInitialFundSetupReport } from '@/ai/flows/generate-initial-fund-setup-report';
 import { generateMonthlyScenario, type GenerateMonthlyScenarioInput } from '@/ai/flows/generate-monthly-scenario';
 import { handleRegulatoryInteraction, type HandleRegulatoryInteractionInput, type GameContext } from '@/ai/flows/handle-regulatory-interaction';
+import { ScenarioMode } from '@/lib/types';
+import { getRandomRiskReport } from '@/lib/risk-reports';
 
-export async function getInitialReportAction() {
+export async function getInitialReportAction(mode: ScenarioMode) {
   try {
+    if (mode === 'Predefined') {
+        await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
+        const report = getRandomRiskReport();
+        return { success: true, data: report };
+    }
     const report = await generateInitialFundSetupReport({});
     return { success: true, data: report };
   } catch (error) {

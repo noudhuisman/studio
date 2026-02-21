@@ -19,7 +19,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
              <div className="p-2 rounded-lg bg-primary/20 text-primary">
                 <Cookie size={24}/>
              </div>
-             <h1 className="font-semibold text-lg text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
+             <h1 className="font-semibold text-base text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -55,7 +55,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
             <div>
-                <h2 className="font-semibold text-lg">{title}</h2>
+                <h2 className="font-semibold text-base">{title}</h2>
                 <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
           </div>

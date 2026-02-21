@@ -29,18 +29,18 @@ export default function FinalScreen() {
                         <div className="p-4 rounded-full bg-accent/20 text-accent mb-4">
                             <Trophy size={48} />
                         </div>
-                        <CardTitle className="font-bold text-4xl">Jaar Afgesloten</CardTitle>
-                        <CardDescription className="text-base">
+                        <CardTitle className="font-bold text-3xl">Jaar Afgesloten</CardTitle>
+                        <CardDescription className="text-sm">
                             Uw prestatie als bestuur van {gameState.fundName}.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                             <p className="text-6xl font-bold text-primary">{finalScore}</p>
+                             <p className="text-5xl font-bold text-primary">{finalScore}</p>
                              <p className="text-muted-foreground">Eindscore</p>
                         </div>
                         
-                        <p className="text-lg">{getPerformanceMessage()}</p>
+                        <p className="text-base">{getPerformanceMessage()}</p>
 
                         <div className="text-left bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
                             <h4 className="font-semibold">Score Overzicht</h4>

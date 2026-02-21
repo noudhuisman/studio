@@ -38,7 +38,7 @@ const formSchema = z.object({
 });
 
 export default function SetupScreen() {
-  const { setFundSettings } = useGame();
+  const { gameState, setFundSettings } = useGame();
   const [initialReport, setInitialReport] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export default function SetupScreen() {
 
   useEffect(() => {
     async function fetchReport() {
-      const result = await getInitialReportAction();
+      const result = await getInitialReportAction(gameState.scenarioMode);
       if (result.success) {
         setInitialReport(result.data);
       } else {
@@ -78,7 +78,7 @@ export default function SetupScreen() {
       setIsLoading(false);
     }
     fetchReport();
-  }, []);
+  }, [gameState.scenarioMode]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setFundSettings(values);
@@ -226,7 +226,7 @@ export default function SetupScreen() {
                 <CardContent className="grid md:grid-cols-2 gap-8">
                     <div className="space-y-4">
                         <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
-                        {isLoading && <Loader text="AI-rapport wordt gegenereerd..." />}
+                        {isLoading && <Loader text={gameState.scenarioMode === 'AI' ? "AI-rapport wordt gegenereerd..." : "Rapport wordt geladen..."} />}
                         {error && <p className="text-destructive">{error}</p>}
                         {initialReport && <div className="p-4 border rounded-lg bg-background/50 max-h-[60vh] overflow-y-auto"><MarkdownReport content={initialReport} /></div>}
                     </div>
