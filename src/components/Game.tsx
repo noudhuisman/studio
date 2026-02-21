@@ -1,0 +1,39 @@
+"use client";
+
+import { useGame } from '@/contexts/GameContext';
+import StartScreen from '@/components/screens/StartScreen';
+import SetupScreen from '@/components/screens/SetupScreen';
+import MonthlyScreen from './screens/MonthlyScreen';
+import FinalScreen from './screens/FinalScreen';
+import GameOverScreen from './screens/GameOverScreen';
+import { RegulatoryModal } from './RegulatoryModal';
+
+export default function Game() {
+  const { gameState } = useGame();
+
+  const renderScreen = () => {
+    if (gameState.round === 0) {
+      return <StartScreen />;
+    }
+    if (gameState.round === 1) {
+      return <SetupScreen />;
+    }
+    if (gameState.round >= 2 && gameState.round <= 13) {
+      return <MonthlyScreen />;
+    }
+    if (gameState.round === 14) {
+      return <FinalScreen />;
+    }
+    if (gameState.round === 15) {
+      return <GameOverScreen />;
+    }
+    return <StartScreen />;
+  };
+
+  return (
+    <>
+      {renderScreen()}
+      <RegulatoryModal />
+    </>
+  );
+}

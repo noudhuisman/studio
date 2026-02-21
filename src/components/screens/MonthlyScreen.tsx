@@ -1,0 +1,209 @@
+"use client"
+
+import React, { useEffect, useState, useMemo } from 'react';
+import { useGame } from '@/contexts/GameContext';
+import { GameLayout } from '../GameLayout';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Loader } from '../ui/loader';
+import { getMonthlyScenarioAction } from '@/app/actions';
+import { GenerateMonthlyScenarioInput, GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
+import { FundSettings } from '@/lib/types';
+import { ArrowDown, ArrowUp, BarChart, Building, Minus, Users, Wallet } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Button } from '../ui/button';
+import { Textarea } from '../ui/textarea';
+
+const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, value: string, change?: number, icon: React.ReactNode, unit?: string }) => {
+    const isPositive = change !== undefined && change >= 0;
+    const changeColor = change === undefined ? '' : isPositive ? 'text-green-500' : 'text-red-500';
+    const ChangeIcon = change === undefined ? Minus : isPositive ? ArrowUp : ArrowDown;
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">{title}</CardTitle>
+                {icon}
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{value}{unit}</div>
+                {change !== undefined && (
+                    <p className={`text-xs ${changeColor} flex items-center`}>
+                        <ChangeIcon className="h-4 w-4 mr-1" />
+                        {change > 0 && '+'}{change}{unit}
+                    </p>
+                )}
+            </CardContent>
+        </Card>
+    )
+}
+
+
+export default function MonthlyScreen() {
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion } = useGame();
+    const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [decision, setDecision] = useState("");
+
+    const currentRound = gameState.round;
+
+    const roundData = useMemo(() => {
+        const report = gameState.monthlyReports[currentRound - 2];
+        return {
+            hasData: !!report,
+            report,
+        };
+    }, [currentRound, gameState.monthlyReports]);
+
+
+    useEffect(() => {
+        if (roundData.hasData) {
+            setScenario(roundData.report);
+            setIsLoading(false);
+            return;
+        }
+
+        async function fetchScenario() {
+            if (!gameState.fundSettings) {
+                setError("Fondsinstellingen niet gevonden.");
+                setIsLoading(false);
+                return;
+            }
+
+            const settings = gameState.fundSettings as FundSettings;
+            const previousReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
+
+            const input: GenerateMonthlyScenarioInput = {
+                currentRound: currentRound,
+                previousFundStateSummary: previousReport ? JSON.stringify(previousReport) : "Eerste ronde, geen vorige staat.",
+                pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
+                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}`,
+                riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
+                communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`
+            };
+
+            setIsLoading(true);
+            const result = await getMonthlyScenarioAction(input);
+            if (result.success && result.data) {
+                setScenario(result.data);
+                addMonthlyReport(result.data);
+                addHistoryEvent({
+                    title: `Maandrapportage Ronde ${currentRound}`,
+                    description: result.data.eventDescription,
+                    type: 'report'
+                })
+                if (result.data.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
+                    openRegulatoryQuestion({body: 'DNB', question: result.data.dnbFeedback})
+                }
+                if (result.data.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
+                    openRegulatoryQuestion({body: 'AFM', question: result.data.afmFeedback})
+                }
+            } else {
+                setError(result.error);
+            }
+            setIsLoading(false);
+        }
+
+        fetchScenario();
+    }, [currentRound, roundData.hasData]);
+    
+    const handleNextRound = () => {
+        addHistoryEvent({
+            title: `Besluit Ronde ${currentRound}`,
+            description: decision || "Geen specifieke actie ondernomen.",
+            type: 'decision'
+        });
+        advanceRound();
+        setDecision("");
+    }
+
+    if (isLoading) {
+        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="AI genereert marktontwikkelingen en deelnemersgedrag..." /></GameLayout>
+    }
+
+    if (error) {
+        return <GameLayout title="Fout" subtitle="Er is iets misgegaan"><p className="text-destructive">{error}</p></GameLayout>
+    }
+
+    if (!scenario) {
+        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Geen data"><p>Kon scenario niet laden.</p></GameLayout>
+    }
+
+    return (
+        <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
+            <div className="space-y-6">
+                <div>
+                    <h3 className="text-xl font-headline mb-4">Markt & Economie</h3>
+                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                            <StatCard key={asset} title={`Rendement ${asset}`} value={(value * 100).toFixed(2)} unit="%" icon={<BarChart className="text-muted-foreground h-4 w-4" />} />
+                        ))}
+                         <StatCard title="Renteverandering" value={(scenario.marketConditions.interestRateChange * 100).toFixed(2)} unit="%" icon={<Wallet className="text-muted-foreground h-4 w-4" />} />
+                    </div>
+                    <p className="text-muted-foreground mt-4 text-sm">{scenario.marketConditions.generalMarketDevelopments}</p>
+                </div>
+                 <div>
+                    <h3 className="text-xl font-headline mb-4">Fondspopulatie</h3>
+                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+                        <StatCard title="Deelnemers" value="" change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
+                        <StatCard title="Werkgevers" value="" change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="text-xl font-headline mb-4">Deelnemersgedrag</h3>
+                    <Card>
+                        <CardContent className="pt-6">
+                            <p className="font-semibold">Algemeen Sentiment:</p>
+                            <p className="text-muted-foreground mb-4">{scenario.participantBehavior.generalSentiment}</p>
+                            <p className="font-semibold">Specifieke Incidenten:</p>
+                            <ul className="list-disc pl-5 text-muted-foreground">
+                               {scenario.participantBehavior.specificIncidents.map((incident, i) => <li key={i}>{incident}</li>)}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="space-y-4">
+                     {(scenario.dnbFeedback && scenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") && (
+                        <Alert>
+                            <AlertTitle>Bericht van DNB</AlertTitle>
+                            <AlertDescription>{scenario.dnbFeedback}</AlertDescription>
+                        </Alert>
+                    )}
+                    {(scenario.afmFeedback && scenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") && (
+                        <Alert>
+                            <AlertTitle>Bericht van AFM</AlertTitle>
+                            <AlertDescription>{scenario.afmFeedback}</AlertDescription>
+                        </Alert>
+                    )}
+                </div>
+
+                <div>
+                    <h3 className="text-xl font-headline mb-4">Uw Besluit als Bestuur</h3>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Communicatie Actieplan</CardTitle>
+                            <CardDescription>Wat communiceert u deze maand naar de deelnemers en werkgevers, gebaseerd op de bovenstaande gebeurtenissen?</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <Textarea 
+                                value={decision}
+                                onChange={(e) => setDecision(e.target.value)}
+                                placeholder="Beschrijf hier kort en bondig uw communicatie actie(s)..." 
+                                rows={4}
+                            />
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="flex justify-end">
+                    <Button size="lg" onClick={handleNextRound}>
+                        Maand Afsluiten & Naar Ronde {currentRound + 1}
+                    </Button>
+                </div>
+
+            </div>
+        </GameLayout>
+    )
+}

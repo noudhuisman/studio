@@ -1,0 +1,95 @@
+'use server';
+/**
+ * @fileOverview A Genkit flow for generating monthly environmental factors for the PensioenMeester game.
+ *
+ * - generateMonthlyScenario - A function that generates a monthly report with new environmental factors, market conditions, and participant behavior.
+ * - GenerateMonthlyScenarioInput - The input type for the generateMonthlyScenario function.
+ * - GenerateMonthlyScenarioOutput - The return type for the generateMonthlyScenario function.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+
+// Input Schema
+const GenerateMonthlyScenarioInputSchema = z.object({
+  currentRound: z.number().describe('The current round number (1-13).'),
+  previousFundStateSummary: z.string().describe('A summary of the pension fund\'s state and decisions from the previous month. This helps the AI generate contextually relevant scenarios.'),
+  pensionGoalSummary: z.string().describe('A summary of the pension fund\'s main goal.'),
+  financialSetupSummary: z.string().describe('A summary of the pension fund\'s financial setup (e.g., SPR/FPR, premium height, long-term risk management).'),
+  riskAttitudeAndInvestmentPolicySummary: z.string().describe('A summary of the pension fund\'s risk attitude and investment policy, including age-cohort specific strategies.'),
+  communicationPolicySummary: z.string().describe('A summary of the pension fund\'s communication policy (e.g., digital/post, level of guidance, personalization).')
+});
+export type GenerateMonthlyScenarioInput = z.infer<typeof GenerateMonthlyScenarioInputSchema>;
+
+// Output Schema
+const GenerateMonthlyScenarioOutputSchema = z.object({
+  monthNumber: z.number().describe('The current month number for which the scenario is generated.'),
+  fundPopulation: z.object({
+    totalParticipantsChange: z.number().describe('The change in total number of participants (positive for increase, negative for decrease). Example: 150 or -75.'),
+    ageCohortDistributionChange: z.record(z.string(), z.number()).describe('An object indicating changes in participant distribution across age cohorts. Keys are age ranges (e.g., "20-30", "30-40") and values are the change in number of participants in that cohort. Example: {"20-30": 10, "50-60": -5}.'),
+    employersChange: z.number().describe('The change in the number of participating employers (positive for increase, negative for decrease). Example: 2 or -1.')
+  }).describe('Changes related to the fund\'s population.'),
+  marketConditions: z.object({
+    investmentReturns: z.record(z.string(), z.number()).describe('An object detailing investment returns for different asset classes. Keys are asset types (e.g., "stocks", "bonds", "realEstate") and values are percentage returns as decimals (e.g., 0.02 for 2%, -0.01 for -1%). Example: {"stocks": 0.015, "bonds": 0.003}.'),
+    interestRateChange: z.number().describe('The change in the general interest rate as a decimal (e.g., 0.001 for +0.1%, -0.005 for -0.5%).'),
+    generalMarketDevelopments: z.string().describe('A textual description of general market developments impacting the fund. Example: "Global supply chain issues are easing, leading to slight economic recovery."')
+  }).describe('Details about market and economic conditions.'),
+  participantBehavior: z.object({
+    generalSentiment: z.string().describe('A general description of participant sentiment towards their pension or the fund. Example: "Growing concern due to inflation" or "Generally positive and trusting."'),
+    specificIncidents: z.array(z.string()).describe('A list of specific incidents or trends in participant behavior. Example: ["Increased questions about pension indexation", "Stronger demand for sustainable investment options"].'),
+    communicationImpact: z.string().describe('An assessment of how previous communication efforts by the fund have impacted participant behavior and understanding. Example: "Recent FAQ campaign effectively reduced queries on pension statements."')
+  }).describe('Observations on participant behavior and communication effectiveness.'),
+  eventDescription: z.string().describe('A concise textual summary of the most significant event or challenge of the current month. This should be a direct, engaging statement for the player. Example: "Unforeseen interest rate hike challenges bond investments."'),
+  dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB regarding financial aspects. If no feedback, use "Geen specifieke feedback van DNB deze maand."'),
+  afmFeedback: z.string().describe('Potential feedback or a question from regulator AFM regarding communication aspects. If no feedback, use "Geen specifieke feedback van AFM deze maand."')
+});
+export type GenerateMonthlyScenarioOutput = z.infer<typeof GenerateMonthlyScenarioOutputSchema>;
+
+export async function generateMonthlyScenario(input: GenerateMonthlyScenarioInput): Promise<GenerateMonthlyScenarioOutput> {
+  return generateMonthlyScenarioFlow(input);
+}
+
+const generateMonthlyScenarioPrompt = ai.definePrompt({
+  name: 'generateMonthlyScenarioPrompt',
+  input: { schema: GenerateMonthlyScenarioInputSchema },
+  output: { schema: GenerateMonthlyScenarioOutputSchema },
+  prompt: `Je bent een AI-expert in pensioenfondsen en financiële markten, gespecialiseerd in de Nederlandse "Wet Toekomst Pensioenen" (WTP). Jouw taak is om een realistisch en dynamisch maandelijks scenario te genereren voor het fictieve pensioenfonds "Pensioenfonds voor de koekebakkers".
+
+Gebruik de volgende informatie over de huidige ronde en het fonds om een coherent en uitdagend rapport te genereren:
+
+Huidige ronde: {{{currentRound}}}
+Samenvatting vorige maand (staat en besluiten): {{{previousFundStateSummary}}}
+Hoofdpensioendoelstelling: {{{pensionGoalSummary}}}
+Financiële opzet: {{{financialSetupSummary}}}
+Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
+Communicatiebeleid: {{{communicationPolicySummary}}}
+
+Genereer een gedetailleerd maandelijkse rapportage met de volgende secties. Zorg voor realistische waarden en gebeurtenissen die de speler uitdagen en die passen bij de WTP en algemene financiële trends. De output moet strikt in JSON-formaat zijn zoals beschreven in het schema.
+
+Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vorige maand bijvoorbeeld lage rendementen waren, kan dat nu leiden tot veel vragen van deelnemers. Of als er een oorlog uitbreekt, kan dit de marktontwikkelingen beïnvloeden. Introduceer af en toe onverwachte gebeurtenissen.
+
+- **fundPopulation**: Beschrijf de veranderingen in het aantal deelnemers (totaal), de verdeling over leeftijdscohorten, en het aantal werkgevers. Gebruik kleine, realistische fluctuaties.
+- **marketConditions**: Beschrijf de rendementen van belegd vermogen (bijv. aandelen, obligaties, vastgoed), de rentestand (als verandering), en algemene marktontwikkelingen. Introduceer zowel positieve als negatieve trends.
+- **participantBehavior**: Beschrijf het algemene sentiment van deelnemers en specifieke incidenten of trends in hun gedrag (bijv. vragen bij laag rendement, groeiend sentiment voor groen beleggen). Evalueer ook de impact van eerdere communicatiebesluiten.
+- **eventDescription**: Geef een bondige en pakkende beschrijving van het belangrijkste evenement of de grootste uitdaging van de maand.
+- **dnbFeedback**: Genereer af en toe (ongeveer 1 op de 3 maanden) een specifieke vraag of observatie van DNB met betrekking tot de financiële gezondheid of besluiten van het fonds, relevant voor de WTP. Anders "Geen specifieke feedback van DNB deze maand."
+- **afmFeedback**: Genereer af en toe (ongeveer 1 op de 3 maanden) een specifieke vraag of observatie van AFM met betrekking tot de communicatie naar deelnemers en werkgevers. Anders "Geen specifieke feedback van AFM deze maand." Zorg ervoor dat DNB en AFM niet altijd tegelijk feedback geven.
+
+Denk eraan dat de game 13 rondes duurt, waarbij ronde 1 de voorbereiding is en ronde 2 t/m 13 de echte maandrapportages zijn. Pas de aard van de gebeurtenissen aan de voortgang in het spel aan.
+`
+});
+
+const generateMonthlyScenarioFlow = ai.defineFlow(
+  {
+    name: 'generateMonthlyScenarioFlow',
+    inputSchema: GenerateMonthlyScenarioInputSchema,
+    outputSchema: GenerateMonthlyScenarioOutputSchema,
+  },
+  async (input) => {
+    const { output } = await generateMonthlyScenarioPrompt(input);
+    if (!output) {
+      throw new Error('Failed to generate monthly scenario output.');
+    }
+    return output;
+  }
+);
