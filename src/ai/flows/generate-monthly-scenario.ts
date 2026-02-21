@@ -23,20 +23,22 @@ export type GenerateMonthlyScenarioInput = z.infer<typeof GenerateMonthlyScenari
 
 // Output Schema
 const GenerateMonthlyScenarioOutputSchema = z.object({
-  monthNumber: z.number().describe('The current month number for which the scenario is generated.'),
   fundPopulation: z.object({
     totalParticipantsChange: z.number().describe('The change in total number of participants (positive for increase, negative for decrease). Example: 150 or -75.'),
-    ageCohortDistributionChange: z.record(z.string(), z.number()).describe('An object indicating changes in participant distribution across age cohorts. Keys are age ranges (e.g., "20-30", "30-40") and values are the change in number of participants in that cohort. Example: {"20-30": 10, "50-60": -5}.'),
     employersChange: z.number().describe('The change in the number of participating employers (positive for increase, negative for decrease). Example: 2 or -1.')
   }).describe('Changes related to the fund\'s population.'),
   marketConditions: z.object({
-    investmentReturns: z.record(z.string(), z.number()).describe('An object detailing investment returns for different asset classes. Keys are asset types (e.g., "stocks", "bonds", "realEstate") and values are percentage returns as decimals (e.g., 0.02 for 2%, -0.01 for -1%). Example: {"stocks": 0.015, "bonds": 0.003}.'),
+    investmentReturns: z.record(z.string(), z.number()).describe('An object detailing investment returns for different asset classes. Keys are asset types (e.g., "aandelen", "obligaties", "vastgoed") and values are percentage returns as decimals (e.g., 0.02 for 2%, -0.01 for -1%). Example: {"aandelen": 0.015, "obligaties": 0.003}.'),
     interestRateChange: z.number().describe('The change in the general interest rate as a decimal (e.g., 0.001 for +0.1%, -0.005 for -0.5%).'),
     generalMarketDevelopments: z.string().describe('A textual description of general market developments impacting the fund. Example: "Global supply chain issues are easing, leading to slight economic recovery."')
   }).describe('Details about market and economic conditions.'),
   financialMetrics: z.object({
     totalPensionAssets: z.number().describe("The total pension assets of the fund in millions of euros. Example: 4500 for €4.5B."),
-    averageExpectedPensionPerCohort: z.record(z.string(), z.number()).describe('An object detailing the average expected annual pension per age cohort in euros. Keys are "Jongeren", "Middengroep", and "Ouderen". Example: {"Jongeren": 15000, "Ouderen": 25000}.'),
+    averageExpectedPensionPerCohort: z.object({
+      Jongeren: z.number(),
+      Middengroep: z.number(),
+      Ouderen: z.number()
+    }).describe('An object detailing the average expected annual pension per age cohort in euros. Keys are "Jongeren", "Middengroep", and "Ouderen". Example: {"Jongeren": 15000, "Ouderen": 25000}.'),
   }).describe("Key financial metrics for the pension fund."),
   participantBehavior: z.object({
     generalSentiment: z.string().describe('A general description of participant sentiment towards their pension or the fund. Example: "Growing concern due to inflation" or "Generally positive and trusting."'),
@@ -72,7 +74,7 @@ Genereer een gedetailleerd maandelijkse rapportage met de volgende secties. Zorg
 
 Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vorige maand bijvoorbeeld lage rendementen waren, kan dat nu leiden tot veel vragen van deelnemers. Of als er een oorlog uitbreekt, kan dit de marktontwikkelingen beïnvloeden. Introduceer af en toe onverwachte gebeurtenissen.
 
-- **fundPopulation**: Beschrijf de veranderingen in het aantal deelnemers (totaal), de verdeling over leeftijdscohorten, en het aantal werkgevers. Gebruik kleine, realistische fluctuaties.
+- **fundPopulation**: Beschrijf de veranderingen in het aantal deelnemers (totaal) en het aantal werkgevers. Gebruik kleine, realistische fluctuaties.
 - **marketConditions**: Beschrijf de rendementen van belegd vermogen (bijv. aandelen, obligaties, vastgoed), de rentestand (als verandering), en algemene marktontwikkelingen. Introduceer zowel positieve als negatieve trends.
 - **financialMetrics**: Bepaal het totale pensioenvermogen in miljoenen euro's. Genereer ook het gemiddeld verwachte jaarlijkse pensioen per leeftijdscohort (Jongeren, Middengroep, Ouderen). Baseer de veranderingen in deze cijfers op de marktcondities, het beleid en de besluiten van de speler.
 - **participantBehavior**: Beschrijf het algemene sentiment van deelnemers en specifieke incidenten of trends in hun gedrag (bijv. vragen bij laag rendement, groeiend sentiment voor groen beleggen). Evalueer ook de impact van eerdere communicatiebesluiten.

@@ -85,11 +85,22 @@ export default function MonthlyScreen() {
             }
 
             const settings = gameState.fundSettings as FundSettings;
-            const previousReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
+            const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
+            const lastDecision = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
 
+            let previousFundStateSummary = "Eerste ronde, geen vorige staat.";
+            if (lastReport) {
+                previousFundStateSummary = `Samenvatting vorige ronde:
+- Belangrijkste gebeurtenis: ${lastReport.eventDescription}
+- Marktontwikkelingen: ${lastReport.marketConditions.generalMarketDevelopments}
+- Sentiment deelnemers: ${lastReport.participantBehavior.generalSentiment}
+- Besluit van de speler: ${lastDecision?.description || "Geen specifieke actie."}
+`;
+            }
+            
             const input: GenerateMonthlyScenarioInput = {
                 currentRound: currentRound,
-                previousFundStateSummary: previousReport ? JSON.stringify(previousReport) : "Eerste ronde, geen vorige staat.",
+                previousFundStateSummary: previousFundStateSummary,
                 pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
                 financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
@@ -119,7 +130,7 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion]);
+    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round]);
     
     const handleNextRound = () => {
         addHistoryEvent({
@@ -167,7 +178,7 @@ export default function MonthlyScreen() {
                             icon={<Wallet className="text-muted-foreground h-4 w-4" />} 
                         />
                         {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
-                            const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort];
+                            const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort as keyof typeof previousReport.financialMetrics.averageExpectedPensionPerCohort];
                             const change = prevValue !== undefined ? value - prevValue : undefined;
                             const formatter = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
