@@ -3,21 +3,21 @@ import type { GenerateMonthlyScenarioOutput } from "@/ai/flows/generate-monthly-
 export type FinancieleOpzet = {
   regeling: 'SPR' | 'FPR';
   premie: number;
-  pensioenDoelstelling: 'ambitieus' | 'neutraal' | 'voorzichtig';
+  pensioenDoelstelling: 'zeer voorzichtig' | 'voorzichtig' | 'neutraal' | 'ambitieus' | 'zeer ambitieus';
   langlevenRisico: 'collectief' | 'individueel';
   schommelingen: 'gespreid' | 'individueel';
 };
 
 export type RisicoBeleid = {
-  jongeren: 'zeer offensief' | 'offensief' | 'neutraal';
-  middelbare: 'offensief' | 'neutraal' | 'defensief';
-  ouderen: 'neutraal' | 'defensief' | 'zeer defensief';
+  jongeren: 'zeer defensief' | 'defensief' | 'neutraal' | 'offensief' | 'zeer offensief';
+  middelbare: 'zeer defensief' | 'defensief' | 'neutraal' | 'offensief' | 'zeer offensief';
+  ouderen: 'zeer defensief' | 'defensief' | 'neutraal' | 'offensief' | 'zeer offensief';
 };
 
 export type CommunicatieBeleid = {
   kanaal: 'digitaal' | 'post' | 'gemengd';
-  begeleiding: 'veel' | 'weinig';
-  personalisatie: 'veel' | 'weinig';
+  begeleiding: 'geen' | 'weinig' | 'basis' | 'veel' | 'zeer veel';
+  personalisatie: 'geen' | 'weinig' | 'basis' | 'veel' | 'zeer veel';
 };
 
 export type FundSettings = {
@@ -32,7 +32,7 @@ export type Decision = {
 
 export type TimelineEvent = {
   round: number;
-  title: string;
+  title:string;
   description: string;
   type: 'report' | 'decision' | 'event' | 'regulatory';
 };

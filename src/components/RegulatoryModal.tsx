@@ -26,11 +26,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "./ui/loader";
 import { useToast } from "@/hooks/use-toast";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 
 
 const formSchema = z.object({
   answer: z.string().min(20, "Een onderbouwd antwoord is vereist (min. 20 tekens)."),
 });
+
+// Type assertion for the imported JSON
+const answerMap: Record<string, string[]> = predefinedAnswers;
 
 export function RegulatoryModal() {
   const { gameState, answerRegulatoryQuestion, closeRegulatoryModal } = useGame();
@@ -46,6 +51,8 @@ export function RegulatoryModal() {
   const evaluation = gameState.lastRegulatoryEvaluation;
 
   const isOpen = !!question || !!evaluation;
+
+  const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
 
   function buildGameContext(): GameContext | null {
     if (!gameState.fundSettings) return null;
@@ -125,11 +132,28 @@ export function RegulatoryModal() {
                   <FormItem>
                     <FormLabel>Uw Antwoord als Bestuur</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                        rows={6}
-                        {...field}
-                      />
+                        {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
+                           <RadioGroup
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                className="space-y-3"
+                            >
+                                {predefinedAnswerOptions.map((option, index) => (
+                                    <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
+                                        <FormControl>
+                                            <RadioGroupItem value={option} />
+                                        </FormControl>
+                                        <FormLabel className="font-normal text-sm">{option}</FormLabel>
+                                    </FormItem>
+                                ))}
+                            </RadioGroup>
+                        ) : (
+                            <Textarea
+                                placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                rows={6}
+                                {...field}
+                            />
+                        )}
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -137,7 +161,7 @@ export function RegulatoryModal() {
               />
 
               <DialogFooter>
-                <Button type="submit" disabled={isEvaluating}>
+                <Button type="submit" disabled={isEvaluating || !form.formState.isValid}>
                   {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
                   Verstuur Antwoord
                 </Button>
