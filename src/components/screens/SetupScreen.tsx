@@ -144,7 +144,7 @@ export default function SetupScreen() {
                           <FormItem><FormControl><RadioGroupItem value="FPR" /></FormControl><FormLabel className="font-normal pl-2">FPR</FormLabel></FormItem>
                         </RadioGroup>
                       </FormControl>
-                      <FormDescription>SPR biedt meer collectiviteit, FPR meer individuele keuzes.</FormDescription>
+                      <FormDescription>SPR biedt meer collectiviteit en risicodeling, FPR geeft meer individuele keuzevrijheid.</FormDescription>
                        <FormMessage />
                     </FormItem>
                   )}/>
@@ -193,7 +193,7 @@ export default function SetupScreen() {
                            <FormItem><FormControl><RadioGroupItem value="individueel" /></FormControl><FormLabel className="font-normal pl-2">Individueel dragen</FormLabel></FormItem>
                         </RadioGroup>
                       </FormControl>
-                      <FormDescription>Wordt het risico om langer te leven dan verwacht collectief gedeeld of individueel gedragen?</FormDescription>
+                      <FormDescription>Bij collectief delen wordt het risico van ouder worden dan verwacht gedeeld. Bij individueel dragen is uw uitkering lager als u (en anderen) ouder wordt dan verwacht.</FormDescription>
                        <FormMessage />
                     </FormItem>
                   )}/>
@@ -206,7 +206,7 @@ export default function SetupScreen() {
                            <FormItem><FormControl><RadioGroupItem value="individueel" /></FormControl><FormLabel className="font-normal pl-2">Direct verwerken</FormLabel></FormItem>
                         </RadioGroup>
                       </FormControl>
-                      <FormDescription>Worden mee- en tegenvallers in de uitkeringsfase gespreid over meerdere jaren of direct in het jaar verwerkt?</FormDescription>
+                      <FormDescription>Spreiden leidt tot een stabielere uitkering. Direct verwerken betekent dat uw uitkering jaarlijks meer kan schommelen, zowel omhoog als omlaag.</FormDescription>
                        <FormMessage />
                     </FormItem>
                   )}/>
@@ -240,6 +240,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal pl-2">Offensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal pl-2">Neutraal</FormLabel></FormItem>
                                 </RadioGroup>
+                                <FormDescription>Een hoger risico kan op lange termijn meer rendement opleveren, maar kent ook grotere schommelingen.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -251,6 +252,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal pl-2">Neutraal</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal pl-2">Defensief</FormLabel></FormItem>
                                 </RadioGroup>
+                                <FormDescription>Een gebalanceerde aanpak tussen groei en het beschermen van het opgebouwde vermogen.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -262,6 +264,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal pl-2">Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal pl-2">Zeer Defensief</FormLabel></FormItem>
                                 </RadioGroup>
+                                <FormDescription>Prioriteit ligt bij het behouden van vermogen en het zekerstellen van een stabiele uitkering.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -288,6 +291,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="gemengd" /></FormControl><FormLabel className="font-normal pl-2">Gemengd (€3 p.d. p.j.)</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="post" /></FormControl><FormLabel className="font-normal pl-2">Post (€5 p.d. p.j.)</FormLabel></FormItem>
                                 </RadioGroup>
+                                <FormDescription>De kanaalkeuze heeft invloed op de kosten en het bereik van uw communicatie.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -298,7 +302,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="weinig" /></FormControl><FormLabel className="font-normal pl-2">Basis (+€2 p.d. p.j.)</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="veel" /></FormControl><FormLabel className="font-normal pl-2">Uitgebreid (+€10 p.d. p.j.)</FormLabel></FormItem>
                                 </RadioGroup>
-                                <FormDescription>De mate van proactieve hulp en tools voor deelnemers en werkgevers.</FormDescription>
+                                <FormDescription>De mate van proactieve hulp en tools die u aanbiedt. Meer begeleiding kan leiden tot betere keuzes door deelnemers.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -309,7 +313,7 @@ export default function SetupScreen() {
                                     <FormItem><FormControl><RadioGroupItem value="weinig" /></FormControl><FormLabel className="font-normal pl-2">Standaard (+€1 p.d. p.j.)</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="veel" /></FormControl><FormLabel className="font-normal pl-2">Gepersonaliseerd (+€8 p.d. p.j.)</FormLabel></FormItem>
                                 </RadioGroup>
-                                <FormDescription>Communicatie op maat voor specifieke deelnemersgroepen.</FormDescription>
+                                <FormDescription>Communicatie op maat verhoogt de relevantie en betrokkenheid, maar ook de kosten.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}/>
