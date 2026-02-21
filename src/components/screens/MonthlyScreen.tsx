@@ -257,21 +257,6 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                <div className="space-y-4">
-                     {(scenario.dnbFeedback && scenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") && (
-                        <Alert>
-                            <AlertTitle>Bericht van DNB</AlertTitle>
-                            <AlertDescription>{scenario.dnbFeedback}</AlertDescription>
-                        </Alert>
-                    )}
-                    {(scenario.afmFeedback && scenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") && (
-                        <Alert>
-                            <AlertTitle>Bericht van AFM</AlertTitle>
-                            <AlertDescription>{scenario.afmFeedback}</AlertDescription>
-                        </Alert>
-                    )}
-                </div>
-
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Uw Besluit als Bestuur</h3>
                     <Card>

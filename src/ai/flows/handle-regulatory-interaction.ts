@@ -66,7 +66,17 @@ const evaluatePlayerAnswerPrompt = ai.definePrompt({
   name: 'evaluatePlayerAnswerPrompt',
   input: { schema: HandleRegulatoryInteractionInputSchema },
   output: { schema: HandleRegulatoryInteractionOutputSchema },
-  prompt: `Jij bent een strenge maar rechtvaardige toezichthouder van de {{{regulatoryBody}}}.\nEvalueer het antwoord van het pensioenfonds op de volgende vraag, rekening houdend met de gegeven context van het fonds en de standaarden van de Wet Toekomst Pensioenen.\nBepaal of het antwoord 'toereikend' of 'niet toereikend' is. Geef een korte, bondige uitleg waarom, en focus op de kern van de toezichtrol (financiële soliditeit voor DNB, communicatie/transparantie voor AFM).\nContext van het pensioenfonds:\n- Huidige Ronde: {{{gameContext.currentRound}}}\n- Financiële status:\n  - Investeringsprestaties: {{{gameContext.financialStatus.investmentPerformance}}}\n  - Reserves: {{{gameContext.financialStatus.reservesLevel}}}\n  - Dekking verplichtingen: {{{gameContext.financialStatus.liabilitiesCoverage}}}\n  - Risicohouding en beleggingsbeleid: {{{gameContext.financialStatus.riskhouding}}}\n- Communicatiestrategie:\n  - Voorkeur communicatiekanalen: {{{gameContext.communicationStrategy.channelPreference}}}\n  - Begeleidingsniveau: {{{gameContext.communicationStrategy.guidanceLevel}}}\n  - Personalisatie: {{{gameContext.communicationStrategy.personalizationLevel}}}\n- Omgevingsfactoren:\n  - Marktontwikkelingen: {{{gameContext.environmentalFactors.marketDevelopments}}}\n  - Deelnemersgedrag/sentiment: {{{gameContext.environmentalFactors.participantBehavior}}}\n  - Oorlog/crisis: {{#if gameContext.environmentalFactors.warOrCrisis}}Ja{{else}}Nee{{/if}}\n- Belangrijke besluiten van de speler: {{#each gameContext.playerDecisionsSummary}}- {{{this}}}\n{{/each}}\n\nDe vraag van de toezichthouder: {{{question}}}\nHet antwoord van de speler: {{{playerAnswer}}}\n`
+  prompt: `Evalueer het antwoord van de speler op de vraag van de toezichthouder ({{{regulatoryBody}}}).
+
+**Vraag:** {{{question}}}
+
+**Antwoord speler:** {{{playerAnswer}}}
+
+**Context:**
+- Recente marktontwikkelingen: {{{gameContext.environmentalFactors.marketDevelopments}}}
+- Sentiment deelnemers: {{{gameContext.environmentalFactors.participantBehavior}}}
+
+Beoordeel het antwoord. Is het bevredigend ('isSatisfactory': true) of niet ('isSatisfactory': false)? Geef een korte onderbouwing in 'evaluationResult'. Focus op de rol van de toezichthouder: DNB let op financiële soliditeit, AFM op heldere communicatie.`
 });
 
 
