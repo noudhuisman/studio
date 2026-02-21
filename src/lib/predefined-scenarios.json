@@ -18,7 +18,12 @@
         },
         "eventDescription": "Een onverwacht sterke economische groei biedt kansen voor het beleggingsrendement.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand."
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            "We communiceren proactief over de positieve rendementen en benadrukken dat onze strategie werkt.",
+            "We communiceren neutraal en benadrukken dat markten kunnen schommelen.",
+            "We organiseren een webinar om de resultaten toe te lichten en vragen te beantwoorden."
+        ]
     },
     {
         "fundPopulation": { "totalParticipantsChange": -50, "employersChange": -1 },
@@ -38,7 +43,12 @@
         },
         "eventDescription": "Plotselinge geopolitieke spanningen veroorzaken een scherpe daling op de aandelenmarkten.",
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand."
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            "We sturen een geruststellende e-mail waarin we benadrukken dat we een langetermijnstrategie hebben.",
+            "We publiceren een uitgebreid artikel op de website over beleggen in onzekere tijden.",
+            "We doen voorlopig niets en wachten af hoe de situatie zich ontwikkelt om geen paniek te zaaien."
+        ]
     },
     {
         "fundPopulation": { "totalParticipantsChange": 80, "employersChange": 1 },
@@ -58,7 +68,12 @@
         },
         "eventDescription": "Een onverwachte renteverhoging door de centrale bank leidt tot onzekerheid en complexe vragen.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?"
+        "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?",
+        "decisionOptions": [
+            "We maken een korte video waarin we in eenvoudige taal uitleggen wat de renteverhoging betekent.",
+            "We updaten de FAQ-pagina met gedetailleerde antwoorden op vragen over rente en inflatie.",
+            "We adviseren deelnemers persoonlijk contact op te nemen als ze zich zorgen maken."
+        ]
     },
     {
         "fundPopulation": { "totalParticipantsChange": 200, "employersChange": 5 },
@@ -78,6 +93,11 @@
         },
         "eventDescription": "Onverwachte groei in de sector leidt tot een instroom van nieuwe, jonge deelnemers.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Welke stappen onderneemt u om de grote groep nieuwe, jonge deelnemers effectief te informeren en te begeleiden bij hun pensioenopbouw?"
+        "afmFeedback": "Welke stappen onderneemt u om de grote groep nieuwe, jonge deelnemers effectief te informeren en te begeleiden bij hun pensioenopbouw?",
+        "decisionOptions": [
+            "We ontwikkelen een digitale welkomstmodule speciaal voor nieuwe deelnemers.",
+            "We organiseren fysieke informatiebijeenkomsten bij de grootste nieuwe werkgevers.",
+            "We sturen alle nieuwe deelnemers het standaard informatiepakket per post."
+        ]
     }
 ]

@@ -14,6 +14,8 @@ import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Label } from '../ui/label';
 
 const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, value: string, change?: number, icon: React.ReactNode, unit?: string }) => {
     const isPositive = change !== undefined && change >= 0;
@@ -91,10 +93,10 @@ export default function MonthlyScreen() {
                 description: newScenario.eventDescription,
                 type: 'report'
             });
-            if (newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
+            if (currentRound >= 3 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
                 openRegulatoryQuestion({body: 'DNB', question: newScenario.dnbFeedback})
             }
-            if (newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
+            if (currentRound >= 3 && newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
                 openRegulatoryQuestion({body: 'AFM', question: newScenario.afmFeedback})
             }
         }
@@ -278,18 +280,29 @@ export default function MonthlyScreen() {
                             <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers, gebaseerd op de bovenstaande gebeurtenissen?</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             <Textarea 
-                                value={decision}
-                                onChange={(e) => setDecision(e.target.value)}
-                                placeholder="Beschrijf hier kort en bondig uw communicatie actie(s)..." 
-                                rows={4}
-                            />
+                             {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions && scenario.decisionOptions.length > 0 ? (
+                                <RadioGroup value={decision} onValueChange={setDecision} className="space-y-2">
+                                    {scenario.decisionOptions.map((option, index) => (
+                                        <div key={index} className="flex items-center space-x-2">
+                                            <RadioGroupItem value={option} id={`option-${index}`} />
+                                            <Label htmlFor={`option-${index}`} className="font-normal">{option}</Label>
+                                        </div>
+                                    ))}
+                                </RadioGroup>
+                            ) : (
+                                <Textarea 
+                                    value={decision}
+                                    onChange={(e) => setDecision(e.target.value)}
+                                    placeholder="Beschrijf hier kort en bondig uw communicatie actie(s)..." 
+                                    rows={4}
+                                />
+                            )}
                         </CardContent>
                     </Card>
                 </div>
 
                 <div className="flex justify-end">
-                    <Button onClick={handleNextRound}>
+                    <Button onClick={handleNextRound} disabled={!decision}>
                         Maand Afsluiten & Naar Ronde {currentRound + 1}
                     </Button>
                 </div>
