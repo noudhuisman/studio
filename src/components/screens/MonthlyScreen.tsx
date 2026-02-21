@@ -235,6 +235,12 @@ export default function MonthlyScreen() {
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Deelnemersgedrag</h3>
                     <Card>
                         <CardContent className="pt-6 space-y-4">
+                            {scenario.participantBehavior.communicationImpact && currentRound > 2 && (
+                                <div className="p-3 rounded-lg bg-accent/20">
+                                    <p className="text-xs font-semibold text-accent-foreground uppercase tracking-wider">Impact van uw vorige communicatie:</p>
+                                    <p className="text-accent-foreground text-sm font-medium">{scenario.participantBehavior.communicationImpact}</p>
+                                </div>
+                            )}
                             <div>
                                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Algemeen Sentiment:</p>
                                 <p className="text-muted-foreground text-sm">{scenario.participantBehavior.generalSentiment}</p>
