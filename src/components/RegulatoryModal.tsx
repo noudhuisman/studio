@@ -9,6 +9,7 @@ import { useGame } from "@/contexts/GameContext";
 import { evaluateAnswerAction } from "@/app/actions";
 import { FundSettings } from "@/lib/types";
 import { GameContext } from "@/ai/flows/handle-regulatory-interaction";
+import { MAX_STRIKES } from "@/lib/game-state";
 
 import {
   Dialog,
@@ -113,7 +114,7 @@ export function RegulatoryModal() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <DialogHeader>
-                <DialogTitle className="font-headline text-2xl">Vraag van Toezichthouder: {question.body}</DialogTitle>
+                <DialogTitle className="font-semibold text-xl">Vraag van Toezichthouder: {question.body}</DialogTitle>
                 <DialogDescription className="text-base pt-2">{question.question}</DialogDescription>
               </DialogHeader>
 
@@ -147,7 +148,7 @@ export function RegulatoryModal() {
         {evaluation && (
             <div className="space-y-4">
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl">Beoordeling van de Toezichthouder</DialogTitle>
+                    <DialogTitle className="font-semibold text-xl">Beoordeling van de Toezichthouder</DialogTitle>
                 </DialogHeader>
                 <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2">
                     {evaluation.isSatisfactory ? <ThumbsUp className="h-4 w-4"/> : <ThumbsDown className="h-4 w-4"/>}
@@ -156,7 +157,7 @@ export function RegulatoryModal() {
                         {evaluation.evaluationResult}
                     </AlertDescription>
                 </Alert>
-                {!evaluation.isSatisfactory && <p className="text-destructive font-semibold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} strikes.</p>}
+                {!evaluation.isSatisfactory && <p className="text-sm text-destructive font-semibold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} aanwijzingen.</p>}
                  <DialogFooter>
                     <Button onClick={handleClose}>Sluiten</Button>
                 </DialogFooter>

@@ -147,7 +147,7 @@ export default function MonthlyScreen() {
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6">
                 <div>
-                    <h3 className="text-xl font-headline mb-4">Markt & Economie</h3>
+                    <h3 className="text-lg font-semibold mb-4">Markt & Economie</h3>
                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
                             <StatCard key={asset} title={`Rendement ${asset}`} value={(value * 100).toFixed(2)} unit="%" icon={<BarChart className="text-muted-foreground h-4 w-4" />} />
@@ -157,7 +157,7 @@ export default function MonthlyScreen() {
                     <p className="text-muted-foreground mt-4 text-sm">{scenario.marketConditions.generalMarketDevelopments}</p>
                 </div>
                  <div>
-                    <h3 className="text-xl font-headline mb-4">Financiële Kerncijfers</h3>
+                    <h3 className="text-lg font-semibold mb-4">Financiële Kerncijfers</h3>
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <StatCard 
                             title="Totaal Pensioenvermogen" 
@@ -184,7 +184,7 @@ export default function MonthlyScreen() {
                     </div>
                 </div>
                  <div>
-                    <h3 className="text-xl font-headline mb-4">Fondspopulatie</h3>
+                    <h3 className="text-lg font-semibold mb-4">Fondspopulatie</h3>
                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
                         <StatCard title="Deelnemers" value="" change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
                         <StatCard title="Werkgevers" value="" change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
@@ -192,13 +192,13 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div>
-                    <h3 className="text-xl font-headline mb-4">Deelnemersgedrag</h3>
+                    <h3 className="text-lg font-semibold mb-4">Deelnemersgedrag</h3>
                     <Card>
                         <CardContent className="pt-6">
-                            <p className="font-semibold">Algemeen Sentiment:</p>
-                            <p className="text-muted-foreground mb-4">{scenario.participantBehavior.generalSentiment}</p>
-                            <p className="font-semibold">Specifieke Incidenten:</p>
-                            <ul className="list-disc pl-5 text-muted-foreground">
+                            <p className="font-semibold text-sm">Algemeen Sentiment:</p>
+                            <p className="text-muted-foreground mb-4 text-sm">{scenario.participantBehavior.generalSentiment}</p>
+                            <p className="font-semibold text-sm">Specifieke Incidenten:</p>
+                            <ul className="list-disc pl-5 text-muted-foreground text-sm">
                                {scenario.participantBehavior.specificIncidents.map((incident, i) => <li key={i}>{incident}</li>)}
                             </ul>
                         </CardContent>
@@ -221,7 +221,7 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div>
-                    <h3 className="text-xl font-headline mb-4">Uw Besluit als Bestuur</h3>
+                    <h3 className="text-lg font-semibold mb-4">Uw Besluit als Bestuur</h3>
                     <Card>
                         <CardHeader>
                             <CardTitle>Communicatie Actieplan</CardTitle>

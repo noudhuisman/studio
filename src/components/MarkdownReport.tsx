@@ -11,16 +11,16 @@ export function MarkdownReport({ content }: { content: string }) {
   const lines = content.split('\n');
 
   return (
-    <div className="prose prose-invert max-w-none dark:prose-invert prose-headings:font-headline prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground">
+    <div className="prose prose-invert max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-p:text-muted-foreground">
       {lines.map((line, index) => {
         const trimmedLine = line.trim();
         
         // Handle headings
         if (trimmedLine.startsWith('## ')) {
-          return <h3 key={index} className="text-xl font-bold mt-6 border-b pb-2">{trimmedLine.substring(3)}</h3>;
+          return <h3 key={index} className="text-lg font-bold mt-6 border-b pb-2">{trimmedLine.substring(3)}</h3>;
         }
         if (trimmedLine.startsWith('# ')) {
-          return <h2 key={index} className="text-2xl font-bold mt-8 border-b-2 pb-2">{trimmedLine.substring(2)}</h2>;
+          return <h2 key={index} className="text-xl font-bold mt-8 border-b-2 pb-2">{trimmedLine.substring(2)}</h2>;
         }
 
         // Handle bullet points, bold text, etc.

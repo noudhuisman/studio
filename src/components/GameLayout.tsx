@@ -5,7 +5,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, 
 import { TimelineSheet } from '@/components/TimelineSheet';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { BookCopy, Bot, GanttChart, ShieldAlert } from 'lucide-react';
+import { Bot, ShieldAlert } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
@@ -19,7 +19,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
              <div className="p-2 rounded-lg bg-primary/20 text-primary">
                 <Bot size={24}/>
              </div>
-             <h1 className="font-headline text-2xl text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
+             <h1 className="font-semibold text-xl text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -39,10 +39,10 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
-                 <SidebarMenuButton tooltip="Regelgeving Strikes" className="justify-between">
+                 <SidebarMenuButton tooltip="Aanwijzingen" className="justify-between">
                     <div className="flex items-center gap-2">
                        <ShieldAlert />
-                       <span className="group-data-[collapsible=icon]:hidden">Strikes</span>
+                       <span className="group-data-[collapsible=icon]:hidden">Aanwijzingen</span>
                     </div>
                     <Badge variant="destructive" className="group-data-[collapsible=icon]:hidden">{gameState.regulatoryStrikes}</Badge>
                  </SidebarMenuButton>
@@ -55,7 +55,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
             <div>
-                <h2 className="font-headline text-3xl">{title}</h2>
+                <h2 className="font-semibold text-2xl">{title}</h2>
                 <p className="text-muted-foreground">{subtitle}</p>
             </div>
           </div>

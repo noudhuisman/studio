@@ -8,7 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 // Input Schema
 const GenerateMonthlyScenarioInputSchema = z.object({
@@ -68,7 +68,7 @@ Financiële opzet: {{{financialSetupSummary}}}
 Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
-Genereer een gedetailleerd maandelijkse rapportage met de volgende secties. Zorg voor realistische waarden en gebeurtenissen die de speler uitdagen en die passen bij de WTP en algemene financiële trends. De output moet strikt in JSON-formaat zijn zoals beschreven in het schema.
+Genereer een gedetailleerd maandelijkse rapportage met de volgende secties. Zorg voor realistische waarden en gebeurtenissen die de speler uitdagen en die passen bij de WTP en algemene financiële trends.
 
 Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vorige maand bijvoorbeeld lage rendementen waren, kan dat nu leiden tot veel vragen van deelnemers. Of als er een oorlog uitbreekt, kan dit de marktontwikkelingen beïnvloeden. Introduceer af en toe onverwachte gebeurtenissen.
 
@@ -77,10 +77,12 @@ Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vo
 - **financialMetrics**: Bepaal het totale pensioenvermogen in miljoenen euro's. Genereer ook het gemiddeld verwachte jaarlijkse pensioen per leeftijdscohort (Jongeren, Middengroep, Ouderen). Baseer de veranderingen in deze cijfers op de marktcondities, het beleid en de besluiten van de speler.
 - **participantBehavior**: Beschrijf het algemene sentiment van deelnemers en specifieke incidenten of trends in hun gedrag (bijv. vragen bij laag rendement, groeiend sentiment voor groen beleggen). Evalueer ook de impact van eerdere communicatiebesluiten.
 - **eventDescription**: Geef een bondige en pakkende beschrijving van het belangrijkste evenement of de grootste uitdaging van de maand.
-- **dnbFeedback**: Toezichthouders stellen pas vragen als daar aanleiding toe is. Kom in principe niet eerder dan ronde 3 met vragen. Alleen als er in ronde 2 (op basis van de keuzes uit ronde 1) zeer afwijkende of risicovolle besluiten zijn genomen, mag je een vraag stellen. Vanaf ronde 3 genereer je af en toe (ongeveer 1 op de 3 maanden) een specifieke vraag of observatie van DNB. Anders "Geen specifieke feedback van DNB deze maand."
-- **afmFeedback**: Toezichthouders stellen pas vragen als daar aanleiding toe is. Kom in principe niet eerder dan ronde 3 met vragen. Alleen als er in ronde 2 (op basis van de keuzes uit ronde 1) zeer afwijkende of risicovolle besluiten zijn genomen, mag je een vraag stellen. Vanaf ronde 3 genereer je af en toe (ongeveer 1 op de 3 maanden) een specifieke vraag of observatie van AFM. Zorg ervoor dat DNB en AFM niet altijd tegelijk feedback geven. Anders "Geen specifieke feedback van AFM deze maand."
+- **dnbFeedback**: Genereer alleen een vraag voor DNB als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de context van het fonds (bijv. slechte resultaten, risicovolle besluiten). Wees terughoudend met het stellen van vragen. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van DNB deze maand."
+- **afmFeedback**: Genereer alleen een vraag voor AFM als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de communicatie of het deelnemersgedrag. Wees terughoudend met het stellen van vragen en zorg dat DNB en AFM niet altijd tegelijk feedback geven. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van AFM deze maand."
 
 Denk eraan dat de game 13 rondes duurt, waarbij ronde 1 de voorbereiding is en ronde 2 t/m 13 de echte maandrapportages zijn. Pas de aard van de gebeurtenissen aan de voortgang in het spel aan.
+
+Zorg ervoor dat de output ALTIJD een valide JSON-object is dat exact voldoet aan het opgegeven output-schema.
 `
 });
 

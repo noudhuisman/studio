@@ -111,10 +111,10 @@ export default function SetupScreen() {
             <TabsContent value="opdracht">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-headline">Opdrachtaanvaarding Sociale Partners</CardTitle>
+                  <CardTitle className="font-semibold">Opdrachtaanvaarding Sociale Partners</CardTitle>
                   <CardDescription>Dit is de formele opdracht voor het komende jaar.</CardDescription>
                 </CardHeader>
-                <CardContent className="prose prose-invert max-w-none">
+                <CardContent className="prose prose-invert max-w-none prose-p:text-sm prose-p:text-muted-foreground">
                   <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
                   <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
                   <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
@@ -131,7 +131,7 @@ export default function SetupScreen() {
             <TabsContent value="financieel">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-headline">Financiële Opzet</CardTitle>
+                  <CardTitle className="font-semibold">Financiële Opzet</CardTitle>
                   <CardDescription>Maak hier de fundamentele keuzes voor de financiële structuur van het fonds.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
@@ -220,7 +220,7 @@ export default function SetupScreen() {
             <TabsContent value="risico">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-headline">Risicohouding & Beleggingsbeleid</CardTitle>
+                  <CardTitle className="font-semibold">Risicohouding & Beleggingsbeleid</CardTitle>
                   <CardDescription>Bepaal het beleggingsbeleid op basis van de risicohouding van de deelnemers.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-2 gap-8">
@@ -279,7 +279,7 @@ export default function SetupScreen() {
             <TabsContent value="communicatie">
                  <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">Communicatiebeleid</CardTitle>
+                        <CardTitle className="font-semibold">Communicatiebeleid</CardTitle>
                         <CardDescription>Hoe communiceert het fonds met deelnemers en werkgevers? De keuzes beïnvloeden de kosten per deelnemer.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-8">

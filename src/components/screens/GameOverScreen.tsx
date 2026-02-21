@@ -16,8 +16,8 @@ export default function GameOverScreen() {
                     <div className="p-4 rounded-full bg-destructive/10 text-destructive mb-4">
                         <ShieldOff size={48} />
                     </div>
-                    <CardTitle className="font-headline text-5xl text-destructive">Game Over</CardTitle>
-                    <CardDescription className="text-lg">
+                    <CardTitle className="font-bold text-4xl text-destructive">Game Over</CardTitle>
+                    <CardDescription className="text-base">
                         {gameState.fundName} is onder toezicht gesteld.
                     </CardDescription>
                 </CardHeader>

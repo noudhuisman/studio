@@ -29,23 +29,23 @@ export default function FinalScreen() {
                         <div className="p-4 rounded-full bg-accent/20 text-accent mb-4">
                             <Trophy size={48} />
                         </div>
-                        <CardTitle className="font-headline text-5xl">Jaar Afgesloten</CardTitle>
-                        <CardDescription className="text-lg">
+                        <CardTitle className="font-bold text-4xl">Jaar Afgesloten</CardTitle>
+                        <CardDescription className="text-base">
                             Uw prestatie als bestuur van {gameState.fundName}.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                             <p className="text-7xl font-bold text-primary">{finalScore}</p>
+                             <p className="text-6xl font-bold text-primary">{finalScore}</p>
                              <p className="text-muted-foreground">Eindscore</p>
                         </div>
                         
                         <p className="text-lg">{getPerformanceMessage()}</p>
 
-                        <div className="text-left bg-muted/50 p-4 rounded-lg space-y-2">
+                        <div className="text-left bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
                             <h4 className="font-semibold">Score Overzicht</h4>
                             <div className="flex justify-between"><span>Basis Score:</span> <span>100</span></div>
-                            <div className="flex justify-between"><span>Regulatory Strikes ({gameState.regulatoryStrikes} x -25):</span> <span className="text-destructive">-{gameState.regulatoryStrikes * 25}</span></div>
+                            <div className="flex justify-between"><span>Aanwijzingen ({gameState.regulatoryStrikes} x -25):</span> <span className="text-destructive">-{gameState.regulatoryStrikes * 25}</span></div>
                             <div className="border-t my-2"></div>
                             <div className="flex justify-between font-bold"><span>Eindscore:</span> <span>{finalScore}</span></div>
                         </div>

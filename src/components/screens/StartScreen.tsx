@@ -15,8 +15,8 @@ export default function StartScreen() {
             <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
                 <Bot size={48} />
             </div>
-          <CardTitle className="font-headline text-5xl">Welkom bij PensioenMeester</CardTitle>
-          <CardDescription className="text-lg">
+          <CardTitle className="font-headline text-4xl">Welkom bij PensioenMeester</CardTitle>
+          <CardDescription className="text-base">
             De simulatie voor het bestuur van {gameState.fundName}.
           </CardDescription>
         </CardHeader>
