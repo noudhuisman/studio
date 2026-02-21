@@ -252,11 +252,14 @@ export default function MonthlyScreen() {
                         </CardHeader>
                         <CardContent>
                              {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions && scenario.decisionOptions.length > 0 ? (
-                                <RadioGroup value={decision} onValueChange={setDecision} className="space-y-2">
+                                <RadioGroup value={decision} onValueChange={setDecision} className="space-y-3">
                                     {scenario.decisionOptions.map((option, index) => (
-                                        <div key={index} className="flex items-center space-x-2">
-                                            <RadioGroupItem value={option} id={`option-${index}`} />
-                                            <Label htmlFor={`option-${index}`} className="font-normal">{option}</Label>
+                                        <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50 has-[:checked]:border-primary has-[:checked]:bg-accent/50">
+                                            <RadioGroupItem value={option.title} id={`option-${index}`} />
+                                            <div className="flex flex-col gap-1.5">
+                                                <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
+                                                <p className="text-sm text-muted-foreground">{option.description}</p>
+                                            </div>
                                         </div>
                                     ))}
                                 </RadioGroup>

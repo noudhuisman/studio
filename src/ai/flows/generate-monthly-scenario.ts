@@ -48,7 +48,10 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
   eventDescription: z.string().describe('A concise textual summary of the most significant event or challenge of the current month. This should be a direct, engaging statement for the player. Example: "Unforeseen interest rate hike challenges bond investments."'),
   dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB regarding financial aspects. If no feedback, use "Geen specifieke feedback van DNB deze maand."'),
   afmFeedback: z.string().describe('Potential feedback or a question from regulator AFM regarding communication aspects. If no feedback, use "Geen specifieke feedback van AFM deze maand."'),
-  decisionOptions: z.array(z.string()).optional().describe('A list of multiple choice decision options for the player. Only for predefined scenarios.')
+  decisionOptions: z.array(z.object({
+    title: z.string().describe("The title of the decision option."),
+    description: z.string().describe("A description of the option including pros and cons.")
+  })).optional().describe('A list of multiple choice decision options for the player. Only for predefined scenarios.')
 });
 export type GenerateMonthlyScenarioOutput = z.infer<typeof GenerateMonthlyScenarioOutputSchema>;
 

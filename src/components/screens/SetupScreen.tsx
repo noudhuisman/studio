@@ -32,8 +32,8 @@ const formSchema = z.object({
   }),
   communicatieBeleid: z.object({
     kanaal: z.enum(['digitaal', 'post', 'gemengd'], { required_error: "Kies een communicatiekanaal." }),
-    begeleiding: z.enum(['geen', 'weinig', 'basis', 'veel', 'zeer veel'], { required_error: "Kies een niveau van begeleiding." }),
-    personalisatie: z.enum(['geen', 'weinig', 'basis', 'veel', 'zeer veel'], { required_error: "Kies een mate van personalisatie." }),
+    begeleiding: z.enum(['weinig', 'basis', 'veel'], { required_error: "Kies een niveau van begeleiding." }),
+    personalisatie: z.enum(['weinig', 'basis', 'veel'], { required_error: "Kies een mate van personalisatie." }),
   }),
 });
 
@@ -323,13 +323,13 @@ export default function SetupScreen() {
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Primair Communicatiekanaal</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                                    <RadioCard value="post" label="Post" description="Voordeel: Bereikt iedereen, ook niet-digitale deelnemers. Nadeel: Hoge kosten (€5 p.d.p.j.), traag en niet interactief.">
+                                    <RadioCard value="post" label="Post" description="Bereikt iedereen, ook niet-digitale deelnemers.">
                                         <RadioGroupItem value="post" id="ch-1" />
                                     </RadioCard>
-                                     <RadioCard value="gemengd" label="Gemengd" description="Voordeel: Goede balans tussen bereik en kosten. Nadeel: Complexer beheer (€3 p.d.p.j.).">
+                                     <RadioCard value="gemengd" label="Gemengd" description="Goede balans tussen bereik en kosten.">
                                         <RadioGroupItem value="gemengd" id="ch-2" />
                                     </RadioCard>
-                                    <RadioCard value="digitaal" label="Digitaal" description="Voordeel: Lage kosten (€1 p.d.p.j.), snel en interactief. Nadeel: Bereikt mogelijk niet alle (oudere) deelnemers.">
+                                    <RadioCard value="digitaal" label="Digitaal" description="Lage kosten, snel en interactief.">
                                         <RadioGroupItem value="digitaal" id="ch-3" />
                                     </RadioCard>
                                 </RadioGroup>
@@ -340,20 +340,14 @@ export default function SetupScreen() {
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Mate van begeleiding</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                                     <RadioCard value="geen" label="1. Geen" description="Minimaal, alleen wettelijk verplicht. Voordeel: Laagste kosten (+€0). Nadeel: Deelnemers staan er alleen voor, kans op suboptimale keuzes.">
-                                        <RadioGroupItem value="geen" id="bg-1" />
-                                    </RadioCard>
-                                    <RadioCard value="weinig" label="2. Weinig" description="Reactief, basisinformatie op website/portaal. Voordeel: Lage kosten (+€2). Nadeel: Weinig proactieve hulp.">
+                                    <RadioCard value="weinig" label="Weinig" description="Reactief, basisinformatie op website/portaal.">
                                         <RadioGroupItem value="weinig" id="bg-2" />
                                     </RadioCard>
-                                    <RadioCard value="basis" label="3. Basis" description="Enkele standaard rekentools en keuzehulpen. Voordeel: Goede balans kosten/baten (+€5). Nadeel: Niet voor elke situatie een oplossing.">
+                                    <RadioCard value="basis" label="Basis" description="Enkele standaard rekentools en keuzehulpen.">
                                         <RadioGroupItem value="basis" id="bg-3" />
                                     </RadioCard>
-                                    <RadioCard value="veel" label="4. Veel" description="Proactieve begeleiding, workshops en webinars. Voordeel: Deelnemers worden goed ondersteund. Nadeel: Hogere kosten (+€10).">
+                                    <RadioCard value="veel" label="Veel" description="Proactieve begeleiding, workshops en webinars.">
                                         <RadioGroupItem value="veel" id="bg-4" />
-                                    </RadioCard>
-                                    <RadioCard value="zeer veel" label="5. Zeer veel" description="Inclusief toegang tot persoonlijk advies. Voordeel: Maximale ondersteuning. Nadeel: Zeer hoge kosten (+€25).">
-                                        <RadioGroupItem value="zeer veel" id="bg-5" />
                                     </RadioCard>
                                 </RadioGroup>
                                 <FormMessage />
@@ -363,20 +357,14 @@ export default function SetupScreen() {
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                                     <RadioCard value="geen" label="1. Geen" description="Iedereen ontvangt exact dezelfde, generieke informatie. Voordeel: Laagste kosten (+€0). Nadeel: Lage relevantie en betrokkenheid.">
-                                        <RadioGroupItem value="geen" id="ps-1" />
-                                    </RadioCard>
-                                     <RadioCard value="weinig" label="2. Weinig" description="Segmentatie op leeftijdscategorie. Voordeel: Iets relevanter, lage extra kosten (+€1). Nadeel: Nog steeds erg algemeen.">
+                                     <RadioCard value="weinig" label="Weinig" description="Segmentatie op leeftijdscategorie.">
                                         <RadioGroupItem value="weinig" id="ps-2" />
                                     </RadioCard>
-                                    <RadioCard value="basis" label="3. Basis" description="Informatie afgestemd op risicoprofiel en opgebouwd vermogen. Voordeel: Goede balans tussen relevantie en kosten (+€4). Nadeel: Mist diepere context.">
+                                    <RadioCard value="basis" label="Basis" description="Informatie afgestemd op risicoprofiel en vermogen.">
                                         <RadioGroupItem value="basis" id="ps-3" />
                                     </RadioCard>
-                                    <RadioCard value="veel" label="4. Veel" description="Communicatie gebaseerd op portaalgedrag en levensgebeurtenissen. Voordeel: Zeer relevant en 'to-the-point'. Nadeel: Hogere kosten en complexiteit (+€8).">
+                                    <RadioCard value="veel" label="Veel" description="Communicatie gebaseerd op portaalgedrag.">
                                         <RadioGroupItem value="veel" id="ps-4" />
-                                    </RadioCard>
-                                    <RadioCard value="zeer veel" label="5. Zeer veel" description="Hyper-personalisatie met individuele projecties en scenario's. Voordeel: Maximale impact. Nadeel: Zeer kostbaar en technisch complex (+€15).">
-                                        <RadioGroupItem value="zeer veel" id="ps-5" />
                                     </RadioCard>
                                 </RadioGroup>
                                 <FormMessage />

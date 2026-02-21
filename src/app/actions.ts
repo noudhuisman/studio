@@ -17,6 +17,9 @@ export async function getInitialReportAction(mode: ScenarioMode) {
     return { success: true, data: report };
   } catch (error) {
     console.error("Error generating initial report:", error);
+    if (mode === 'AI') {
+      return { success: false, error: "De AI kon het rapport niet genereren. Controleer de AI-configuratie of probeer het later opnieuw." };
+    }
     return { success: false, error: "Kon het initiële rapport niet genereren." };
   }
 }

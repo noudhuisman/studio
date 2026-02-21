@@ -16,8 +16,8 @@ export type RisicoBeleid = {
 
 export type CommunicatieBeleid = {
   kanaal: 'digitaal' | 'post' | 'gemengd';
-  begeleiding: 'geen' | 'weinig' | 'basis' | 'veel' | 'zeer veel';
-  personalisatie: 'geen' | 'weinig' | 'basis' | 'veel' | 'zeer veel';
+  begeleiding: 'weinig' | 'basis' | 'veel';
+  personalisatie: 'weinig' | 'basis' | 'veel';
 };
 
 export type FundSettings = {

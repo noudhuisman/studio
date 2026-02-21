@@ -20,9 +20,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            "We communiceren proactief over de positieve rendementen en benadrukken dat onze strategie werkt.",
-            "We communiceren neutraal en benadrukken dat markten kunnen schommelen.",
-            "We organiseren een webinar om de resultaten toe te lichten en vragen te beantwoorden."
+            { "title": "1. Niets doen", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Gemiste kans om het vertrouwen van deelnemers te versterken en hen te betrekken." },
+            { "title": "2. Kort bericht op website", "description": "Voordeel: Minimale inspanning, toont transparantie. Nadeel: Bereikt alleen de proactieve deelnemers die de website bezoeken." },
+            { "title": "3. Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
+            { "title": "4. Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
+            { "title": "5. Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
         ]
     },
     {
@@ -45,9 +47,11 @@
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            "We sturen een geruststellende e-mail waarin we benadrukken dat we een langetermijnstrategie hebben.",
-            "We publiceren een uitgebreid artikel op de website over beleggen in onzekere tijden.",
-            "We doen voorlopig niets en wachten af hoe de situatie zich ontwikkelt om geen paniek te zaaien."
+            { "title": "1. Niets doen", "description": "Voordeel: Geen paniek zaaien door extra aandacht te vestigen op de daling. Nadeel: Kan worden geïnterpreteerd als het negeren van zorgen, wat leidt tot meer onrust en wantrouwen." },
+            { "title": "2. Geruststellende e-mail", "description": "Voordeel: Erkent de situatie en stelt deelnemers snel gerust met een kernboodschap. Nadeel: Kan te simplistisch zijn voor deelnemers die diepgaandere informatie zoeken." },
+            { "title": "3. Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het bereikt niet iedereen proactief." },
+            { "title": "4. Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen. Nadeel: De productie kost tijd en middelen die mogelijk direct nodig zijn." },
+            { "title": "5. Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor alle deelnemers." }
         ]
     },
     {
@@ -70,9 +74,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?",
         "decisionOptions": [
-            "We maken een korte video waarin we in eenvoudige taal uitleggen wat de renteverhoging betekent.",
-            "We updaten de FAQ-pagina met gedetailleerde antwoorden op vragen over rente en inflatie.",
-            "We adviseren deelnemers persoonlijk contact op te nemen als ze zich zorgen maken."
+            { "title": "1. Verwijzen naar bestaande FAQ", "description": "Voordeel: Geen extra werk. Nadeel: Negeert het signaal dat de huidige informatie niet volstaat en kan tot frustratie leiden." },
+            { "title": "2. Update FAQ met details", "description": "Voordeel: Verbetert de bestaande informatie met lage inspanning. Nadeel: Nog steeds een reactieve aanpak; deelnemers moeten de info zelf zoeken." },
+            { "title": "3. Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren." },
+            { "title": "4. Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot interactie en vragen stellen. Nadeel: Vereist aanzienlijke voorbereiding en bereikt alleen degenen die tijd vrijmaken." },
+            { "title": "5. Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen situatie. Nadeel: Zeer complex, kostbaar en potentieel risicovol als de indicaties verkeerd worden geïnterpreteerd." }
         ]
     },
     {
@@ -95,9 +101,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Welke stappen onderneemt u om de grote groep nieuwe, jonge deelnemers effectief te informeren en te begeleiden bij hun pensioenopbouw?",
         "decisionOptions": [
-            "We ontwikkelen een digitale welkomstmodule speciaal voor nieuwe deelnemers.",
-            "We organiseren fysieke informatiebijeenkomsten bij de grootste nieuwe werkgevers.",
-            "We sturen alle nieuwe deelnemers het standaard informatiepakket per post."
+            { "title": "1. Standaard informatiepakket", "description": "Voordeel: Voldoet aan de wettelijke plicht met minimale inspanning. Nadeel: Onpersoonlijk, lage effectiviteit en een gemiste kans om nieuwe deelnemers te binden." },
+            { "title": "2. Digitale welkomstmodule", "description": "Voordeel: Efficiënt, schaalbaar en biedt basisinformatie op een interactieve manier. Nadeel: Minder persoonlijk, bereikt mogelijk niet iedereen." },
+            { "title": "3. Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module, biedt ruimte voor vragen. Nadeel: Vereist actieve deelname en planning." },
+            { "title": "4. Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
+            { "title": "5. Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
         ]
     }
 ]
