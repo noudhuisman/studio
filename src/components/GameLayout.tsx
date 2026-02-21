@@ -5,7 +5,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, 
 import { TimelineSheet } from '@/components/TimelineSheet';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, ShieldAlert } from 'lucide-react';
+import { Cookie, ShieldAlert } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
@@ -17,7 +17,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-3">
              <div className="p-2 rounded-lg bg-primary/20 text-primary">
-                <Bot size={24}/>
+                <Cookie size={24}/>
              </div>
              <h1 className="font-semibold text-lg text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
           </div>

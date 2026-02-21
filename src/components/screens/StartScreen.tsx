@@ -3,7 +3,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bot, Play } from "lucide-react";
+import { Cookie, Play } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
@@ -16,7 +16,7 @@ export default function StartScreen() {
       <Card className="w-full max-w-2xl text-center shadow-2xl">
         <CardHeader className="items-center">
             <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
-                <Bot size={48} />
+                <Cookie size={48} />
             </div>
           <CardTitle className="font-headline text-4xl">Welkom bij PensioenMeester</CardTitle>
           <CardDescription className="text-base">
@@ -38,7 +38,7 @@ export default function StartScreen() {
                 <div>
                   <RadioGroupItem value="AI" id="ai-mode" className="sr-only" />
                   <Label htmlFor="ai-mode" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
-                    <Bot className="mb-3 h-6 w-6" />
+                    <Cookie className="mb-3 h-6 w-6" />
                     AI Gestimuleerd
                   </Label>
                 </div>

@@ -11,12 +11,12 @@ import {
 import { Button } from "./ui/button"
 import { ScrollArea } from "./ui/scroll-area"
 import { useGame } from "@/contexts/GameContext"
-import { GanttChartSquare, Bot, FileText, Hand, ShieldCheck } from "lucide-react"
+import { GanttChartSquare, Drama, FileText, Hand, ShieldCheck } from "lucide-react"
 
 const eventIcons = {
   report: <FileText className="w-4 h-4 text-accent" />,
   decision: <Hand className="w-4 h-4 text-primary" />,
-  event: <Bot className="w-4 h-4 text-secondary-foreground" />,
+  event: <Drama className="w-4 h-4 text-secondary-foreground" />,
   regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />
 }
 
