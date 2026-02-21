@@ -5,11 +5,14 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, 
 import { TimelineSheet } from '@/components/TimelineSheet';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Cookie, ShieldAlert } from 'lucide-react';
+import { Bot, Cookie, Play, ShieldAlert } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
+
+  const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
   return (
     <SidebarProvider>
@@ -28,9 +31,21 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <div className="flex flex-col gap-1 p-2 group-data-[collapsible=icon]:hidden">
                 <p className="text-sm font-semibold text-sidebar-foreground">Ronde {gameState.round} / {MAX_ROUNDS}</p>
                 <p className="text-xs text-sidebar-foreground/70">Fonds: {gameState.fundName}</p>
+                <div className="flex items-center gap-1.5 mt-1">
+                    {gameState.scenarioMode === 'AI' ? <Bot className="h-3 w-3 text-sidebar-foreground/70" /> : <Play className="h-3 w-3 text-sidebar-foreground/70" />}
+                    <p className="text-xs text-sidebar-foreground/70">{scenarioModeText}</p>
+                </div>
               </div>
                <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
                   <p className="font-bold text-sm">{gameState.round}</p>
+                   <Tooltip>
+                    <TooltipTrigger className="mt-1">
+                        {gameState.scenarioMode === 'AI' ? <Bot className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    </TooltipTrigger>
+                    <TooltipContent side="right" align="center">
+                        <p>{scenarioModeText}</p>
+                    </TooltipContent>
+                  </Tooltip>
                </div>
             </SidebarMenuItem>
           </SidebarMenu>
