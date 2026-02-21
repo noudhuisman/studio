@@ -28,7 +28,6 @@ export async function generateInitialFundSetupReport(
 const reportPrompt = ai.definePrompt({
   name: 'initialFundSetupReportPrompt',
   input: {schema: InitialFundSetupReportInputSchema},
-  output: {schema: InitialFundSetupReportOutputSchema},
   prompt: `Je bent een expert in pensioencommunicatie en risicoprofilering. Genereer een realistisch, gedetailleerd en professioneel 'uitvraag risicohouding deelnemers' rapport voor een fictief pensioenfonds genaamd 'Pensioenfonds voor de koekebakkers'. Dit rapport moet dienen als leidraad voor het vaststellen van een beleggingsbeleid per leeftijdscohort en andere initiële instellingen van het fonds.
 
 Neem de volgende elementen op in het rapport:
@@ -59,7 +58,7 @@ const generateInitialFundSetupReportFlow = ai.defineFlow(
     outputSchema: InitialFundSetupReportOutputSchema,
   },
   async input => {
-    const {output} = await reportPrompt(input);
-    return output!;
+    const result = await reportPrompt(input);
+    return result.text;
   }
 );

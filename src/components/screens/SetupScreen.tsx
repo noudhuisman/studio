@@ -15,11 +15,12 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
 import { AlertCircle } from 'lucide-react';
+import { Slider } from '../ui/slider';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
     regeling: z.enum(['SPR', 'FPR'], { required_error: "Kies een regeling." }),
-    premie: z.enum(['laag', 'gemiddeld', 'hoog'], { required_error: "Kies een premiehoogte." }),
+    premie: z.number({ required_error: "Stel een premiepercentage in."}).min(5, "Premie moet minimaal 5% zijn.").max(30, "Premie mag maximaal 30% zijn."),
     pensioenDoelstelling: z.enum(['ambitieus', 'neutraal', 'voorzichtig'], { required_error: "Kies een doelstelling." }),
     langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak voor langlevenrisico." }),
     schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak voor schommelingen." }),
@@ -48,7 +49,7 @@ export default function SetupScreen() {
     defaultValues: {
       financieleOpzet: {
         regeling: 'SPR',
-        premie: 'gemiddeld',
+        premie: 18,
         pensioenDoelstelling: 'neutraal',
         langlevenRisico: 'collectief',
         schommelingen: 'gespreid',
@@ -147,20 +148,28 @@ export default function SetupScreen() {
                        <FormMessage />
                     </FormItem>
                   )}/>
-                   <FormField control={form.control} name="financieleOpzet.premie" render={({ field }) => (
-                     <FormItem className="space-y-3">
-                      <FormLabel>Premiehoogte</FormLabel>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-4">
-                          <FormItem><FormControl><RadioGroupItem value="laag" /></FormControl><FormLabel className="font-normal pl-2">Laag</FormLabel></FormItem>
-                          <FormItem><FormControl><RadioGroupItem value="gemiddeld" /></FormControl><FormLabel className="font-normal pl-2">Gemiddeld</FormLabel></FormItem>
-                          <FormItem><FormControl><RadioGroupItem value="hoog" /></FormControl><FormLabel className="font-normal pl-2">Hoog</FormLabel></FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormDescription>De hoogte van de premie die werkgevers en deelnemers inleggen.</FormDescription>
-                       <FormMessage />
-                    </FormItem>
-                  )}/>
+                   <FormField
+                    control={form.control}
+                    name="financieleOpzet.premie"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <FormLabel>Premiepercentage ({field.value}%)</FormLabel>
+                        <FormControl>
+                          <Slider
+                            min={5}
+                            max={30}
+                            step={1}
+                            value={[field.value]}
+                            onValueChange={(value) => field.onChange(value[0])}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Kies het premiepercentage van de pensioengrondslag (tussen 5% en de wettelijke max. van 30%).
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
                      <FormItem className="space-y-3">
                       <FormLabel>Pensioendoelstelling</FormLabel>

@@ -77,7 +77,7 @@ export default function MonthlyScreen() {
                 currentRound: currentRound,
                 previousFundStateSummary: previousReport ? JSON.stringify(previousReport) : "Eerste ronde, geen vorige staat.",
                 pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
-                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}`,
+                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
                 communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`
             };
@@ -105,7 +105,7 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData]);
+    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion]);
     
     const handleNextRound = () => {
         addHistoryEvent({
