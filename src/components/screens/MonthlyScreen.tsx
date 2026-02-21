@@ -18,6 +18,13 @@ const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, va
     const changeColor = change === undefined ? '' : isPositive ? 'text-green-500' : 'text-red-500';
     const ChangeIcon = change === undefined ? Minus : isPositive ? ArrowUp : ArrowDown;
 
+    const formatChange = (change: number) => {
+        if (unit === 'M') {
+            return change.toLocaleString('nl-NL');
+        }
+        return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(change);
+    }
+
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -25,11 +32,11 @@ const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, va
                 {icon}
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{value}{unit}</div>
+                <div className="text-2xl font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
                 {change !== undefined && (
                     <p className={`text-xs ${changeColor} flex items-center`}>
                         <ChangeIcon className="h-4 w-4 mr-1" />
-                        {change > 0 && '+'}{change}{unit}
+                        {change > 0 && '+'}{formatChange(change)}{unit && title === "Totaal Pensioenvermogen" ? unit : ""}
                     </p>
                 )}
             </CardContent>
@@ -53,6 +60,13 @@ export default function MonthlyScreen() {
             hasData: !!report,
             report,
         };
+    }, [currentRound, gameState.monthlyReports]);
+
+    const previousReport = useMemo(() => {
+        if (currentRound > 2) {
+            return gameState.monthlyReports[currentRound - 3];
+        }
+        return null;
     }, [currentRound, gameState.monthlyReports]);
 
 
@@ -141,6 +155,33 @@ export default function MonthlyScreen() {
                          <StatCard title="Renteverandering" value={(scenario.marketConditions.interestRateChange * 100).toFixed(2)} unit="%" icon={<Wallet className="text-muted-foreground h-4 w-4" />} />
                     </div>
                     <p className="text-muted-foreground mt-4 text-sm">{scenario.marketConditions.generalMarketDevelopments}</p>
+                </div>
+                 <div>
+                    <h3 className="text-xl font-headline mb-4">Financiële Kerncijfers</h3>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        <StatCard 
+                            title="Totaal Pensioenvermogen" 
+                            value={`€${scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}`} 
+                            change={previousReport ? scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets : undefined}
+                            unit="M"
+                            icon={<Wallet className="text-muted-foreground h-4 w-4" />} 
+                        />
+                        {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
+                            const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort];
+                            const change = prevValue !== undefined ? value - prevValue : undefined;
+                            const formatter = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+                            return (
+                                <StatCard 
+                                    key={cohort}
+                                    title={`Verw. Pensioen ${cohort}`} 
+                                    value={formatter.format(value)}
+                                    change={change}
+                                    icon={<Users className="text-muted-foreground h-4 w-4" />} 
+                                />
+                            );
+                        })}
+                    </div>
                 </div>
                  <div>
                     <h3 className="text-xl font-headline mb-4">Fondspopulatie</h3>
