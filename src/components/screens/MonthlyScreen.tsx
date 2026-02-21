@@ -8,48 +8,12 @@ import { Loader } from '../ui/loader';
 import { getMonthlyScenarioAction } from '@/app/actions';
 import { GenerateMonthlyScenarioInput, GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { FundSettings } from '@/lib/types';
-import { ArrowDown, ArrowUp, BarChart, Building, Minus, Users, Wallet } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
-
-const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, value: string, change?: number, icon: React.ReactNode, unit?: string }) => {
-    const isPositive = change !== undefined && change >= 0;
-    const changeColor = change === undefined ? '' : isPositive ? 'text-green-500' : 'text-red-500';
-    const ChangeIcon = change === undefined ? Minus : isPositive ? ArrowUp : ArrowDown;
-
-    const formatChange = (change: number) => {
-        if (unit === 'M') {
-            return change.toLocaleString('nl-NL');
-        }
-        if (['Deelnemers', 'Werkgevers'].includes(title)) {
-            return change.toLocaleString('nl-NL');
-        }
-        return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(change);
-    }
-
-    return (
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{title}</CardTitle>
-                {icon}
-            </CardHeader>
-            <CardContent>
-                <div className="text-lg font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
-                {change !== undefined && (
-                    <p className={`text-xs ${changeColor} flex items-center`}>
-                        <ChangeIcon className="h-4 w-4 mr-1" />
-                        {change > 0 && '+'}{formatChange(change)}{unit && title === "Totaal Pensioenvermogen" ? unit : ""}
-                    </p>
-                )}
-            </CardContent>
-        </Card>
-    )
-}
 
 
 export default function MonthlyScreen() {
@@ -188,50 +152,72 @@ export default function MonthlyScreen() {
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6">
-                <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Markt & Economie</h3>
-                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                            <StatCard key={asset} title={`Rendement ${asset}`} value={(value * 100).toFixed(2)} unit="%" icon={<BarChart className="text-muted-foreground h-4 w-4" />} />
-                        ))}
-                         <StatCard title="Renteverandering" value={(scenario.marketConditions.interestRateChange * 100).toFixed(2)} unit="%" icon={<Wallet className="text-muted-foreground h-4 w-4" />} />
-                    </div>
-                    <p className="text-muted-foreground mt-4 text-sm">{scenario.marketConditions.generalMarketDevelopments}</p>
-                </div>
-                 <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Financiële Kerncijfers</h3>
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        <StatCard 
-                            title="Totaal Pensioenvermogen" 
-                            value={`€${scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}`} 
-                            change={previousReport ? scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets : undefined}
-                            unit="M"
-                            icon={<Wallet className="text-muted-foreground h-4 w-4" />} 
-                        />
-                        {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
-                            const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort as keyof typeof previousReport.financialMetrics.averageExpectedPensionPerCohort];
-                            const change = prevValue !== undefined ? value - prevValue : undefined;
-                            const formatter = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-
-                            return (
-                                <StatCard 
-                                    key={cohort}
-                                    title={`Verw. Pensioen ${cohort}`} 
-                                    value={formatter.format(value)}
-                                    change={change}
-                                    icon={<Users className="text-muted-foreground h-4 w-4" />} 
-                                />
-                            );
-                        })}
-                    </div>
-                </div>
-                 <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Fondspopulatie</h3>
-                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
-                        <StatCard title="Deelnemers" value={scenario.fundPopulation.totalParticipantsChange > 0 ? `+${scenario.fundPopulation.totalParticipantsChange}`: `${scenario.fundPopulation.totalParticipantsChange}`} change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
-                        <StatCard title="Werkgevers" value={scenario.fundPopulation.employersChange > 0 ? `+${scenario.fundPopulation.employersChange}`: `${scenario.fundPopulation.employersChange}`} change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
-                    </div>
-                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg">Maandoverzicht</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6 text-sm">
+                        <div className="space-y-4">
+                            <h4 className="font-semibold">Markt & Economie</h4>
+                            <div className="space-y-1">
+                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                                    <div key={asset} className="flex justify-between">
+                                        <span className="text-muted-foreground">Rendement {asset}</span>
+                                        <span className="font-medium">{(value * 100).toFixed(2)}%</span>
+                                    </div>
+                                ))}
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">Renteverandering</span>
+                                    <span className="font-medium">{(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%</span>
+                                </div>
+                            </div>
+                            <p className="text-muted-foreground pt-2">{scenario.marketConditions.generalMarketDevelopments}</p>
+                        </div>
+                        <div className="space-y-4">
+                            <h4 className="font-semibold">Financiën & Populatie</h4>
+                            <div className="space-y-1">
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">Totaal pensioenvermogen</span>
+                                    <span className="font-medium">
+                                        €{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M
+                                        {previousReport && (
+                                            <span className={`text-xs ml-2 ${scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                ({scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets >= 0 ? '+' : ''}
+                                                {(scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets).toLocaleString('nl-NL')}M)
+                                            </span>
+                                        )}
+                                    </span>
+                                </div>
+                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
+                                    const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort as keyof typeof previousReport.financialMetrics.averageExpectedPensionPerCohort];
+                                    const change = prevValue !== undefined ? value - prevValue : undefined;
+                                    const formatter = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+                                    return (
+                                        <div key={cohort} className="flex justify-between">
+                                            <span className="text-muted-foreground">Verw. pensioen {cohort}</span>
+                                            <span className="font-medium">
+                                                {formatter.format(value)}
+                                                {change !== undefined && (
+                                                    <span className={`text-xs ml-2 ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                        ({change >= 0 ? '+' : ''}{formatter.format(change)})
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                                <div className="flex justify-between pt-2 border-t">
+                                    <span className="text-muted-foreground">Nieuwe deelnemers</span>
+                                    <span className="font-medium">{scenario.fundPopulation.totalParticipantsChange > 0 ? `+${scenario.fundPopulation.totalParticipantsChange}`: `${scenario.fundPopulation.totalParticipantsChange}`}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">Nieuwe werkgevers</span>
+                                    <span className="font-medium">{scenario.fundPopulation.employersChange > 0 ? `+${scenario.fundPopulation.employersChange}`: `${scenario.fundPopulation.employersChange}`}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
 
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Deelnemersgedrag</h3>
