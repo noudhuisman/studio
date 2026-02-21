@@ -39,7 +39,6 @@ export async function evaluateAnswerAction(
 ) {
     try {
         const input: HandleRegulatoryInteractionInput = {
-            interactionType: 'evaluateAnswer',
             regulatoryBody,
             gameContext,
             question,
@@ -47,10 +46,7 @@ export async function evaluateAnswerAction(
         };
         const result = await handleRegulatoryInteraction(input);
         
-        if (result.interactionType === 'evaluateAnswer') {
-            return { success: true, data: { isSatisfactory: result.isSatisfactory, evaluationResult: result.evaluationResult } };
-        }
-        throw new Error("Unexpected response from AI flow");
+        return { success: true, data: result };
 
     } catch (error) {
         console.error("Error evaluating answer:", error);
