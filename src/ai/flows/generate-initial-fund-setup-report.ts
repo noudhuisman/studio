@@ -14,20 +14,25 @@ import {z} from 'genkit';
 const InitialFundSetupReportInputSchema = z.object({});
 export type InitialFundSetupReportInput = z.infer<typeof InitialFundSetupReportInputSchema>;
 
-const InitialFundSetupReportOutputSchema = z
-  .string()
-  .describe("A realistic 'uitvraag risicohouding deelnemers' report.");
+// The schema was a string, let's make it an object for more robust JSON generation.
+const InitialFundSetupReportOutputSchema = z.object({
+  report: z.string().describe("A realistic 'uitvraag risicohouding deelnemers' report in Markdown format."),
+});
 export type InitialFundSetupReportOutput = z.infer<typeof InitialFundSetupReportOutputSchema>;
 
+// This exported function should still return a plain string for the component.
 export async function generateInitialFundSetupReport(
   input: InitialFundSetupReportInput
-): Promise<InitialFundSetupReportOutput> {
-  return generateInitialFundSetupReportFlow(input);
+): Promise<string> {
+  const result = await generateInitialFundSetupReportFlow(input);
+  return result.report;
 }
 
 const reportPrompt = ai.definePrompt({
   name: 'initialFundSetupReportPrompt',
   input: {schema: InitialFundSetupReportInputSchema},
+  // We'll tell the prompt to structure its output.
+  output: {schema: InitialFundSetupReportOutputSchema},
   prompt: `Je bent een AI-assistent voor het spel PensioenMeester. Genereer een beknopt en versimpeld rapport over de risicohouding van de deelnemers van 'Pensioenfonds voor de koekebakkers'. Dit rapport is input voor het spel en moet de speler helpen bij het maken van keuzes.
 
 Het rapport moet de volgende onderdelen bevatten, met duidelijke koppen (gebruik markdown ##):
@@ -56,7 +61,11 @@ const generateInitialFundSetupReportFlow = ai.defineFlow(
     outputSchema: InitialFundSetupReportOutputSchema,
   },
   async input => {
-    const result = await reportPrompt(input);
-    return result.text;
+    // Using structured output is more reliable.
+    const { output } = await reportPrompt(input);
+    if (!output) {
+      throw new Error('AI did not generate a report.');
+    }
+    return output;
   }
 );
