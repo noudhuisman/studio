@@ -111,17 +111,17 @@ export default function SetupScreen() {
             <TabsContent value="opdracht">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-semibold">Opdrachtaanvaarding Sociale Partners</CardTitle>
+                  <CardTitle className="text-lg font-semibold">Opdrachtaanvaarding Sociale Partners</CardTitle>
                   <CardDescription>Dit is de formele opdracht voor het komende jaar.</CardDescription>
                 </CardHeader>
-                <CardContent className="prose prose-invert max-w-none prose-p:text-sm prose-p:text-muted-foreground">
+                <CardContent className="space-y-4 text-sm text-muted-foreground">
                   <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
                   <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
                   <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
                   <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid gebaseerd op de risicohouding van de deelnemerspopulatie, en het inrichten van een effectief communicatiebeleid.</p>
                   <p>Wij hebben vertrouwen in uw expertise en zien de uitwerking van de plannen met belangstelling tegemoet.</p>
                   <p>Met vriendelijke groet,<br />De Sociale Partners</p>
-                  <div className="flex justify-end mt-4">
+                  <div className="flex justify-end pt-4">
                     <Button onClick={() => setActiveTab('financieel')}>Start met Inrichten</Button>
                   </div>
                 </CardContent>
@@ -131,7 +131,7 @@ export default function SetupScreen() {
             <TabsContent value="financieel">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-semibold">Financiële Opzet</CardTitle>
+                  <CardTitle className="text-lg font-semibold">Financiële Opzet</CardTitle>
                   <CardDescription>Maak hier de fundamentele keuzes voor de financiële structuur van het fonds.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
@@ -220,18 +220,18 @@ export default function SetupScreen() {
             <TabsContent value="risico">
               <Card>
                 <CardHeader>
-                  <CardTitle className="font-semibold">Risicohouding & Beleggingsbeleid</CardTitle>
+                  <CardTitle className="text-lg font-semibold">Risicohouding & Beleggingsbeleid</CardTitle>
                   <CardDescription>Bepaal het beleggingsbeleid op basis van de risicohouding van de deelnemers.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-2 gap-8">
                     <div className="space-y-4">
-                        <h3 className="font-semibold text-lg">Analyse Risicohouding</h3>
+                        <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
                         {isLoading && <Loader text="AI-rapport wordt gegenereerd..." />}
                         {error && <p className="text-destructive">{error}</p>}
                         {initialReport && <div className="p-4 border rounded-lg bg-background/50 max-h-[60vh] overflow-y-auto"><MarkdownReport content={initialReport} /></div>}
                     </div>
                     <div className="space-y-8">
-                        <h3 className="font-semibold text-lg">Beleggingsmix per Leeftijdscohort</h3>
+                        <h3 className="text-base font-semibold">Beleggingsmix per Leeftijdscohort</h3>
                         <FormField control={form.control} name="risicoBeleid.jongeren" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Jongere deelnemers (20-35 jaar)</FormLabel>
@@ -279,7 +279,7 @@ export default function SetupScreen() {
             <TabsContent value="communicatie">
                  <Card>
                     <CardHeader>
-                        <CardTitle className="font-semibold">Communicatiebeleid</CardTitle>
+                        <CardTitle className="text-lg font-semibold">Communicatiebeleid</CardTitle>
                         <CardDescription>Hoe communiceert het fonds met deelnemers en werkgevers? De keuzes beïnvloeden de kosten per deelnemer.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-8">
@@ -318,7 +318,7 @@ export default function SetupScreen() {
                             </FormItem>
                         )}/>
                         <div className="flex justify-end pt-8">
-                          <Button size="lg" type="submit">
+                          <Button type="submit">
                             Instellingen Afronden en Starten
                           </Button>
                         </div>

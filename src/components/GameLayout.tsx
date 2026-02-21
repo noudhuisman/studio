@@ -19,7 +19,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
              <div className="p-2 rounded-lg bg-primary/20 text-primary">
                 <Bot size={24}/>
              </div>
-             <h1 className="font-semibold text-xl text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
+             <h1 className="font-semibold text-lg text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -30,7 +30,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <p className="text-xs text-sidebar-foreground/70">Fonds: {gameState.fundName}</p>
               </div>
                <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
-                  <p className="font-bold">{gameState.round}</p>
+                  <p className="font-bold text-sm">{gameState.round}</p>
                </div>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -55,8 +55,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
             <div>
-                <h2 className="font-semibold text-2xl">{title}</h2>
-                <p className="text-muted-foreground">{subtitle}</p>
+                <h2 className="font-semibold text-lg">{title}</h2>
+                <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
           </div>
           <TimelineSheet />

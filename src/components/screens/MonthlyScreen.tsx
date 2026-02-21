@@ -32,7 +32,7 @@ const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, va
                 {icon}
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
+                <div className="text-xl font-bold">{value}{unit && title !== "Totaal Pensioenvermogen" ? unit : ""}</div>
                 {change !== undefined && (
                     <p className={`text-xs ${changeColor} flex items-center`}>
                         <ChangeIcon className="h-4 w-4 mr-1" />
@@ -147,7 +147,7 @@ export default function MonthlyScreen() {
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6">
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">Markt & Economie</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Markt & Economie</h3>
                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
                             <StatCard key={asset} title={`Rendement ${asset}`} value={(value * 100).toFixed(2)} unit="%" icon={<BarChart className="text-muted-foreground h-4 w-4" />} />
@@ -157,7 +157,7 @@ export default function MonthlyScreen() {
                     <p className="text-muted-foreground mt-4 text-sm">{scenario.marketConditions.generalMarketDevelopments}</p>
                 </div>
                  <div>
-                    <h3 className="text-lg font-semibold mb-4">Financiële Kerncijfers</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Financiële Kerncijfers</h3>
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <StatCard 
                             title="Totaal Pensioenvermogen" 
@@ -184,7 +184,7 @@ export default function MonthlyScreen() {
                     </div>
                 </div>
                  <div>
-                    <h3 className="text-lg font-semibold mb-4">Fondspopulatie</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Fondspopulatie</h3>
                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
                         <StatCard title="Deelnemers" value="" change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
                         <StatCard title="Werkgevers" value="" change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
@@ -192,15 +192,19 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">Deelnemersgedrag</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Deelnemersgedrag</h3>
                     <Card>
-                        <CardContent className="pt-6">
-                            <p className="font-semibold text-sm">Algemeen Sentiment:</p>
-                            <p className="text-muted-foreground mb-4 text-sm">{scenario.participantBehavior.generalSentiment}</p>
-                            <p className="font-semibold text-sm">Specifieke Incidenten:</p>
-                            <ul className="list-disc pl-5 text-muted-foreground text-sm">
-                               {scenario.participantBehavior.specificIncidents.map((incident, i) => <li key={i}>{incident}</li>)}
-                            </ul>
+                        <CardContent className="pt-6 space-y-4">
+                            <div>
+                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Algemeen Sentiment:</p>
+                                <p className="text-muted-foreground text-sm">{scenario.participantBehavior.generalSentiment}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Specifieke Incidenten:</p>
+                                <ul className="list-disc pl-5 text-muted-foreground text-sm">
+                                {scenario.participantBehavior.specificIncidents.map((incident, i) => <li key={i}>{incident}</li>)}
+                                </ul>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
@@ -221,11 +225,11 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">Uw Besluit als Bestuur</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Uw Besluit als Bestuur</h3>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Communicatie Actieplan</CardTitle>
-                            <CardDescription>Wat communiceert u deze maand naar de deelnemers en werkgevers, gebaseerd op de bovenstaande gebeurtenissen?</CardDescription>
+                            <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
+                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers, gebaseerd op de bovenstaande gebeurtenissen?</CardDescription>
                         </CardHeader>
                         <CardContent>
                              <Textarea 
@@ -239,7 +243,7 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div className="flex justify-end">
-                    <Button size="lg" onClick={handleNextRound}>
+                    <Button onClick={handleNextRound}>
                         Maand Afsluiten & Naar Ronde {currentRound + 1}
                     </Button>
                 </div>

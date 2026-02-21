@@ -2,7 +2,6 @@
 
 import React from 'react';
 
-// Simple helper to check if a line is a numbered list item
 const isNumberedList = (line: string) => /^\d+\.\s/.test(line);
 
 export function MarkdownReport({ content }: { content: string }) {
@@ -11,33 +10,29 @@ export function MarkdownReport({ content }: { content: string }) {
   const lines = content.split('\n');
 
   return (
-    <div className="prose prose-invert max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-p:text-muted-foreground">
+    <div className="space-y-2">
       {lines.map((line, index) => {
         const trimmedLine = line.trim();
         
-        // Handle headings
         if (trimmedLine.startsWith('## ')) {
-          return <h3 key={index} className="text-lg font-bold mt-6 border-b pb-2">{trimmedLine.substring(3)}</h3>;
+          return <h3 key={index} className="text-base font-semibold mt-4 border-b pb-1">{trimmedLine.substring(3)}</h3>;
         }
         if (trimmedLine.startsWith('# ')) {
-          return <h2 key={index} className="text-xl font-bold mt-8 border-b-2 pb-2">{trimmedLine.substring(2)}</h2>;
+          return <h2 key={index} className="text-lg font-semibold mt-2 border-b-2 pb-1">{trimmedLine.substring(2)}</h2>;
         }
 
-        // Handle bullet points, bold text, etc.
         if (trimmedLine.startsWith('* ')) {
-          return <p key={index} className="pl-4">&bull; {trimmedLine.substring(2)}</p>;
+          return <p key={index} className="pl-4 text-sm text-muted-foreground">&bull; {trimmedLine.substring(2)}</p>;
         }
         if (isNumberedList(trimmedLine)) {
-            return <p key={index} className="pl-4">{trimmedLine}</p>;
+            return <p key={index} className="pl-4 text-sm text-muted-foreground">{trimmedLine}</p>;
         }
 
-        // Handle empty lines as vertical space
         if (trimmedLine === '') {
-          return <div key={index} className="py-2" />;
+          return null;
         }
         
-        // Default paragraph
-        return <p key={index}>{trimmedLine}</p>;
+        return <p key={index} className="text-sm text-muted-foreground">{trimmedLine}</p>;
       })}
     </div>
   );
