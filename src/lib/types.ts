@@ -42,6 +42,8 @@ export type RegulatoryQuestion = {
   question: string;
 };
 
+export type ScenarioMode = 'AI' | 'Predefined';
+
 export type GameState = {
   round: number; // 0: start, 1: setup, 2-13: months, 14: end, 15: game over
   fundName: string;
@@ -52,4 +54,5 @@ export type GameState = {
   activeRegulatoryQuestion: RegulatoryQuestion | null;
   lastRegulatoryEvaluation: { isSatisfactory: boolean; evaluationResult: string } | null;
   finalScore: number;
+  scenarioMode: ScenarioMode;
 };

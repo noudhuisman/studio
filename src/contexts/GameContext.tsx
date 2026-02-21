@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion } from '@/lib/types';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 
@@ -16,6 +16,7 @@ interface GameContextType {
   answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
   closeRegulatoryModal: () => void;
   resetGame: () => void;
+  setScenarioMode: (mode: ScenarioMode) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -30,11 +31,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }));
   }, []);
 
+  const setScenarioMode = (mode: ScenarioMode) => {
+    setGameState(prev => ({ ...prev, scenarioMode: mode }));
+  };
+
   const startGame = () => {
     setGameState(prev => ({ ...prev, round: 1 }));
     addHistoryEvent({
         title: "Spel Gestart",
-        description: "De voorbereidingsronde is begonnen.",
+        description: `Modus: ${gameState.scenarioMode}. De voorbereidingsronde is begonnen.`,
         type: 'event'
     });
   };
@@ -123,7 +128,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       openRegulatoryQuestion,
       answerRegulatoryQuestion,
       closeRegulatoryModal,
-      resetGame
+      resetGame,
+      setScenarioMode
     }}>
       {children}
     </GameContext.Provider>

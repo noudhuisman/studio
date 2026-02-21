@@ -1,0 +1,83 @@
+
+[
+    {
+        "fundPopulation": { "totalParticipantsChange": 120, "employersChange": 3 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.025, "obligaties": 0.005, "vastgoed": 0.01 },
+            "interestRateChange": 0.001,
+            "generalMarketDevelopments": "Economische groei trekt aan, gedreven door technologische innovatie. De inflatie blijft vooralsnog beperkt."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4550,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15200, "Middengroep": 20300, "Ouderen": 25100 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Deelnemers zijn over het algemeen optimistisch door de positieve marktberichten.",
+            "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling."],
+            "communicationImpact": "De digitale nieuwsbrief over de economische vooruitzichten is goed ontvangen."
+        },
+        "eventDescription": "Een onverwacht sterke economische groei biedt kansen voor het beleggingsrendement.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand."
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": -50, "employersChange": -1 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": -0.03, "obligaties": 0.01, "vastgoed": -0.005 },
+            "interestRateChange": -0.002,
+            "generalMarketDevelopments": "Geopolitieke spanningen in Oost-Europa zorgen voor onrust op de aandelenmarkten. Veilige havens zoals staatsobligaties zijn in trek."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4450,
+            "averageExpectedPensionPerCohort": { "Jongeren": 14800, "Middengroep": 19900, "Ouderen": 24800 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Er is groeiende onrust onder deelnemers door de negatieve krantenkoppen over de beurzen.",
+            "specificIncidents": ["Veel deelnemers loggen in op het pensioenportaal om hun actuele vermogen te controleren.", "Sociale media berichten speculeren over de veiligheid van pensioenen."],
+            "communicationImpact": "De algemene FAQ over marktschommelingen wordt veel gelezen, maar stelt niet iedereen gerust."
+        },
+        "eventDescription": "Plotselinge geopolitieke spanningen veroorzaken een scherpe daling op de aandelenmarkten.",
+        "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand."
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 80, "employersChange": 1 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.01, "obligaties": -0.005, "vastgoed": 0.015 },
+            "interestRateChange": 0.0025,
+            "generalMarketDevelopments": "Centrale banken verhogen de rente om de oplopende inflatie te bestrijden. Dit zet de koersen van obligaties onder druk."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4480,
+            "averageExpectedPensionPerCohort": { "Jongeren": 14900, "Middengroep": 20000, "Ouderen": 24700 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Deelnemers zijn verward; berichten over inflatie en renteverhogingen zijn complex.",
+            "specificIncidents": ["Oudere deelnemers maken zich zorgen over de impact van inflatie op hun toekomstige koopkracht.", "Er is een duidelijke vraag naar simpele uitleg over de relatie tussen rente, inflatie en pensioen."],
+            "communicationImpact": "De communicatie over dit onderwerp wordt als te technisch ervaren."
+        },
+        "eventDescription": "Een onverwachte renteverhoging door de centrale bank leidt tot onzekerheid en complexe vragen.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?"
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 200, "employersChange": 5 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.015, "obligaties": 0.002, "vastgoed": 0.02 },
+            "interestRateChange": 0,
+            "generalMarketDevelopments": "Een grote concurrent van de koekebakkerssector is failliet gegaan, waardoor aangesloten werkgevers een sterke groei doormaken."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4600,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15500, "Middengroep": 20500, "Ouderen": 25300 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Zeer positief. De groei van de sector geeft vertrouwen in de toekomst van het pensioen.",
+            "specificIncidents": ["Nieuwe, jonge werknemers melden zich aan, met veel vragen over de pensioenregeling.", "Werkgevers vragen om voorlichtingssessies voor hun nieuwe personeel."],
+            "communicationImpact": "De onboarding-materialen voor nieuwe deelnemers moeten worden opgeschaald."
+        },
+        "eventDescription": "Onverwachte groei in de sector leidt tot een instroom van nieuwe, jonge deelnemers.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Welke stappen onderneemt u om de grote groep nieuwe, jonge deelnemers effectief te informeren en te begeleiden bij hun pensioenopbouw?"
+    }
+]

@@ -12,6 +12,8 @@ import { ArrowDown, ArrowUp, BarChart, Building, Minus, Users, Wallet } from 'lu
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
+import { getRandomScenario } from '@/lib/scenarios';
+import { useToast } from '@/hooks/use-toast';
 
 const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, value: string, change?: number, icon: React.ReactNode, unit?: string }) => {
     const isPositive = change !== undefined && change >= 0;
@@ -20,6 +22,9 @@ const StatCard = ({ title, value, change, icon, unit = '' }: { title: string, va
 
     const formatChange = (change: number) => {
         if (unit === 'M') {
+            return change.toLocaleString('nl-NL');
+        }
+        if (['Deelnemers', 'Werkgevers'].includes(title)) {
             return change.toLocaleString('nl-NL');
         }
         return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(change);
@@ -51,6 +56,7 @@ export default function MonthlyScreen() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [decision, setDecision] = useState("");
+    const { toast } = useToast();
 
     const currentRound = gameState.round;
 
@@ -77,6 +83,22 @@ export default function MonthlyScreen() {
             return;
         }
 
+        const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
+            setScenario(newScenario);
+            addMonthlyReport(newScenario);
+            addHistoryEvent({
+                title: `Maandrapportage Ronde ${currentRound}`,
+                description: newScenario.eventDescription,
+                type: 'report'
+            });
+            if (newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
+                openRegulatoryQuestion({body: 'DNB', question: newScenario.dnbFeedback})
+            }
+            if (newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
+                openRegulatoryQuestion({body: 'AFM', question: newScenario.afmFeedback})
+            }
+        }
+
         async function fetchScenario() {
             if (!gameState.fundSettings) {
                 setError("Fondsinstellingen niet gevonden.");
@@ -84,6 +106,18 @@ export default function MonthlyScreen() {
                 return;
             }
 
+            setIsLoading(true);
+
+            if (gameState.scenarioMode === 'Predefined') {
+                setTimeout(() => {
+                    const newScenario = getRandomScenario(gameState.monthlyReports);
+                    handleNewScenario(newScenario);
+                    setIsLoading(false);
+                }, 1000); // Simulate network delay
+                return;
+            }
+
+            // AI Mode
             const settings = gameState.fundSettings as FundSettings;
             const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
             const lastDecision = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
@@ -107,30 +141,22 @@ export default function MonthlyScreen() {
                 communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`
             };
 
-            setIsLoading(true);
             const result = await getMonthlyScenarioAction(input);
             if (result.success && result.data) {
-                setScenario(result.data);
-                addMonthlyReport(result.data);
-                addHistoryEvent({
-                    title: `Maandrapportage Ronde ${currentRound}`,
-                    description: result.data.eventDescription,
-                    type: 'report'
-                })
-                if (result.data.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
-                    openRegulatoryQuestion({body: 'DNB', question: result.data.dnbFeedback})
-                }
-                if (result.data.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
-                    openRegulatoryQuestion({body: 'AFM', question: result.data.afmFeedback})
-                }
+                handleNewScenario(result.data);
             } else {
                 setError(result.error);
+                toast({
+                    variant: "destructive",
+                    title: "AI Fout",
+                    description: result.error,
+                });
             }
             setIsLoading(false);
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round]);
+    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast]);
     
     const handleNextRound = () => {
         addHistoryEvent({
@@ -143,7 +169,10 @@ export default function MonthlyScreen() {
     }
 
     if (isLoading) {
-        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="AI genereert marktontwikkelingen en deelnemersgedrag..." /></GameLayout>
+        const loaderText = gameState.scenarioMode === 'AI' 
+            ? "AI genereert marktontwikkelingen en deelnemersgedrag..." 
+            : "Vooraf gedefinieerd scenario wordt geladen...";
+        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text={loaderText} /></GameLayout>
     }
 
     if (error) {
@@ -197,8 +226,8 @@ export default function MonthlyScreen() {
                  <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Fondspopulatie</h3>
                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
-                        <StatCard title="Deelnemers" value="" change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
-                        <StatCard title="Werkgevers" value="" change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
+                        <StatCard title="Deelnemers" value={scenario.fundPopulation.totalParticipantsChange > 0 ? `+${scenario.fundPopulation.totalParticipantsChange}`: `${scenario.fundPopulation.totalParticipantsChange}`} change={scenario.fundPopulation.totalParticipantsChange} icon={<Users className="text-muted-foreground h-4 w-4" />} />
+                        <StatCard title="Werkgevers" value={scenario.fundPopulation.employersChange > 0 ? `+${scenario.fundPopulation.employersChange}`: `${scenario.fundPopulation.employersChange}`} change={scenario.fundPopulation.employersChange} icon={<Building className="text-muted-foreground h-4 w-4" />} />
                     </div>
                 </div>
 

@@ -10,6 +10,7 @@ export const INITIAL_GAME_STATE: GameState = {
   activeRegulatoryQuestion: null,
   lastRegulatoryEvaluation: null,
   finalScore: 0,
+  scenarioMode: 'AI',
 };
 
 export const MAX_ROUNDS = 13;
