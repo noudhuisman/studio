@@ -79,10 +79,10 @@ export default function MonthlyScreen() {
                 });
             }
 
-            if (currentRound >= 3 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
+            if (currentRound >= 4 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
                 openRegulatoryQuestion({body: 'DNB', question: newScenario.dnbFeedback})
             }
-            if (currentRound >= 3 && newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
+            if (currentRound >= 4 && newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
                 openRegulatoryQuestion({body: 'AFM', question: newScenario.afmFeedback})
             }
         }
@@ -343,3 +343,5 @@ export default function MonthlyScreen() {
         </GameLayout>
     )
 }
+
+    

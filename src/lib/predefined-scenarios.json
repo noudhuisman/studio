@@ -105,7 +105,7 @@
         },
         "eventDescription": "Onverwachte groei in de sector leidt tot een instroom van nieuwe, jonge deelnemers.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Welke stappen onderneemt u om de grote groep nieuwe, jonge deelnemers effectief te informeren en te begeleiden bij hun pensioenopbouw?",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
             { "title": "1. Standaard informatiepakket", "description": "Voordeel: Voldoet aan de wettelijke plicht met minimale inspanning. Nadeel: Onpersoonlijk, lage effectiviteit en een gemiste kans om nieuwe deelnemers te binden." },
             { "title": "2. Digitale welkomstmodule", "description": "Voordeel: Efficiënt, schaalbaar en biedt basisinformatie op een interactieve manier. Nadeel: Minder persoonlijk, bereikt mogelijk niet iedereen." },
@@ -162,7 +162,7 @@
             "communicationImpact": "N.v.t., er is nog niet gecommuniceerd over het incident."
         },
         "eventDescription": "Interne crisis: een datalek is nipt voorkomen na een serieuze cyberaanval.",
-        "dnbFeedback": "Welke maatregelen treft u naar aanleiding van het recente cyberincident om de operationele risico's te beheersen en de data van deelnemers te waarborgen?",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
             { "title": "1. Intern afhandelen, niet communiceren", "description": "Voordeel: Voorkomt onrust onder deelnemers over een probleem dat is afgewend. Nadeel: Gebrek aan transparantie kan later tegen het fonds werken als er toch iets uitlekt." },
@@ -175,3 +175,5 @@
         "score": 8
     }
 ]
+
+    

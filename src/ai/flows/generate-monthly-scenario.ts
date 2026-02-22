@@ -89,8 +89,8 @@ Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vo
   - Het nieuwe 'generalSentiment' en de 'specificIncidents' moeten een direct gevolg zijn van deze evaluatie. De 'communicationImpact' moet de evaluatie expliciet beschrijven.
 - **evaluation & score**: Genereer een 'evaluation' (één zin) en een 'score' (tussen -10 en 10) die de prestatie van de speler in de vorige ronde beoordeelt. Baseer dit op de gegenereerde 'communicationImpact'. Een positieve impact leidt tot een positieve score (bijv. +5), een negatieve impact tot een negatieve score (bijv. -5). Een neutrale impact resulteert in een score van 0.
 - **eventDescription**: Geef een bondige en pakkende beschrijving van het belangrijkste evenement of de grootste uitdaging van de maand.
-- **dnbFeedback**: Genereer alleen een vraag voor DNB als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de context van het fonds (bijv. slechte resultaten, risicovolle besluiten). Wees terughoudend met het stellen van vragen. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van DNB deze maand."
-- **afmFeedback**: Genereer alleen een vraag voor AFM als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de communicatie of het deelnemersgedrag. Wees terughoudend met het stellen van vragen en zorg dat DNB en AFM niet altijd tegelijk feedback geven. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van AFM deze maand."
+- **dnbFeedback**: Wees zeer terughoudend. Genereer alleen een vraag voor DNB als de huidige ronde 4 of hoger is en er een zwaarwegende aanleiding voor is (bv. aanhoudende slechte resultaten). In de meeste gevallen is er geen feedback.
+- **afmFeedback**: Wees zeer terughoudend. Genereer alleen een vraag voor AFM als de huidige ronde 4 of hoger is en er een zwaarwegende aanleiding voor is (bv. veel klachten van deelnemers). Zorg dat DNB en AFM niet tegelijk feedback geven. In de meeste gevallen is er geen feedback.
 
 Denk eraan dat de game 13 rondes duurt, waarbij ronde 1 de voorbereiding is en ronde 2 t/m 13 de echte maandrapportages zijn. Pas de aard van de gebeurtenissen aan de voortgang in het spel aan.
 
@@ -112,3 +112,5 @@ const generateMonthlyScenarioFlow = ai.defineFlow(
     return output;
   }
 );
+
+    
