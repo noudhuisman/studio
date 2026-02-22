@@ -88,10 +88,16 @@ export default {
             height: '0',
           },
         },
+        'urgent-glow': {
+          '50%': {
+            boxShadow: `0 0 0 5px hsl(var(--destructive) / 0.3)`,
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'urgent-glow': 'urgent-glow 2s ease-in-out infinite',
       },
     },
   },

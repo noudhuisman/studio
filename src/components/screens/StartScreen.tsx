@@ -17,7 +17,7 @@ export default function StartScreen() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-2xl text-center shadow-2xl border relative">
+      <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500">
         <div className="absolute top-4 right-4 flex items-center gap-2">
             <Button asChild variant="ghost" size="icon" title="Over het Spel">
                 <Link href="/about">

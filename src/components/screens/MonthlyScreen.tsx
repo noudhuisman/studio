@@ -203,7 +203,7 @@ export default function MonthlyScreen() {
 
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
-            <div className="space-y-6">
+            <div className="space-y-6 animate-in fade-in duration-500">
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-lg">Maandoverzicht</CardTitle>
