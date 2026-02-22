@@ -4,10 +4,11 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck } from 'lucide-react';
+import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { CookieLogo } from './CookieLogo';
+import Link from 'next/link';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -89,6 +90,16 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     </div>
                     <Badge variant="destructive" className="group-data-[collapsible=icon]:hidden">{gameState.regulatoryStrikes}</Badge>
                  </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <Link href="/admin" legacyBehavior passHref>
+                    <SidebarMenuButton asChild tooltip="Content Editor">
+                        <a>
+                            <Wrench />
+                            <span className="group-data-[collapsible=icon]:hidden">Content Editor</span>
+                        </a>
+                    </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
