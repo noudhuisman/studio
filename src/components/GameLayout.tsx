@@ -4,11 +4,12 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star } from 'lucide-react';
+import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
+import { Button } from './ui/button';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -66,8 +67,20 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </div>
           <SidebarSeparator />
           <div className="flex-1 overflow-y-auto">
-            <div className="p-4 group-data-[collapsible=icon]:hidden">
+            <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
                 <h3 className="font-semibold text-sm text-sidebar-foreground">Tijdlijn</h3>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button asChild variant="ghost" size="icon" className="h-6 w-6">
+                            <Link href="/timeline">
+                                <Expand className="h-4 w-4" />
+                            </Link>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" align="center">
+                        <p>Volledig scherm</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
             <div className="relative px-6 pb-4 group-data-[collapsible=icon]:hidden">
                 <div className="absolute left-[0.7rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
