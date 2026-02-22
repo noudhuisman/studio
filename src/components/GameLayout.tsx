@@ -4,7 +4,7 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -106,13 +106,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
-                 <SidebarMenuButton tooltip="Aanwijzingen" className="justify-between">
-                    <div className="flex items-center gap-2">
-                       <ShieldAlert />
-                       <span className="group-data-[collapsible=icon]:hidden">Aanwijzingen</span>
-                    </div>
-                    <Badge variant="destructive" className="group-data-[collapsible=icon]:hidden">{gameState.regulatoryStrikes}</Badge>
-                 </SidebarMenuButton>
+                <SidebarMenuButton asChild tooltip="Toezichthouders">
+                    <Link href="/supervision">
+                        <Landmark />
+                        <span className="group-data-[collapsible=icon]:hidden">Toezichthouders</span>
+                    </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Content Editor">
