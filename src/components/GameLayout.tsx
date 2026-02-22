@@ -174,7 +174,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b bg-card">
+        <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10 shrink-0">
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
             <div>
@@ -194,9 +194,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               </div>
           </div>
         </header>
-        <main className="p-4 md:p-6">
+        <div className="p-4 md:p-6 flex-grow overflow-y-auto">
           {children}
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
