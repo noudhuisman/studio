@@ -59,11 +59,11 @@ export default function CrisisScreen() {
 
     return (
         <GameLayout title={`Tussenronde: Noodsituatie`} subtitle="Een onverwachte gebeurtenis vereist uw onmiddellijke aandacht.">
-            <div className="space-y-6">
-                <Card className="border-destructive border-2">
+            <div className="space-y-6 animate-in fade-in duration-500">
+                <Card className="border-destructive border-2 animate-in fade-in-0 zoom-in-95 duration-500">
                     <CardHeader>
                         <div className="flex items-start gap-4">
-                            <AlertTriangle className="h-8 w-8 text-destructive mt-1" />
+                            <AlertTriangle className="h-12 w-12 text-destructive mt-1 animate-pulse" />
                             <div>
                                 <CardTitle className="text-xl font-bold text-destructive">WERELDNIEUWS: CRISIS!</CardTitle>
                                 <CardDescription>Trump valt Groenland binnen. De beurzen reageren extreem negatief en er heerst grote onrust onder deelnemers.</CardDescription>

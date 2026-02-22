@@ -28,9 +28,9 @@ export default function FinalScreen() {
     return (
         <GameLayout title="Einde Simulatie" subtitle="Het jaar is voorbij. Tijd om de balans op te maken.">
             <div className="flex items-center justify-center py-12">
-                <Card className="w-full max-w-2xl text-center overflow-hidden border-2 border-accent/50 shadow-2xl">
+                <Card className="w-full max-w-2xl text-center overflow-hidden border-2 border-accent/50 shadow-2xl animate-in fade-in zoom-in-90 duration-500">
                     <CardHeader className="items-center bg-muted/30 p-8">
-                        <Trophy className="h-20 w-20 text-accent drop-shadow-lg" />
+                        <Trophy className="h-20 w-20 text-accent drop-shadow-lg animate-in zoom-in-50 delay-150 duration-500" />
                         <CardTitle className="font-bold text-3xl mt-4">Jaar Afgesloten!</CardTitle>
                         <CardDescription className="text-sm">
                             Uw prestatie als bestuur van {gameState.fundName}.
@@ -38,13 +38,15 @@ export default function FinalScreen() {
                     </CardHeader>
                     <CardContent className="p-8 space-y-8">
                         <div className="relative inline-block">
-                             <p className="text-8xl font-bold text-primary drop-shadow-md">{finalScore}</p>
+                             <p className="text-8xl font-bold text-primary drop-shadow-md animate-in zoom-in-125 delay-300 duration-700">{finalScore}</p>
                              <p className="text-lg font-semibold text-muted-foreground -mt-2">Eindscore</p>
                         </div>
                         
                         <div className="flex justify-center gap-2">
                             {[...Array(5)].map((_, i) => (
-                                <Star key={i} className={`h-10 w-10 transition-all duration-500 ${i < stars ? 'text-accent fill-accent' : 'text-muted/30'}`} style={{transitionDelay: `${i * 100}ms`}} />
+                                <div key={i} className="animate-in zoom-in-50" style={{ animationDelay: `${600 + i * 100}ms`, animationFillMode: 'backwards' }}>
+                                    <Star className={`h-10 w-10 transition-colors duration-300 ${i < stars ? 'text-accent fill-accent' : 'text-muted/30'}`} />
+                                </div>
                             ))}
                         </div>
 
