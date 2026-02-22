@@ -79,14 +79,14 @@ const evaluatePlayerAnswerPrompt = ai.definePrompt({
 **VOLLEDIGE SPELCONTEXT:**
 - **Ronde:** {{{gameContext.currentRound}}}
 - **Financiële Status:** Prestaties: {{{gameContext.financialStatus.investmentPerformance}}}, Reserves: {{{gameContext.financialStatus.reservesLevel}}}.
-- **Communicatiestrategie:** De speler koos voor '{{{gameContext.communicationStrategy.guidanceLevel}}}' begeleiding via '{{{gameContext.communicationStrategy.channelPreference}}}' kanalen.
+- **Communicatiestrategie:** De speler koos voor '{{{gameContext.communicationStrategy.guidanceLevel}}}' begeleiding via '{{{game-context.communicationStrategy.channelPreference}}}' kanalen.
 - **Recente Besluiten Speler:** {{{playerDecisionsSummary}}}
 - **Recente Gebeurtenissen:** Markt: {{{gameContext.environmentalFactors.marketDevelopments}}}, Sentiment: {{{gameContext.environmentalFactors.participantBehavior}}}.
 
 **BEOORDELINGSINSTRUCTIES:**
 Beoordeel het antwoord op basis van de rol van de toezichthouder:
 - **DNB** focust op financiële soliditeit, risicobeheer en of het bestuur 'in control' is.
-- **AFM** focust op duidelijke, eerlijke, tijdige en niet-misleidende communicatie naar deelnemers.
+- **AFM** focust op duidelijke, eerlijke, tijdige en niet-misleidende communicatie naar deelnemers. Is de communicatie proportioneel aan de ernst van de situatie? Wordt er adequaat gereageerd op het sentiment en de zorgen van deelnemers?
 
 Een **voldoende** antwoord is concreet, toont eigenaarschap, is proactief en pakt de kern van de zorg van de toezichthouder aan.
 Een **onvoldoende** antwoord is vaag, ontwijkend, reactief, of schuift verantwoordelijkheid af.
@@ -110,3 +110,5 @@ const handleRegulatoryInteractionFlow = ai.defineFlow(
     return output;
   }
 );
+
+    

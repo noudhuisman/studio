@@ -99,11 +99,10 @@ Genereer feedback van een toezichthouder **UITERST ZELDEN**. Doe dit alleen als 
   - Een groot verschil tussen de risicohouding van deelnemers en het gekozen beleggingsbeleid.
   - **Voorbeeld vraag:** "Gezien de negatieve rendementen van de afgelopen twee kwartalen, vraagt DNB zich af of de huidige strategie nog passend is."
 
-- **Trigger voor AFM (communicatie):**
-  - Aanhoudende onrust of een zeer negatief sentiment onder deelnemers (minimaal 2 rondes).
-  - Een speler die kiest voor "Niets doen" of "Communicatieve stilte" tijdens een duidelijke crisis.
-  - Een groot reputatieschandaal (zoals een milieuschandaal).
-  - **Voorbeeld vraag:** "Naar aanleiding van de aanhoudende onrust en de vele klachten van deelnemers, verzoekt de AFM u toe te lichten hoe u de informatievoorziening gaat verbeteren."
+- **Trigger voor AFM (communicatie en deelnemerssentiment):**
+  - **Structurele onder-communicatie:** Als het communicatiebeleid op 'weinig' staat en er is sprake van aanhoudend negatief sentiment (minimaal 2 rondes met negatieve 'communicationImpact'). **Voorbeeld vraag:** "Wij constateren dat het deelnemerssentiment al enige tijd negatief is, terwijl uw communicatiebeleid reactief is. Welke concrete stappen gaat u ondernemen om de informatievoorziening proactief te verbeteren?"
+  - **Inadequate reactie op incident:** Als er een duidelijk incident was (negatieve 'generalMarketDevelopments' of een reputatieschandaal) en het 'Besluit van de speler' was "Niets doen", "Communicatieve stilte", of een andere zeer minimale actie. **Voorbeeld vraag:** "Naar aanleiding van de recente markt-onrust en de vele vragen van deelnemers, hebben wij geconstateerd dat u zeer beperkt heeft gecommuniceerd. Kunt u toelichten waarom u voor deze aanpak heeft gekozen?"
+  - **Specifieke gebeurtenissen:** Bij een milieuschandaal of een andere ethische kwestie, en een inadequate communicatieve reactie daarop. **Voorbeeld vraag:** "Gezien de recente controverse rondom uw beleggingen en de onrust die dit veroorzaakt, vraagt de AFM zich af hoe u deelnemers meeneemt in uw ESG-beleid en de dilemma's die daarbij komen kijken."
 
 - **Slechts één toezichthouder per ronde.** Als er geen zwaarwegende aanleiding is, gebruik voor zowel dnbFeedback als afmFeedback "Geen specifieke feedback van DNB/AFM deze maand.".
 
@@ -127,3 +126,5 @@ const generateMonthlyScenarioFlow = ai.defineFlow(
     return output;
   }
 );
+
+    
