@@ -18,7 +18,7 @@ export default function StartScreen() {
 
   if (!showSetup) {
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background p-4 cursor-pointer" onClick={() => setShowSetup(true)}>
+        <div className="flex items-center justify-center min-h-svh bg-background p-4 cursor-pointer" onClick={() => setShowSetup(true)}>
             <div className="w-full max-w-2xl text-center animate-in fade-in-0 zoom-in-95 duration-1000">
                 <Card className="shadow-2xl border">
                     <CardHeader className="items-center p-8 md:p-12">
@@ -38,7 +38,7 @@ export default function StartScreen() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+    <div className="flex items-center justify-center min-h-svh bg-background p-4">
       <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500">
         <div className="absolute top-4 right-4 flex items-center gap-2">
             <Button asChild variant="ghost" size="icon" title="Over het Spel">

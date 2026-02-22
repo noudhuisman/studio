@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function AboutPage() {
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <div className="flex items-center justify-center min-h-svh bg-background p-4">
             <Card className="w-full max-w-2xl text-center shadow-2xl border">
                 <CardHeader className="items-center">
                     <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">

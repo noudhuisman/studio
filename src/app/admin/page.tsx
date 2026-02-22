@@ -90,7 +90,7 @@ function AdminPage() {
 
 
   return (
-    <div className="container mx-auto p-4 md:p-6 bg-background min-h-screen">
+    <div className="container mx-auto p-4 md:p-6 bg-background min-h-svh">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold">Content Editor (voor Ontwikkeling)</h1>

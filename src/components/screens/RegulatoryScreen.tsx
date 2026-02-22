@@ -130,7 +130,7 @@ export default function RegulatoryScreen() {
 
   if (evaluation) {
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+        <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-2xl text-center">
                 <CardHeader className="items-center">
                      <div className={`p-4 rounded-full mb-4 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
@@ -155,7 +155,7 @@ export default function RegulatoryScreen() {
 
   if (question) {
     return (
-         <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-3xl flex flex-col max-h-[90vh]">
                 <CardHeader className="shrink-0">
                     <div className="flex items-start gap-4">

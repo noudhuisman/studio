@@ -10,7 +10,7 @@ export default function GameOverScreen() {
     const { gameState, resetGame } = useGame();
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="flex items-center justify-center min-h-svh bg-background">
             <Card className="w-full max-w-2xl text-center border-destructive border-2 animate-in fade-in-0 zoom-in-95 duration-500">
                 <CardHeader className="items-center">
                     <div className="p-4 rounded-full bg-destructive/10 text-destructive mb-4">

@@ -57,7 +57,7 @@ export default function CrisisScreen() {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+        <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
             <div className="w-full max-w-3xl space-y-6">
                 <Card className="border-destructive border-2 animate-urgent-glow">
                     <CardHeader>

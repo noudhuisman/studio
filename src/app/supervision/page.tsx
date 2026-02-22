@@ -73,7 +73,7 @@ export default function SupervisionPage() {
     );
 
     return (
-        <div className="min-h-screen bg-muted/30">
+        <div className="min-h-svh bg-muted/30">
             <header className="flex items-center justify-between p-4 border-b bg-background sticky top-0 z-10">
                 <h1 className="text-xl font-semibold">Status Toezichthouders</h1>
                 <Button asChild variant="outline">
