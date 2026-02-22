@@ -66,17 +66,33 @@ const evaluatePlayerAnswerPrompt = ai.definePrompt({
   name: 'evaluatePlayerAnswerPrompt',
   input: { schema: HandleRegulatoryInteractionInputSchema },
   output: { schema: HandleRegulatoryInteractionOutputSchema },
-  prompt: `Evalueer het antwoord van de speler op de vraag van de toezichthouder ({{{regulatoryBody}}}).
+  prompt: `Je bent een expert van de Nederlandse toezichthouder (DNB of AFM) en beoordeelt een officieel antwoord van een pensioenfondsbestuur. Wees streng, eerlijk en baseer je oordeel puur op de verstrekte context.
 
-**Vraag:** {{{question}}}
+**TAAK:** Evalueer het antwoord van de speler op de vraag van de toezichthouder ({{{regulatoryBody}}}).
 
-**Antwoord speler:** {{{playerAnswer}}}
+**VRAAG VAN TOEZICHTHOUDER:**
+"{{{question}}}"
 
-**Context:**
-- Recente marktontwikkelingen: {{{gameContext.environmentalFactors.marketDevelopments}}}
-- Sentiment deelnemers: {{{gameContext.environmentalFactors.participantBehavior}}}
+**ANTWOORD VAN SPELER:**
+"{{{playerAnswer}}}"
 
-Beoordeel het antwoord. Is het bevredigend ('isSatisfactory': true) of niet ('isSatisfactory': false)? Geef een korte onderbouwing in 'evaluationResult'. Focus op de rol van de toezichthouder: DNB let op financiële soliditeit, AFM op heldere communicatie.`
+**VOLLEDIGE SPELCONTEXT:**
+- **Ronde:** {{{gameContext.currentRound}}}
+- **Financiële Status:** Prestaties: {{{gameContext.financialStatus.investmentPerformance}}}, Reserves: {{{gameContext.financialStatus.reservesLevel}}}.
+- **Communicatiestrategie:** De speler koos voor '{{{gameContext.communicationStrategy.guidanceLevel}}}' begeleiding via '{{{gameContext.communicationStrategy.channelPreference}}}' kanalen.
+- **Recente Besluiten Speler:** {{{playerDecisionsSummary}}}
+- **Recente Gebeurtenissen:** Markt: {{{gameContext.environmentalFactors.marketDevelopments}}}, Sentiment: {{{gameContext.environmentalFactors.participantBehavior}}}.
+
+**BEOORDELINGSINSTRUCTIES:**
+Beoordeel het antwoord op basis van de rol van de toezichthouder:
+- **DNB** focust op financiële soliditeit, risicobeheer en of het bestuur 'in control' is.
+- **AFM** focust op duidelijke, eerlijke, tijdige en niet-misleidende communicatie naar deelnemers.
+
+Een **voldoende** antwoord is concreet, toont eigenaarschap, is proactief en pakt de kern van de zorg van de toezichthouder aan.
+Een **onvoldoende** antwoord is vaag, ontwijkend, reactief, of schuift verantwoordelijkheid af.
+
+**OUTPUT:**
+Geef aan of het antwoord bevredigend is ('isSatisfactory': true) of niet ('isSatisfactory': false). Geef een korte, scherpe onderbouwing in 'evaluationResult' die direct verwijst naar de vraag en de gegeven context.`
 });
 
 
