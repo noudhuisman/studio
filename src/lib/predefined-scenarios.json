@@ -173,7 +173,89 @@
         ],
         "evaluation": "De keuze voor transparantie en een externe audit was kostbaar, maar heeft het vertrouwen in de veiligheid van het fonds significant versterkt.",
         "score": 8
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 15, "employersChange": 1 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.005, "obligaties": 0.001, "vastgoed": 0.002 },
+            "interestRateChange": 0,
+            "generalMarketDevelopments": "Een rustige maand zonder grote marktveranderingen. De focus ligt op de lange termijn."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4505,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15150, "Middengroep": 20250, "Ouderen": 25050 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Neutraal en rustig. Deelnemers lijken niet actief met hun pensioen bezig te zijn.",
+            "specificIncidents": ["Uit een interne analyse blijkt dat de pensioenkennis onder veel deelnemers nog steeds laag is."],
+            "communicationImpact": "De standaard communicatie van vorige maand is voor kennis genomen, maar heeft weinig teweeggebracht."
+        },
+        "eventDescription": "Een rustige maand biedt de kans om te focussen op de kennis van deelnemers.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            { "title": "1. Geen extra actie ondernemen", "description": "Voordeel: Geen kosten. Nadeel: Het kennisniveau blijft laag, wat op termijn tot problemen kan leiden." },
+            { "title": "2. Een extra artikel over pensioenbegrippen toevoegen aan de website", "description": "Voordeel: Goedkoop en de informatie is beschikbaar voor wie zoekt. Nadeel: Bereikt alleen proactieve deelnemers." },
+            { "title": "3. Een serie educatieve posts voor social media plannen", "description": "Voordeel: Bereikt een breder, mogelijk jonger, publiek op een laagdrempelige manier. Nadeel: Effectiviteit is moeilijk meetbaar." },
+            { "title": "4. Een online 'Pensioen 101' workshop organiseren", "description": "Voordeel: Interactief en effectief voor de deelnemers die meedoen. Nadeel: Vereist meer organisatie en bereikt een beperkte groep." }
+        ],
+        "evaluation": "De gekozen aanpak was adequaat voor de situatie.",
+        "score": 2
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 45, "employersChange": 2 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.012, "obligaties": 0.003, "vastgoed": 0.008 },
+            "interestRateChange": 0.0005,
+            "generalMarketDevelopments": "Lichte economische groei en een positief sentiment op de beurzen zorgen voor een kalme maand."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4515,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15250, "Middengroep": 20350, "Ouderen": 25150 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Licht positief en afwachtend. Er heerst een gevoel van 'geen nieuws, goed nieuws'.",
+            "specificIncidents": ["De klantenservice meldt een daling in het aantal vragen, wat duidt op een zekere mate van rust onder deelnemers."],
+            "communicationImpact": "De communicatie van de vorige maand was helder en heeft geen extra vragen opgeroepen."
+        },
+        "eventDescription": "Lichte groei en rust bieden ruimte voor interne optimalisatie.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            { "title": "1. Niets doen, van de rust genieten", "description": "Voordeel: Geen inzet van middelen. Nadeel: Een gemiste kans om de organisatie te verbeteren." },
+            { "title": "2. Interne FAQ voor medewerkers updaten", "description": "Voordeel: Verbetert de interne kennis en consistentie met lage inspanning. Nadeel: Deelnemers merken hier niets van." },
+            { "title": "3. Een kleine A/B-test op de website lanceren", "description": "Voordeel: Levert waardevolle data op voor toekomstige verbeteringen. Nadeel: Resultaten zijn pas later zichtbaar." },
+            { "title": "4. Een interne brainstorm organiseren over toekomstige strategieën", "description": "Voordeel: Versterkt het team en de langetermijnvisie. Nadeel: Geen directe impact voor de deelnemers." }
+        ],
+        "evaluation": "De neutrale communicatie was passend in een rustige maand.",
+        "score": 1
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 5, "employersChange": 0 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.001, "obligaties": -0.001, "vastgoed": 0.001 },
+            "interestRateChange": 0,
+            "generalMarketDevelopments": "De markten bewegen zijwaarts in een maand zonder groot nieuws. De inflatie blijft een punt van aandacht op de achtergrond."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4501,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15110, "Middengroep": 20210, "Ouderen": 25010 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Afwachtend en licht wantrouwend. Deelnemers zijn gevoelig voor nieuws over de pensioensector.",
+            "specificIncidents": ["Een artikel in een landelijke krant over de hoge kosten van pensioenfondsen zorgt voor enkele vragen van kritische deelnemers."],
+            "communicationImpact": "De vorige communicatie werd als 'standaard' ervaren en heeft de kritische deelnemers niet overtuigd."
+        },
+        "eventDescription": "Marktstagnatie en media-aandacht voor fondskosten vragen om een reactie.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            { "title": "1. Reactief afwachten", "description": "Voordeel: Geen onnodige aandacht vestigen op het kosten-onderwerp. Nadeel: Kan overkomen als het negeren van een legitieme zorg." },
+            { "title": "2. Standaard antwoord voor klantenservice opstellen", "description": "Voordeel: Zorgt voor een consistente reactie op vragen. Nadeel: Lost het onderliggende wantrouwen niet op." },
+            { "title": "3. Een infographic over de kostenstructuur publiceren", "description": "Voordeel: Transparant en informatief. Kan veel vragen in één keer beantwoorden. Nadeel: Kan als defensief worden gezien." },
+            { "title": "4. Een vergelijkende analyse publiceren", "description": "Voordeel: Biedt context en kan aantonen dat het fonds concurrerend is. Nadeel: Risicovol als de kosten hoger zijn dan gemiddeld." }
+        ],
+        "evaluation": "De aanpak was redelijk, maar kon de zorgen niet volledig wegnemen.",
+        "score": -1
     }
 ]
-
-    
