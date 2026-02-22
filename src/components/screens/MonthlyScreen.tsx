@@ -70,7 +70,7 @@ export default function MonthlyScreen() {
             });
 
             // Score the previous round based on the evaluation in the new scenario
-            if (currentRound > 1 && newScenario.evaluation && newScenario.score !== undefined) {
+            if (currentRound > 2 && newScenario.evaluation && newScenario.score !== undefined) {
                  addHistoryEvent({
                     type: 'score',
                     title: `Evaluatie Ronde ${currentRound - 1}`,
