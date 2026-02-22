@@ -44,7 +44,8 @@ export default function SetupScreen() {
   const [initialReport, setInitialReport] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("opdracht");
+  const [activeTab, setActiveTab] = useState("financieel");
+  const [showIntro, setShowIntro] = useState(true);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -94,8 +95,7 @@ export default function SetupScreen() {
     });
   };
 
-  const isTabInvalid = (tabName: keyof z.infer<typeof formSchema> | 'opdracht') => {
-    if (tabName === 'opdracht') return false;
+  const isTabInvalid = (tabName: keyof z.infer<typeof formSchema>) => {
     const errors = form.formState.errors[tabName];
     return !!errors;
   }
@@ -107,6 +107,32 @@ export default function SetupScreen() {
     </TabsTrigger>
   );
 
+  if (showIntro) {
+    return (
+        <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
+            <div className="flex items-center justify-center py-12">
+                <Card className="w-full max-w-3xl animate-in fade-in zoom-in-95 duration-500">
+                    <CardHeader>
+                      <CardDescription>Ronde 1: Opdracht</CardDescription>
+                      <CardTitle className="text-2xl">Opdrachtaanvaarding Sociale Partners</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-muted-foreground">
+                        <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
+                        <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
+                        <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
+                        <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid gebaseerd op de risicohouding van de deelnemerspopulatie, en het inrichten van een effectief communicatiebeleid.</p>
+                        <p>Wij hebben vertrouwen in uw expertise en zien de uitwerking van de plannen met belangstelling tegemoet.</p>
+                        <p>Met vriendelijke groet,<br />De Sociale Partners</p>
+                        <div className="flex justify-end pt-4">
+                            <Button onClick={() => setShowIntro(false)}>Start met Inrichten</Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        </GameLayout>
+    );
+  }
+
   return (
     <GameLayout title="Ronde 1: Voorbereiding" subtitle="Stel de fundering van het pensioenfonds vast.">
       <div className="flex justify-end mb-4">
@@ -116,34 +142,13 @@ export default function SetupScreen() {
         </Button>
       </div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full animate-in fade-in duration-500">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto md:h-10">
-          {renderTabTrigger("opdracht", "Opdracht")}
+        <TabsList className="grid w-full grid-cols-3 h-auto md:h-10">
           {renderTabTrigger("financieel", "Financiële Opzet")}
           {renderTabTrigger("risico", "Risicobeleid")}
           {renderTabTrigger("communicatie", "Communicatie")}
         </TabsList>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <TabsContent value="opdracht">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Opdrachtaanvaarding Sociale Partners</CardTitle>
-                  <CardDescription>Dit is de formele opdracht voor het komende jaar.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-muted-foreground">
-                  <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
-                  <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
-                  <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
-                  <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid gebaseerd op de risicohouding van de deelnemerspopulatie, en het inrichten van een effectief communicatiebeleid.</p>
-                  <p>Wij hebben vertrouwen in uw expertise en zien de uitwerking van de plannen met belangstelling tegemoet.</p>
-                  <p>Met vriendelijke groet,<br />De Sociale Partners</p>
-                  <div className="flex justify-end pt-4">
-                    <Button onClick={() => setActiveTab('financieel')}>Start met Inrichten</Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
             <TabsContent value="financieel">
               <Card>
                 <CardHeader>
@@ -211,14 +216,14 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
-                                    <FormDescription>Voordeel: Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
+                                    <FormDescription>Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
                                 </div>
                             </FormItem>
                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="neutraal" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
-                                    <FormDescription>Voordeel: Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
+                                    <FormDescription>Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
                                 </div>
                             </FormItem>
                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
