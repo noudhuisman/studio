@@ -76,7 +76,32 @@ export default function MonthlyScreen() {
 
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
-                    const newScenario = getRandomScenario(gameState.monthlyReports);
+                    // Deep copy to prevent mutation of the original scenario
+                    let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
+
+                    // --- Dynamic adjustments based on player choices ---
+
+                    // 1. Adjust based on initial communication settings
+                    if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
+                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve communicatie vanuit het fonds zorgt voor een voelbare onrust.";
+                        if (!newScenario.participantBehavior.specificIncidents.some((inc: string) => inc.includes("niets van het fonds"))) {
+                           newScenario.participantBehavior.specificIncidents.push("Deelnemers klagen online dat ze niets van het fonds horen.");
+                        }
+                    }
+
+                    // 2. Adjust based on over-communication in the previous round
+                    const lastDecisionEvent = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
+                    const isMaxEffortDecision = lastDecisionEvent?.description.startsWith("5.") || lastDecisionEvent?.description.startsWith("Volledige crisiscommunicatie") || lastDecisionEvent?.description.startsWith("Brede mediacampagne");
+                    
+                    if (isMaxEffortDecision) {
+                        newScenario.participantBehavior.generalSentiment += " De overvloed aan informatie van vorige maand heeft bij een deel van de deelnemers tot verwarring en 'communicatiemoeheid' geleid.";
+                         if (!newScenario.participantBehavior.specificIncidents.some((inc: string) => inc.includes("kosten"))) {
+                           newScenario.participantBehavior.specificIncidents.push("Enkele financieel onderlegde deelnemers vragen zich af of de communicatie-uitgaven niet te hoog zijn.");
+                        }
+                    }
+
+                    // --- End of adjustments ---
+
                     handleNewScenario(newScenario);
                     setIsLoading(false);
                 }, 1000); // Simulate network delay

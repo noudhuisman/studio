@@ -3,12 +3,13 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Bot } from "lucide-react";
+import { Play, Bot, Wrench } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
 import React from "react";
 import { CookieLogo } from "../CookieLogo";
+import Link from "next/link";
 
 
 export default function StartScreen() {
@@ -16,7 +17,14 @@ export default function StartScreen() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-2xl text-center shadow-2xl border">
+      <Card className="w-full max-w-2xl text-center shadow-2xl border relative">
+        <div className="absolute top-4 right-4">
+            <Button asChild variant="ghost" size="icon" title="Content Editor">
+                <Link href="/admin">
+                    <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                </Link>
+            </Button>
+        </div>
         <CardHeader className="items-center">
             <div className="p-2 rounded-full bg-primary/10 text-primary mb-4">
                 <CookieLogo className="h-24 w-24" />
