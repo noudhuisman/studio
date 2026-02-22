@@ -107,5 +107,59 @@
             { "title": "4. Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
             { "title": "5. Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
         ]
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": -30, "employersChange": 0 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": -0.01, "obligaties": 0.005, "vastgoed": 0.01 },
+            "interestRateChange": 0,
+            "generalMarketDevelopments": "Een van de grotere posities in de beleggingsportefeuille is in opspraak geraakt door een milieuschandaal. Dit zorgt voor negatieve media-aandacht en reputatierisico."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4490,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15000, "Middengroep": 20100, "Ouderen": 24900 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Er is verontwaardiging, met name onder jongere deelnemers, over de duurzaamheid van de beleggingen.",
+            "specificIncidents": ["Een online petitie die het fonds oproept te desinvesteren gaat rond.", "Kritische vragen tijdens de jaarvergadering over het ESG-beleid."],
+            "communicationImpact": "Het standaard duurzaamheidsrapport op de website wordt als onvoldoende en te generiek ervaren in het licht van de huidige crisis."
+        },
+        "eventDescription": "Reputatiecrisis door een milieuschandaal bij een belangrijke belegging.",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "Hoe adresseert u de zorgen van deelnemers over de duurzaamheid van de beleggingen en de transparantie van uw ESG-beleid?",
+        "decisionOptions": [
+            { "title": "1. Geen commentaar geven", "description": "Voordeel: Voorkomt verdere speculatie door stil te blijven. Nadeel: Wordt gezien als het negeren van de kwestie, wat het wantrouwen en de verontwaardiging kan vergroten." },
+            { "title": "2. Een kort statement publiceren", "description": "Voordeel: Erkent de situatie en toont dat het bestuur op de hoogte is. Nadeel: Kan te summier zijn en de indruk wekken dat de ernst wordt onderschat." },
+            { "title": "3. Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt transparantie en context over het bestaande beleid. Nadeel: Kan als defensief worden opgevat en niet direct ingaan op de specifieke casus." },
+            { "title": "4. Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont bereidheid om te luisteren en de dialoog aan te gaan, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare en negatieve confrontaties." },
+            { "title": "5. Direct desinvesteren en dit proactief communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen serieus neemt en direct handelt. Nadeel: Kan een financieel ongunstige beslissing zijn en de deur openen voor meer druk bij toekomstige controverses." }
+        ]
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 0, "employersChange": 0 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.005, "obligaties": 0.001, "vastgoed": 0.005 },
+            "interestRateChange": 0,
+            "generalMarketDevelopments": "Het fonds is getroffen door een geavanceerde phishing-aanval. Er zijn geen gegevens buitgemaakt, maar het incident legt kwetsbaarheden bloot."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4500,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15100, "Middengroep": 20200, "Ouderen": 25000 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Er is geen publieke onrust, omdat het incident intern is gebleven. Er is wel sprake van interne spanning.",
+            "specificIncidents": ["De IT-afdeling rapporteert een toename van het aantal phishing-pogingen.", "Het bestuur is geïnformeerd over het datalek en moet beslissen over de communicatie."],
+            "communicationImpact": "N.v.t., er is nog niet gecommuniceerd over het incident."
+        },
+        "eventDescription": "Interne crisis: een datalek is nipt voorkomen na een serieuze cyberaanval.",
+        "dnbFeedback": "Welke maatregelen treft u naar aanleiding van het recente cyberincident om de operationele risico's te beheersen en de data van deelnemers te waarborgen?",
+        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "decisionOptions": [
+            { "title": "1. Intern afhandelen, niet communiceren", "description": "Voordeel: Voorkomt onrust onder deelnemers over een probleem dat is afgewend. Nadeel: Gebrek aan transparantie kan later tegen het fonds werken als er toch iets uitlekt." },
+            { "title": "2. Deelnemers informeren over 'verhoogde dreiging'", "description": "Voordeel: Maakt deelnemers alert op phishing zonder het specifieke incident te noemen. Nadeel: Kan vage onrust veroorzaken zonder duidelijke context." },
+            { "title": "3. Transparant communiceren over het afgewende incident", "description": "Voordeel: Bouwt vertrouwen door openheid, zelfs als het pijnlijk is. Het toont dat het fonds de situatie onder controle heeft. Nadeel: Kan slapende honden wakker maken en onnodige paniek veroorzaken." },
+            { "title": "4. Een verplichte tweefactorauthenticatie (2FA) invoeren", "description": "Voordeel: Concrete en zichtbare actie die de veiligheid direct verbetert. Nadeel: Kan weerstand oproepen bij minder digitaal vaardige deelnemers en leidt tot extra supportvragen." },
+            { "title": "5. Volledige transparantie plus een externe audit", "description": "Voordeel: Maximale transparantie en verantwoording. Een onafhankelijke audit kan het vertrouwen volledig herstellen. Nadeel: Zeer kostbaar en het proces kan pijnlijk en langdurig zijn." }
+        ]
     }
 ]
