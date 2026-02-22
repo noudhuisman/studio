@@ -3,7 +3,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Bot, Wrench } from "lucide-react";
+import { Play, Bot, Wrench, Info } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
@@ -18,7 +18,12 @@ export default function StartScreen() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-2xl text-center shadow-2xl border relative">
-        <div className="absolute top-4 right-4">
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+            <Button asChild variant="ghost" size="icon" title="Over het Spel">
+                <Link href="/about">
+                    <Info className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                </Link>
+            </Button>
             <Button asChild variant="ghost" size="icon" title="Content Editor">
                 <Link href="/admin">
                     <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
@@ -51,7 +56,7 @@ export default function StartScreen() {
                   <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Bot className="mb-2 h-5 w-5" />
                     <span className="font-semibold">AI Gestimuleerd</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1">met open vragen</span>
+                    <span className="text-xs font-normal text-muted-foreground mt-1">met open vragen en antwoorden</span>
                   </Label>
                 </div>
                 
@@ -60,11 +65,11 @@ export default function StartScreen() {
                    <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Play className="mb-2 h-5 w-5" />
                     <span className="font-semibold">Vast Scenario</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1">met multiple choice</span>
+                    <span className="text-xs font-normal text-muted-foreground mt-1">met gesloten (multiple choice) vragen</span>
                   </Label>
                 </div>
               </RadioGroup>
-              <p className="text-xs text-muted-foreground mt-3">Kies 'Vast Scenario' voor een snelle, voorspelbare ervaring of 'AI Gestimuleerd' voor dynamische, onverwachte gebeurtenissen.</p>
+              <p className="text-xs text-muted-foreground mt-3">Kies 'Vast Scenario' voor een snelle, voorspelbare ervaring of 'AI Gestimuleerd' voor dynamische, onverwachte gebeurtenissen en open antwoorden.</p>
           </div>
 
           <Button size="lg" onClick={startGame}>
