@@ -42,6 +42,7 @@ export function RegulatoryModal() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
+  const formId = "regulatory-answer-form";
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -140,58 +141,60 @@ export function RegulatoryModal() {
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
         {question && (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
-              <DialogHeader className="flex-shrink-0">
-                <DialogTitle className="font-semibold text-xl">Vraag van Toezichthouder: {question.body}</DialogTitle>
-                <DialogDescription className="text-base pt-2">{question.question}</DialogDescription>
-              </DialogHeader>
+          <>
+            <DialogHeader className="flex-shrink-0">
+              <DialogTitle className="font-semibold text-xl">Vraag van Toezichthouder: {question.body}</DialogTitle>
+              <DialogDescription className="text-base pt-2">{question.question}</DialogDescription>
+            </DialogHeader>
 
-              <div className="flex-1 overflow-y-auto py-4 -mx-6 px-6">
-                <FormField
-                  control={form.control}
-                  name="answer"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Uw Antwoord als Bestuur</FormLabel>
-                      <FormControl>
-                          {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                            <div className="space-y-3">
-                                {predefinedAnswerOptions.map((option, index) => (
-                                    <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
-                                        <FormControl>
-                                            <Checkbox
-                                                id={`option-${index}`}
-                                                onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
-                                                checked={selectedAnswers.includes(option)}
-                                            />
-                                        </FormControl>
-                                        <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm">{option}</FormLabel>
-                                    </FormItem>
-                                ))}
-                            </div>
-                          ) : (
-                              <Textarea
-                                  placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                  rows={6}
-                                  {...field}
-                              />
-                          )}
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <DialogFooter className="flex-shrink-0 pt-4 border-t">
-                <Button type="submit" disabled={isEvaluating || !form.formState.isValid}>
-                  {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
-                  Verstuur Antwoord
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
+            <div className="flex-1 overflow-y-auto py-4 -mx-6 px-6">
+              <Form {...form}>
+                <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+                  <FormField
+                    control={form.control}
+                    name="answer"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Uw Antwoord als Bestuur</FormLabel>
+                        <FormControl>
+                            {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
+                              <div className="space-y-3">
+                                  {predefinedAnswerOptions.map((option, index) => (
+                                      <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
+                                          <FormControl>
+                                              <Checkbox
+                                                  id={`option-${index}`}
+                                                  onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
+                                                  checked={selectedAnswers.includes(option)}
+                                              />
+                                          </FormControl>
+                                          <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm">{option}</FormLabel>
+                                      </FormItem>
+                                  ))}
+                              </div>
+                            ) : (
+                                <Textarea
+                                    placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                    rows={6}
+                                    {...field}
+                                />
+                            )}
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </form>
+              </Form>
+            </div>
+            
+            <DialogFooter className="flex-shrink-0 pt-4 border-t">
+              <Button type="submit" form={formId} disabled={isEvaluating || !form.formState.isValid}>
+                {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
+                Verstuur Antwoord
+              </Button>
+            </DialogFooter>
+          </>
         )}
         {evaluation && (
             <div className="space-y-4">

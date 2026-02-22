@@ -110,7 +110,7 @@ export default function SetupScreen() {
   return (
     <GameLayout title="Ronde 1: Voorbereiding" subtitle="Stel de fundering van het pensioenfonds vast.">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
           {renderTabTrigger("opdracht", "Opdracht")}
           {renderTabTrigger("financieel", "Financiële Opzet")}
           {renderTabTrigger("risico", "Risicobeleid")}
