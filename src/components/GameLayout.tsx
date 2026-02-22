@@ -129,6 +129,17 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
           </div>
+          {/* Mobile score display */}
+          <div className="flex items-center gap-3 md:hidden">
+              <div className="text-right">
+                  <p className="text-xs font-semibold text-muted-foreground">Score</p>
+                  <p className="font-bold text-base text-primary">{gameState.totalScore}</p>
+              </div>
+              <div className="text-right">
+                  <p className="text-xs font-semibold text-muted-foreground">Ronde</p>
+                  <p className="font-bold text-base">{gameState.round}<span className="font-normal text-muted-foreground">/{MAX_ROUNDS}</span></p>
+              </div>
+          </div>
         </header>
         <main className="p-4 md:p-6">
           {children}
