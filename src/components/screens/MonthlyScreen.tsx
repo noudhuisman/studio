@@ -12,7 +12,7 @@ import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
 import { useToast } from '@/hooks/use-toast';
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 
 
@@ -21,7 +21,8 @@ export default function MonthlyScreen() {
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [decision, setDecision] = useState("");
+    const [multiDecision, setMultiDecision] = useState<string[]>([]); // For predefined
+    const [singleDecision, setSingleDecision] = useState(""); // For AI
     const { toast } = useToast();
 
     const currentRound = gameState.round;
@@ -40,6 +41,16 @@ export default function MonthlyScreen() {
         }
         return null;
     }, [currentRound, gameState.monthlyReports]);
+
+    const handleDecisionChange = (optionTitle: string, checked: boolean) => {
+        setMultiDecision(prev => {
+            if (checked) {
+                return [...prev, optionTitle];
+            } else {
+                return prev.filter(item => item !== optionTitle);
+            }
+        });
+    };
 
 
     useEffect(() => {
@@ -150,13 +161,18 @@ export default function MonthlyScreen() {
     }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast]);
     
     const handleNextRound = () => {
+        const finalDecision = gameState.scenarioMode === 'Predefined'
+            ? multiDecision.join('; ')
+            : singleDecision;
+
         addHistoryEvent({
             title: `Besluit Ronde ${currentRound}`,
-            description: decision || "Geen specifieke actie ondernomen.",
+            description: finalDecision || "Geen specifieke actie ondernomen.",
             type: 'decision'
         });
         advanceRound();
-        setDecision("");
+        setMultiDecision([]);
+        setSingleDecision("");
     }
 
     if (isLoading) {
@@ -273,25 +289,29 @@ export default function MonthlyScreen() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
-                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers, gebaseerd op de bovenstaande gebeurtenissen?</CardDescription>
+                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers? Meerdere acties zijn mogelijk.</CardDescription>
                         </CardHeader>
                         <CardContent>
                              {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions && scenario.decisionOptions.length > 0 ? (
-                                <RadioGroup value={decision} onValueChange={setDecision} className="space-y-3">
+                                <div className="space-y-3">
                                     {scenario.decisionOptions.map((option, index) => (
-                                        <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50 has-[:checked]:border-primary has-[:checked]:bg-accent/50">
-                                            <RadioGroupItem value={option.title} id={`option-${index}`} />
+                                        <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
+                                            <Checkbox
+                                                id={`option-${index}`}
+                                                onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
+                                                checked={multiDecision.includes(option.title)}
+                                            />
                                             <div className="flex flex-col gap-1.5">
                                                 <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
                                                 <p className="text-sm text-muted-foreground">{option.description}</p>
                                             </div>
                                         </div>
                                     ))}
-                                </RadioGroup>
+                                </div>
                             ) : (
                                 <Textarea 
-                                    value={decision}
-                                    onChange={(e) => setDecision(e.target.value)}
+                                    value={singleDecision}
+                                    onChange={(e) => setSingleDecision(e.target.value)}
                                     placeholder="Beschrijf hier kort en bondig uw communicatie actie(s)..." 
                                     rows={4}
                                 />
@@ -301,7 +321,9 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div className="flex justify-end">
-                    <Button onClick={handleNextRound} disabled={!decision}>
+                    <Button
+                      onClick={handleNextRound}
+                      disabled={(gameState.scenarioMode === 'Predefined' && multiDecision.length === 0) || (gameState.scenarioMode === 'AI' && !singleDecision)}>
                         Maand Afsluiten & Naar Ronde {currentRound + 1}
                     </Button>
                 </div>

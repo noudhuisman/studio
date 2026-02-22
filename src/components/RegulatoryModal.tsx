@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -26,12 +26,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "./ui/loader";
 import { useToast } from "@/hooks/use-toast";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
+import { Checkbox } from "./ui/checkbox";
 
 
 const formSchema = z.object({
-  answer: z.string().min(20, "Een onderbouwd antwoord is vereist (min. 20 tekens)."),
+  answer: z.string().min(1, "Een antwoord is vereist."),
 });
 
 // Type assertion for the imported JSON
@@ -41,6 +41,7 @@ export function RegulatoryModal() {
   const { gameState, answerRegulatoryQuestion, closeRegulatoryModal } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
+  const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -53,6 +54,27 @@ export function RegulatoryModal() {
   const isOpen = !!question || !!evaluation;
 
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
+
+  const handleCheckboxChange = (option: string, checked: boolean) => {
+    const newSelectedAnswers = checked
+        ? [...selectedAnswers, option]
+        : selectedAnswers.filter(item => item !== option);
+    setSelectedAnswers(newSelectedAnswers);
+    form.setValue('answer', newSelectedAnswers.join('; '));
+    form.trigger('answer'); // Manually trigger validation
+  }
+
+  const resetLocalState = () => {
+    setSelectedAnswers([]);
+    form.reset();
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+        resetLocalState();
+    }
+  }, [isOpen, question]);
+
 
   function buildGameContext(): GameContext | null {
     if (!gameState.fundSettings) return null;
@@ -105,13 +127,13 @@ export function RegulatoryModal() {
     } else {
         toast({variant: "destructive", title: "AI Fout", description: result.error});
     }
-    form.reset();
+    resetLocalState();
   }
 
   const handleClose = () => {
     if (isEvaluating) return;
     closeRegulatoryModal();
-    form.reset();
+    resetLocalState();
   };
 
   return (
@@ -134,20 +156,20 @@ export function RegulatoryModal() {
                       <FormLabel>Uw Antwoord als Bestuur</FormLabel>
                       <FormControl>
                           {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                             <RadioGroup
-                                  onValueChange={field.onChange}
-                                  defaultValue={field.value}
-                                  className="space-y-3"
-                              >
-                                  {predefinedAnswerOptions.map((option, index) => (
-                                      <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
-                                          <FormControl>
-                                              <RadioGroupItem value={option} />
-                                          </FormControl>
-                                          <FormLabel className="font-normal text-sm">{option}</FormLabel>
-                                      </FormItem>
-                                  ))}
-                              </RadioGroup>
+                            <div className="space-y-3">
+                                {predefinedAnswerOptions.map((option, index) => (
+                                    <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
+                                        <FormControl>
+                                            <Checkbox
+                                                id={`option-${index}`}
+                                                onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
+                                                checked={selectedAnswers.includes(option)}
+                                            />
+                                        </FormControl>
+                                        <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm">{option}</FormLabel>
+                                    </FormItem>
+                                ))}
+                            </div>
                           ) : (
                               <Textarea
                                   placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."

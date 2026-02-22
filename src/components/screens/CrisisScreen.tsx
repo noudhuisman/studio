@@ -5,9 +5,9 @@ import { useGame } from '@/contexts/GameContext';
 import { GameLayout } from '../GameLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { AlertTriangle } from 'lucide-react';
+import { Checkbox } from '../ui/checkbox';
 
 const crisisDecisionOptions = [
     {
@@ -35,13 +35,23 @@ const crisisDecisionOptions = [
 
 export default function CrisisScreen() {
     const { addHistoryEvent, advanceRound } = useGame();
-    const [decision, setDecision] = useState("");
+    const [decisions, setDecisions] = useState<string[]>([]);
+
+    const handleDecisionChange = (optionTitle: string, checked: boolean) => {
+        setDecisions(prev => {
+            if (checked) {
+                return [...prev, optionTitle];
+            } else {
+                return prev.filter(item => item !== optionTitle);
+            }
+        });
+    };
 
     const handleConfirm = () => {
-        if (!decision) return;
+        if (decisions.length === 0) return;
         addHistoryEvent({
             title: `Crisisbesluit: Invasie Groenland`,
-            description: decision,
+            description: decisions.join('; '),
             type: 'decision'
         });
         advanceRound();
@@ -70,26 +80,30 @@ export default function CrisisScreen() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">Crisiscommunicatie Actieplan</CardTitle>
-                            <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak.</CardDescription>
+                            <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak (meerdere opties mogelijk).</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <RadioGroup value={decision} onValueChange={setDecision} className="space-y-3">
+                            <div className="space-y-3">
                                 {crisisDecisionOptions.map((option, index) => (
-                                    <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50 has-[:checked]:border-primary has-[:checked]:bg-accent/50">
-                                        <RadioGroupItem value={option.title} id={`option-${index}`} />
+                                    <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
+                                        <Checkbox
+                                            id={`option-${index}`}
+                                            onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
+                                            checked={decisions.includes(option.title)}
+                                        />
                                         <div className="flex flex-col gap-1.5">
                                             <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
                                             <p className="text-sm text-muted-foreground">{option.description}</p>
                                         </div>
                                     </div>
                                 ))}
-                            </RadioGroup>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
 
                 <div className="flex justify-end">
-                    <Button onClick={handleConfirm} disabled={!decision}>
+                    <Button onClick={handleConfirm} disabled={decisions.length === 0}>
                         Ad-hoc Besluit Vastleggen & Doorgaan
                     </Button>
                 </div>
