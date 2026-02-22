@@ -3,7 +3,7 @@ import type { GenerateMonthlyScenarioOutput } from "@/ai/flows/generate-monthly-
 export type FinancieleOpzet = {
   regeling: 'SPR' | 'FPR';
   premie: number;
-  pensioenDoelstelling: 'zeer voorzichtig' | 'voorzichtig' | 'neutraal' | 'ambitieus' | 'zeer ambitieus';
+  pensioenDoelstelling: 'voorzichtig' | 'neutraal' | 'ambitieus';
   langlevenRisico: 'collectief' | 'individueel';
   schommelingen: 'gespreid' | 'individueel';
 };

@@ -116,51 +116,53 @@ export function RegulatoryModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
         {question && (
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <DialogHeader>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+              <DialogHeader className="flex-shrink-0">
                 <DialogTitle className="font-semibold text-xl">Vraag van Toezichthouder: {question.body}</DialogTitle>
                 <DialogDescription className="text-base pt-2">{question.question}</DialogDescription>
               </DialogHeader>
 
-              <FormField
-                control={form.control}
-                name="answer"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Uw Antwoord als Bestuur</FormLabel>
-                    <FormControl>
-                        {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                           <RadioGroup
-                                onValueChange={field.onChange}
-                                defaultValue={field.value}
-                                className="space-y-3"
-                            >
-                                {predefinedAnswerOptions.map((option, index) => (
-                                    <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
-                                        <FormControl>
-                                            <RadioGroupItem value={option} />
-                                        </FormControl>
-                                        <FormLabel className="font-normal text-sm">{option}</FormLabel>
-                                    </FormItem>
-                                ))}
-                            </RadioGroup>
-                        ) : (
-                            <Textarea
-                                placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                rows={6}
-                                {...field}
-                            />
-                        )}
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="flex-grow overflow-y-auto py-4 -mx-6 px-6">
+                <FormField
+                  control={form.control}
+                  name="answer"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Uw Antwoord als Bestuur</FormLabel>
+                      <FormControl>
+                          {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
+                             <RadioGroup
+                                  onValueChange={field.onChange}
+                                  defaultValue={field.value}
+                                  className="space-y-3"
+                              >
+                                  {predefinedAnswerOptions.map((option, index) => (
+                                      <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
+                                          <FormControl>
+                                              <RadioGroupItem value={option} />
+                                          </FormControl>
+                                          <FormLabel className="font-normal text-sm">{option}</FormLabel>
+                                      </FormItem>
+                                  ))}
+                              </RadioGroup>
+                          ) : (
+                              <Textarea
+                                  placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                  rows={6}
+                                  {...field}
+                              />
+                          )}
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-              <DialogFooter>
+              <DialogFooter className="flex-shrink-0 pt-4">
                 <Button type="submit" disabled={isEvaluating || !form.formState.isValid}>
                   {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
                   Verstuur Antwoord

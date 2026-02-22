@@ -21,7 +21,7 @@ const formSchema = z.object({
   financieleOpzet: z.object({
     regeling: z.enum(['SPR', 'FPR'], { required_error: "Kies een regeling." }),
     premie: z.number({ required_error: "Stel een premiepercentage in."}).min(5, "Premie moet minimaal 5% zijn.").max(30, "Premie mag maximaal 30% zijn."),
-    pensioenDoelstelling: z.enum(['zeer voorzichtig', 'voorzichtig', 'neutraal', 'ambitieus', 'zeer ambitieus'], { required_error: "Kies een doelstelling." }),
+    pensioenDoelstelling: z.enum(['voorzichtig', 'neutraal', 'ambitieus'], { required_error: "Kies een doelstelling." }),
     langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak voor langlevenrisico." }),
     schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak voor schommelingen." }),
   }),
@@ -188,20 +188,14 @@ export default function SetupScreen() {
                       <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                            <RadioCard value="zeer voorzichtig" label="1. Zeer Voorzichtig" description="Voordeel: Maximale zekerheid en een zeer stabiele uitkering. Nadeel: Zeer laag verwacht pensioenresultaat. Potentiële koopkrachtdaling door inflatie.">
-                                <RadioGroupItem value="zeer voorzichtig" id="pd-1" />
-                            </RadioCard>
-                            <RadioCard value="voorzichtig" label="2. Voorzichtig" description="Voordeel: Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.">
+                            <RadioCard value="voorzichtig" label="Voorzichtig" description="Voordeel: Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.">
                                 <RadioGroupItem value="voorzichtig" id="pd-2" />
                             </RadioCard>
-                             <RadioCard value="neutraal" label="3. Neutraal" description="Voordeel: Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.">
+                             <RadioCard value="neutraal" label="Neutraal" description="Voordeel: Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.">
                                 <RadioGroupItem value="neutraal" id="pd-3" />
                             </RadioCard>
-                             <RadioCard value="ambitieus" label="4. Ambitieus" description="Voordeel: Hoger verwacht pensioen door meer beleggingsrisico. Nadeel: Minder zekerheid en grotere kans op schommelingen.">
+                             <RadioCard value="ambitieus" label="Ambitieus" description="Voordeel: Hoger verwacht pensioen door meer beleggingsrisico. Nadeel: Minder zekerheid en grotere kans op schommelingen.">
                                 <RadioGroupItem value="ambitieus" id="pd-4" />
-                            </RadioCard>
-                            <RadioCard value="zeer ambitieus" label="5. Zeer Ambitieus" description="Voordeel: Maximaal potentieel rendement. Nadeel: Zeer hoge onzekerheid en kans op forse tegenvallers.">
-                                <RadioGroupItem value="zeer ambitieus" id="pd-5" />
                             </RadioCard>
                         </RadioGroup>
                       </FormControl>
