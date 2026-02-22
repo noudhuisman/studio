@@ -7,6 +7,7 @@ import MonthlyScreen from './screens/MonthlyScreen';
 import FinalScreen from './screens/FinalScreen';
 import GameOverScreen from './screens/GameOverScreen';
 import { RegulatoryModal } from './RegulatoryModal';
+import CrisisScreen from './screens/CrisisScreen';
 
 export default function Game() {
   const { gameState } = useGame();
@@ -17,6 +18,10 @@ export default function Game() {
     }
     if (gameState.round === 1) {
       return <SetupScreen />;
+    }
+    // Hardcoded crisis round
+    if (gameState.round === 7) {
+        return <CrisisScreen />;
     }
     if (gameState.round >= 2 && gameState.round <= 13) {
       return <MonthlyScreen />;
