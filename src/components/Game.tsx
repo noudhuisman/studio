@@ -6,13 +6,16 @@ import SetupScreen from '@/components/screens/SetupScreen';
 import MonthlyScreen from './screens/MonthlyScreen';
 import FinalScreen from './screens/FinalScreen';
 import GameOverScreen from './screens/GameOverScreen';
-import { RegulatoryModal } from './RegulatoryModal';
+import RegulatoryScreen from './screens/RegulatoryScreen';
 import CrisisScreen from './screens/CrisisScreen';
 
 export default function Game() {
   const { gameState } = useGame();
 
   const renderScreen = () => {
+    if (gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) {
+      return <RegulatoryScreen />;
+    }
     if (gameState.round === 0) {
       return <StartScreen />;
     }
@@ -38,7 +41,6 @@ export default function Game() {
   return (
     <>
       {renderScreen()}
-      <RegulatoryModal />
     </>
   );
 }

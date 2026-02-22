@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { GameLayout } from '../GameLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
@@ -58,9 +57,9 @@ export default function CrisisScreen() {
     }
 
     return (
-        <GameLayout title={`Tussenronde: Noodsituatie`} subtitle="Een onverwachte gebeurtenis vereist uw onmiddellijke aandacht.">
-            <div className="space-y-6 animate-in fade-in duration-500">
-                <Card className="border-destructive border-2 animate-in fade-in-0 zoom-in-95 duration-500 animate-urgent-glow">
+        <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+            <div className="w-full max-w-3xl space-y-6">
+                <Card className="border-destructive border-2 animate-urgent-glow">
                     <CardHeader>
                         <div className="flex items-start gap-4">
                             <AlertTriangle className="h-12 w-12 text-destructive mt-1 animate-pulse" />
@@ -108,6 +107,6 @@ export default function CrisisScreen() {
                     </Button>
                 </div>
             </div>
-        </GameLayout>
+        </div>
     )
 }
