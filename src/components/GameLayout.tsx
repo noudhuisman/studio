@@ -4,8 +4,8 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand } from 'lucide-react';
-import { MAX_ROUNDS } from '@/lib/game-state';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand, Smile, Meh, Frown } from 'lucide-react';
+import { MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
@@ -23,6 +23,26 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />,
     score: <Star className="w-4 h-4 text-amber-500" />
   };
+
+    // New logic for supervision status
+    const strikes = gameState.history.filter(
+        (event) => event.type === 'regulatory' && event.description.includes('Onvoldoende')
+    );
+    const dnbStrikes = strikes.filter(e => e.title.includes('DNB')).length;
+    const afmStrikes = strikes.filter(e => e.title.includes('AFM')).length;
+
+    const getSentiment = (strikeCount: number) => {
+        if (strikeCount === 0) {
+            return { Icon: Smile, color: 'text-primary' };
+        }
+        if (strikeCount < MAX_STRIKES) {
+            return { Icon: Meh, color: 'text-amber-500' };
+        }
+        return { Icon: Frown, color: 'text-destructive' };
+    };
+
+    const DnbSentiment = getSentiment(dnbStrikes);
+    const AfmSentiment = getSentiment(afmStrikes);
 
   return (
     <SidebarProvider>
@@ -107,9 +127,30 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
            <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Toezichthouders">
-                    <Link href="/supervision">
-                        <Landmark />
-                        <span className="group-data-[collapsible=icon]:hidden">Toezichthouders</span>
+                    <Link href="/supervision" className="w-full flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                            <Landmark />
+                            <span className="group-data-[collapsible=icon]:hidden">Toezichthouders</span>
+                        </div>
+                        <div className="group-data-[collapsible=icon]:hidden flex items-center gap-1.5">
+                             <Tooltip>
+                                <TooltipTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                    <DnbSentiment.Icon className={`h-5 w-5 ${DnbSentiment.color}`} />
+                                </TooltipTrigger>
+                                <TooltipContent side="right" align="center"><p>DNB: {dnbStrikes} aanwijzing(en)</p></TooltipContent>
+                            </Tooltip>
+                             <Tooltip>
+                                <TooltipTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                   <AfmSentiment.Icon className={`h-5 w-5 ${AfmSentiment.color}`} />
+                                </TooltipTrigger>
+                                <TooltipContent side="right" align="center"><p>AFM: {afmStrikes} aanwijzing(en)</p></TooltipContent>
+                            </Tooltip>
+                            {gameState.regulatoryStrikes > 0 && (
+                                <Badge variant="secondary" className="h-5 px-1.5 text-xs font-bold bg-sidebar-accent text-sidebar-accent-foreground">
+                                    {gameState.regulatoryStrikes}
+                                </Badge>
+                            )}
+                        </div>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
