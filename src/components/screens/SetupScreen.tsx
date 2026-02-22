@@ -14,8 +14,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Lightbulb } from 'lucide-react';
 import { Slider } from '../ui/slider';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
@@ -43,6 +44,7 @@ export default function SetupScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("opdracht");
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -65,6 +67,32 @@ export default function SetupScreen() {
     setFundSettings(values);
   }
 
+  const handleSuggest = () => {
+    form.reset({
+      financieleOpzet: {
+        regeling: 'SPR',
+        premie: 18,
+        pensioenDoelstelling: 'neutraal',
+        langlevenRisico: 'collectief',
+        schommelingen: 'gespreid',
+      },
+      risicoBeleid: {
+        jongeren: 'offensief',
+        middelbare: 'neutraal',
+        ouderen: 'defensief',
+      },
+      communicatieBeleid: {
+        kanaal: 'gemengd',
+        begeleiding: 'basis',
+        personalisatie: 'basis',
+      },
+    });
+    toast({
+      title: "Voorstel geladen",
+      description: "Een gebalanceerd voorstel is voor u ingevuld. U kunt dit nog naar wens aanpassen."
+    });
+  };
+
   const isTabInvalid = (tabName: keyof z.infer<typeof formSchema> | 'opdracht') => {
     if (tabName === 'opdracht') return false;
     const errors = form.formState.errors[tabName];
@@ -80,6 +108,12 @@ export default function SetupScreen() {
 
   return (
     <GameLayout title="Ronde 1: Voorbereiding" subtitle="Stel de fundering van het pensioenfonds vast.">
+      <div className="flex justify-end mb-4">
+        <Button variant="outline" onClick={handleSuggest}>
+          <Lightbulb className="mr-2 h-4 w-4" />
+          Doe een voorstel
+        </Button>
+      </div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full animate-in fade-in duration-500">
         <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto md:h-10">
           {renderTabTrigger("opdracht", "Opdracht")}
@@ -121,7 +155,7 @@ export default function SetupScreen() {
                       <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl>
                                     <RadioGroupItem value="SPR" />
                                 </FormControl>
@@ -130,7 +164,7 @@ export default function SetupScreen() {
                                     <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt voor meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.</FormDescription>
                                 </div>
                            </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl>
                                     <RadioGroupItem value="FPR" />
                                 </FormControl>
@@ -171,21 +205,21 @@ export default function SetupScreen() {
                       <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
                                     <FormDescription>Voordeel: Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
                                 </div>
                             </FormItem>
-                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="neutraal" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
                                     <FormDescription>Voordeel: Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
                                 </div>
                             </FormItem>
-                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
@@ -202,14 +236,14 @@ export default function SetupScreen() {
                       <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
                                     <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
                                 </div>
                            </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
@@ -226,14 +260,14 @@ export default function SetupScreen() {
                       <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="gespreid" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
                                     <FormDescription>Voordeel: Zorgt voor een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
                                 </div>
                            </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Direct Verwerken</FormLabel>
@@ -328,21 +362,21 @@ export default function SetupScreen() {
                            <FormItem className="space-y-3">
                                 <FormLabel className="text-base font-semibold">Primair Communicatiekanaal</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="post" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Post</FormLabel>
                                             <FormDescription>Bereikt iedereen, ook niet-digitale deelnemers.</FormDescription>
                                         </div>
                                     </FormItem>
-                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="gemengd" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Gemengd</FormLabel>
                                             <FormDescription>Goede balans tussen bereik en kosten.</FormDescription>
                                         </div>
                                     </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="digitaal" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Digitaal</FormLabel>
@@ -357,21 +391,21 @@ export default function SetupScreen() {
                            <FormItem className="space-y-3">
                                 <FormLabel className="text-base font-semibold">Mate van begeleiding</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="weinig" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
                                             <FormDescription>Reactief, basisinformatie op website/portaal.</FormDescription>
                                         </div>
                                     </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="basis" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
                                             <FormDescription>Enkele standaard rekentools en keuzehulpen.</FormDescription>
                                         </div>
                                     </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="veel" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
@@ -386,21 +420,21 @@ export default function SetupScreen() {
                            <FormItem className="space-y-3">
                                 <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
                                 <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="weinig" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
                                             <FormDescription>Segmentatie op leeftijdscategorie.</FormDescription>
                                         </div>
                                     </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="basis" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
                                             <FormDescription>Informatie afgestemd op risicoprofiel en vermogen.</FormDescription>
                                         </div>
                                     </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                         <FormControl><RadioGroupItem value="veel" /></FormControl>
                                         <div className="space-y-1">
                                             <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
