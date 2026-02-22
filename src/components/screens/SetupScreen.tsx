@@ -56,25 +56,6 @@ export default function SetupScreen() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      financieleOpzet: {
-        regeling: 'SPR',
-        premie: 18,
-        pensioenDoelstelling: 'neutraal',
-        langlevenRisico: 'collectief',
-        schommelingen: 'gespreid',
-      },
-      risicoBeleid: {
-        jongeren: 'offensief',
-        middelbare: 'neutraal',
-        ouderen: 'defensief',
-      },
-      communicatieBeleid: {
-        kanaal: 'digitaal',
-        begeleiding: 'basis',
-        personalisatie: 'basis',
-      },
-    },
   });
 
   useEffect(() => {
@@ -101,7 +82,7 @@ export default function SetupScreen() {
   }
 
   const renderTabTrigger = (value: string, label: string) => (
-    <TabsTrigger value={value} className="relative">
+    <TabsTrigger value={value} className="relative data-[state=active]:shadow-sm text-xs sm:text-sm px-2 sm:px-3">
       {label}
       {(isTabInvalid(value as any)) && <AlertCircle className="absolute -top-1 -right-1 h-4 w-4 text-destructive" />}
     </TabsTrigger>
@@ -110,7 +91,7 @@ export default function SetupScreen() {
   return (
     <GameLayout title="Ronde 1: Voorbereiding" subtitle="Stel de fundering van het pensioenfonds vast.">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full animate-in fade-in duration-500">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto md:h-10">
           {renderTabTrigger("opdracht", "Opdracht")}
           {renderTabTrigger("financieel", "Financiële Opzet")}
           {renderTabTrigger("risico", "Risicobeleid")}
@@ -149,7 +130,7 @@ export default function SetupScreen() {
                      <FormItem className="space-y-3">
                       <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <RadioCard value="SPR" label="Solidaire Premieregeling (SPR)" description="Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt voor meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.">
                                 <RadioGroupItem value="SPR" id="SPR" />
                            </RadioCard>
@@ -166,13 +147,13 @@ export default function SetupScreen() {
                     name="financieleOpzet.premie"
                     render={({ field }) => (
                       <FormItem className="space-y-3">
-                        <FormLabel className="text-base font-semibold">Premiepercentage ({field.value}%)</FormLabel>
+                        <FormLabel className="text-base font-semibold">Premiepercentage ({field.value || '...'}%)</FormLabel>
                         <FormControl>
                           <Slider
                             min={5}
                             max={30}
                             step={1}
-                            value={[field.value]}
+                            value={field.value ? [field.value] : []}
                             onValueChange={(value) => field.onChange(value[0])}
                           />
                         </FormControl>
@@ -187,7 +168,7 @@ export default function SetupScreen() {
                      <FormItem className="space-y-3">
                       <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                             <RadioCard value="voorzichtig" label="Voorzichtig" description="Voordeel: Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.">
                                 <RadioGroupItem value="voorzichtig" id="pd-2" />
                             </RadioCard>
@@ -206,7 +187,7 @@ export default function SetupScreen() {
                      <FormItem className="space-y-3">
                       <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <RadioCard value="collectief" label="Collectief Delen" description="Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.">
                                 <RadioGroupItem value="collectief" id="ll-1" />
                            </RadioCard>
@@ -222,7 +203,7 @@ export default function SetupScreen() {
                      <FormItem className="space-y-3">
                       <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <RadioCard value="gespreid" label="Spreiden over Tijd" description="Voordeel: Zorgt voor een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.">
                                 <RadioGroupItem value="gespreid" id="sc-1" />
                            </RadioCard>
@@ -259,7 +240,7 @@ export default function SetupScreen() {
                         <FormField control={form.control} name="risicoBeleid.jongeren" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Jongere deelnemers (20-35 jaar)</FormLabel>
-                                 <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
+                                 <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
                                     <FormItem><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal pl-2">Zeer Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal pl-2">Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal pl-2">Neutraal</FormLabel></FormItem>
@@ -273,7 +254,7 @@ export default function SetupScreen() {
                         <FormField control={form.control} name="risicoBeleid.middelbare" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Middelbare deelnemers (36-55 jaar)</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
                                     <FormItem><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal pl-2">Zeer Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal pl-2">Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal pl-2">Neutraal</FormLabel></FormItem>
@@ -287,7 +268,7 @@ export default function SetupScreen() {
                         <FormField control={form.control} name="risicoBeleid.ouderen" render={({ field }) => (
                            <FormItem>
                                 <FormLabel>Oudere deelnemers (56+ jaar)</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
                                     <FormItem><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal pl-2">Zeer Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal pl-2">Defensief</FormLabel></FormItem>
                                     <FormItem><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal pl-2">Neutraal</FormLabel></FormItem>
@@ -316,7 +297,7 @@ export default function SetupScreen() {
                          <FormField control={form.control} name="communicatieBeleid.kanaal" render={({ field }) => (
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Primair Communicatiekanaal</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                                     <RadioCard value="post" label="Post" description="Bereikt iedereen, ook niet-digitale deelnemers.">
                                         <RadioGroupItem value="post" id="ch-1" />
                                     </RadioCard>
@@ -333,7 +314,7 @@ export default function SetupScreen() {
                         <FormField control={form.control} name="communicatieBeleid.begeleiding" render={({ field }) => (
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Mate van begeleiding</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                                     <RadioCard value="weinig" label="Weinig" description="Reactief, basisinformatie op website/portaal.">
                                         <RadioGroupItem value="weinig" id="bg-2" />
                                     </RadioCard>
@@ -350,7 +331,7 @@ export default function SetupScreen() {
                         <FormField control={form.control} name="communicatieBeleid.personalisatie" render={({ field }) => (
                            <FormItem>
                                 <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                                      <RadioCard value="weinig" label="Weinig" description="Segmentatie op leeftijdscategorie.">
                                         <RadioGroupItem value="weinig" id="ps-2" />
                                     </RadioCard>

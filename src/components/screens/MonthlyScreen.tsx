@@ -23,6 +23,7 @@ export default function MonthlyScreen() {
     const [error, setError] = useState<string | null>(null);
     const [multiDecision, setMultiDecision] = useState<string[]>([]); // For predefined
     const [singleDecision, setSingleDecision] = useState(""); // For AI
+    const [showTransition, setShowTransition] = useState(true);
     const { toast } = useToast();
 
     const currentRound = gameState.round;
@@ -54,6 +55,8 @@ export default function MonthlyScreen() {
 
 
     useEffect(() => {
+        setShowTransition(true); // Reset transition screen on round change
+
         if (roundData.hasData) {
             setScenario(roundData.report);
             setIsLoading(false);
@@ -199,6 +202,24 @@ export default function MonthlyScreen() {
 
     if (!scenario) {
         return <GameLayout title={`Ronde ${currentRound}`} subtitle="Geen data"><p>Kon scenario niet laden.</p></GameLayout>
+    }
+
+    if (showTransition) {
+        return (
+            <GameLayout title={`Ronde ${currentRound}: Aankondiging`} subtitle="Een nieuwe maand breekt aan...">
+                <div className="flex items-center justify-center py-12">
+                    <Card className="w-full max-w-2xl text-center animate-in fade-in zoom-in-95 duration-500">
+                        <CardHeader>
+                            <CardDescription>Ronde {currentRound}</CardDescription>
+                            <CardTitle className="text-2xl">{scenario.eventDescription}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Button onClick={() => setShowTransition(false)}>Bekijk maandrapport</Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </GameLayout>
+        )
     }
 
     return (
