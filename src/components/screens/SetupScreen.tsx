@@ -18,6 +18,8 @@ import { AlertCircle, Lightbulb } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { JargonBuster } from '../ui/jargon';
+import { GLOSSARY } from '@/lib/glossary';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
@@ -158,7 +160,9 @@ export default function SetupScreen() {
                 <CardContent className="space-y-8">
                   <FormField control={form.control} name="financieleOpzet.regeling" render={({ field }) => (
                      <FormItem className="space-y-3">
-                      <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
+                      <JargonBuster term={GLOSSARY.Regeling.title} definition={GLOSSARY.Regeling.definition}>
+                        <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
+                      </JargonBuster>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -209,7 +213,9 @@ export default function SetupScreen() {
                   />
                   <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
                      <FormItem className="space-y-3">
-                      <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
+                      <JargonBuster term={GLOSSARY.Pensioendoelstelling.title} definition={GLOSSARY.Pensioendoelstelling.definition}>
+                        <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
+                      </JargonBuster>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -240,7 +246,9 @@ export default function SetupScreen() {
                   )}/>
                    <FormField control={form.control} name="financieleOpzet.langlevenRisico" render={({ field }) => (
                      <FormItem className="space-y-3">
-                      <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
+                      <JargonBuster term={GLOSSARY.Langlevenrisico.title} definition={GLOSSARY.Langlevenrisico.definition}>
+                        <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
+                      </JargonBuster>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -264,7 +272,9 @@ export default function SetupScreen() {
                   )}/>
                   <FormField control={form.control} name="financieleOpzet.schommelingen" render={({ field }) => (
                      <FormItem className="space-y-3">
-                      <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
+                      <JargonBuster term={GLOSSARY.Schommelingen.title} definition={GLOSSARY.Schommelingen.definition}>
+                        <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
+                      </JargonBuster>
                       <FormControl>
                         <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -301,13 +311,17 @@ export default function SetupScreen() {
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-2 gap-8">
                     <div className="space-y-4">
-                        <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
+                        <JargonBuster term={GLOSSARY.Risicohouding.title} definition={GLOSSARY.Risicohouding.definition}>
+                          <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
+                        </JargonBuster>
                         {isLoading && <Loader text={gameState.scenarioMode === 'AI' ? "AI-rapport wordt gegenereerd..." : "Rapport wordt geladen..."} />}
                         {error && <p className="text-destructive">{error}</p>}
                         {initialReport && <div className="p-4 border rounded-lg bg-background/50 max-h-[60vh] overflow-y-auto"><MarkdownReport content={initialReport} /></div>}
                     </div>
                     <div className="space-y-8">
-                        <h3 className="text-base font-semibold">Beleggingsmix per Leeftijdscohort</h3>
+                        <JargonBuster term={GLOSSARY.Risicobeleid.title} definition={GLOSSARY.Risicobeleid.definition}>
+                          <h3 className="text-base font-semibold">Beleggingsmix per Leeftijdscohort</h3>
+                        </JargonBuster>
                         <FormField control={form.control} name="risicoBeleid.jongeren" render={({ field }) => (
                             <FormItem className="space-y-3">
                                 <FormLabel>Jongere deelnemers (20-35 jaar)</FormLabel>
