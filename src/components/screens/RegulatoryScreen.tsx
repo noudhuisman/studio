@@ -156,8 +156,8 @@ export default function RegulatoryScreen() {
   if (question) {
     return (
          <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-3xl">
-                <CardHeader>
+             <Card className="w-full max-w-3xl flex flex-col max-h-[90vh]">
+                <CardHeader className="shrink-0">
                     <div className="flex items-start gap-4">
                         <ShieldAlert className="h-12 w-12 text-primary mt-1" />
                         <div>
@@ -166,9 +166,9 @@ export default function RegulatoryScreen() {
                         </div>
                     </div>
                 </CardHeader>
-                <CardContent>
-                    <Form {...form}>
-                        <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <Form {...form}>
+                    <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow min-h-0">
+                        <CardContent className="flex-grow overflow-y-auto pt-6">
                            <FormField
                                 control={form.control}
                                 name="answer"
@@ -177,7 +177,7 @@ export default function RegulatoryScreen() {
                                     <FormLabel className="font-semibold">Uw Antwoord als Bestuur</FormLabel>
                                     <FormControl>
                                         {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                                        <div className="space-y-3 max-h-[40vh] overflow-y-auto p-1">
+                                        <div className="space-y-3">
                                             {predefinedAnswerOptions.map((option, index) => (
                                                 <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
                                                     <FormControl>
@@ -187,7 +187,7 @@ export default function RegulatoryScreen() {
                                                             checked={selectedAnswers.includes(option)}
                                                         />
                                                     </FormControl>
-                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm">{option}</FormLabel>
+                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm cursor-pointer">{option}</FormLabel>
                                                 </FormItem>
                                             ))}
                                         </div>
@@ -203,15 +203,17 @@ export default function RegulatoryScreen() {
                                 </FormItem>
                                 )}
                             />
-                            <div className="flex justify-end pt-4">
-                                 <Button type="submit" form={formId} disabled={isEvaluating || !form.formState.isValid}>
+                        </CardContent>
+                        <div className="p-6 border-t shrink-0">
+                            <div className="flex justify-end">
+                                 <Button type="submit" disabled={isEvaluating || !form.formState.isValid}>
                                     {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
                                     Verstuur Antwoord
                                 </Button>
                             </div>
-                        </form>
-                    </Form>
-                </CardContent>
+                        </div>
+                    </form>
+                </Form>
              </Card>
         </div>
     )
