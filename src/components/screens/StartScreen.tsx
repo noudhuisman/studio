@@ -3,22 +3,23 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Bot, Landmark } from "lucide-react";
+import { Play, Bot } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
 import React from "react";
+import { CookieLogo } from "../CookieLogo";
 
 
 export default function StartScreen() {
   const { startGame, gameState, setScenarioMode } = useGame();
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-full max-w-2xl text-center shadow-2xl">
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <Card className="w-full max-w-2xl text-center shadow-2xl border">
         <CardHeader className="items-center">
-            <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
-                <Landmark className="h-12 w-12" />
+            <div className="p-2 rounded-full bg-primary/10 text-primary mb-4">
+                <CookieLogo className="h-24 w-24" />
             </div>
           <CardTitle className="font-headline text-3xl">Welkom bij PensioenMeester</CardTitle>
           <CardDescription className="text-sm">
@@ -35,11 +36,11 @@ export default function StartScreen() {
              <RadioGroup
                 defaultValue={gameState.scenarioMode}
                 onValueChange={(value: ScenarioMode) => setScenarioMode(value)}
-                className="mt-3 grid grid-cols-2 gap-4"
+                className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4"
               >
                 <div>
                   <RadioGroupItem value="AI" id="ai-mode" className="sr-only peer" />
-                  <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/50 [&:has([data-state=checked])]:border-primary cursor-pointer">
+                  <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Bot className="mb-2 h-5 w-5" />
                     <span className="font-semibold">AI Gestimuleerd</span>
                     <span className="text-xs font-normal text-muted-foreground mt-1">met open vragen</span>
@@ -48,7 +49,7 @@ export default function StartScreen() {
                 
                 <div>
                   <RadioGroupItem value="Predefined" id="predefined-mode" className="sr-only peer" />
-                   <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/50 [&:has([data-state=checked])]:border-primary cursor-pointer">
+                   <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Play className="mb-2 h-5 w-5" />
                     <span className="font-semibold">Vast Scenario</span>
                     <span className="text-xs font-normal text-muted-foreground mt-1">met multiple choice</span>

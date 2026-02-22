@@ -4,9 +4,10 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Landmark } from 'lucide-react';
+import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import { CookieLogo } from './CookieLogo';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -25,8 +26,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       <Sidebar collapsible="icon">
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-3">
-             <div className="p-2 rounded-lg bg-primary/20 text-primary">
-                <Landmark />
+             <div className="p-1 rounded-lg bg-sidebar-accent">
+                <CookieLogo className="h-10 w-10" />
              </div>
              <h1 className="font-semibold text-base text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
           </div>

@@ -3,7 +3,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Repeat } from "lucide-react";
+import { Trophy, Repeat, Star } from "lucide-react";
 import { GameLayout } from "../GameLayout";
 
 export default function FinalScreen() {
@@ -21,26 +21,32 @@ export default function FinalScreen() {
         return "Het was een moeilijk jaar. De toezichthouders hebben hun zorgen geuit en er is werk aan de winkel om het vertrouwen te herstellen.";
     }
 
+    const stars = Math.max(0, Math.ceil(finalScore / 25)); // 0 to 4 stars based on score
+
     return (
         <GameLayout title="Einde Simulatie" subtitle="Het jaar is voorbij. Tijd om de balans op te maken.">
             <div className="flex items-center justify-center py-12">
-                <Card className="w-full max-w-2xl text-center">
-                    <CardHeader className="items-center">
-                        <div className="p-4 rounded-full bg-accent/20 text-accent mb-4">
-                            <Trophy size={48} />
-                        </div>
-                        <CardTitle className="font-bold text-3xl">Jaar Afgesloten</CardTitle>
+                <Card className="w-full max-w-2xl text-center overflow-hidden border-2 border-accent/50 shadow-2xl">
+                    <CardHeader className="items-center bg-muted/30 p-8">
+                        <Trophy className="h-20 w-20 text-accent drop-shadow-lg" />
+                        <CardTitle className="font-bold text-3xl mt-4">Jaar Afgesloten!</CardTitle>
                         <CardDescription className="text-sm">
                             Uw prestatie als bestuur van {gameState.fundName}.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="space-y-2">
-                             <p className="text-5xl font-bold text-primary">{finalScore}</p>
-                             <p className="text-muted-foreground">Eindscore</p>
+                    <CardContent className="p-8 space-y-8">
+                        <div className="relative inline-block">
+                             <p className="text-8xl font-bold text-primary drop-shadow-md">{finalScore}</p>
+                             <p className="text-lg font-semibold text-muted-foreground -mt-2">Eindscore</p>
                         </div>
                         
-                        <p className="text-base">{getPerformanceMessage()}</p>
+                        <div className="flex justify-center gap-2">
+                            {[...Array(4)].map((_, i) => (
+                                <Star key={i} className={`h-10 w-10 transition-all duration-500 ${i < stars ? 'text-accent fill-accent' : 'text-muted/30'}`} style={{transitionDelay: `${i * 100}ms`}} />
+                            ))}
+                        </div>
+
+                        <p className="text-base pt-4">{getPerformanceMessage()}</p>
 
                         <div className="text-left bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
                             <h4 className="font-semibold">Score Overzicht</h4>
