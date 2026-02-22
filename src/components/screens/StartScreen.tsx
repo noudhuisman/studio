@@ -7,13 +7,35 @@ import { Play, Bot, Wrench, Info } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { ScenarioMode } from "@/lib/types";
-import React from "react";
+import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
 
 
 export default function StartScreen() {
   const { startGame, gameState, setScenarioMode } = useGame();
+  const [showSetup, setShowSetup] = useState(false);
+
+  if (!showSetup) {
+    return (
+        <div className="flex items-center justify-center min-h-screen bg-background p-4 cursor-pointer" onClick={() => setShowSetup(true)}>
+            <div className="w-full max-w-2xl text-center animate-in fade-in-0 zoom-in-95 duration-1000">
+                <Card className="shadow-2xl border">
+                    <CardHeader className="items-center p-8 md:p-12">
+                        <div className="p-2 rounded-full bg-primary/10 text-primary mb-4">
+                            <CookieLogo className="h-24 w-24" />
+                        </div>
+                        <CardTitle className="font-headline text-3xl">Welkom bij Pensioenfonds Sim</CardTitle>
+                        <CardDescription className="text-sm">
+                            De simulatie voor het bestuur van {gameState.fundName}.
+                        </CardDescription>
+                    </CardHeader>
+                </Card>
+                <p className="mt-6 text-muted-foreground animate-pulse">Klik om verder te gaan</p>
+            </div>
+        </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
@@ -30,13 +52,10 @@ export default function StartScreen() {
                 </Link>
             </Button>
         </div>
-        <CardHeader className="items-center">
-            <div className="p-2 rounded-full bg-primary/10 text-primary mb-4">
-                <CookieLogo className="h-24 w-24" />
-            </div>
-          <CardTitle className="font-headline text-3xl">Welkom bij Pensioenfonds Sim</CardTitle>
-          <CardDescription className="text-sm">
-            De simulatie voor het bestuur van {gameState.fundName}.
+        <CardHeader>
+          <CardTitle className="font-headline text-3xl">Spelinstellingen</CardTitle>
+          <CardDescription>
+            Kies uw modus en bereid u voor om de simulatie te starten.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
