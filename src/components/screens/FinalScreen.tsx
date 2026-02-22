@@ -9,19 +9,21 @@ import { GameLayout } from "../GameLayout";
 export default function FinalScreen() {
     const { gameState, resetGame } = useGame();
     
-    // Placeholder scoring logic
-    const finalScore = 100 - (gameState.regulatoryStrikes * 25);
+    const finalScore = gameState.totalScore;
+    
     const getPerformanceMessage = () => {
-        if (finalScore >= 80) {
+        if (finalScore >= 100) {
             return "Uitstekend werk! U heeft het fonds met vaste hand door een bewogen jaar geleid. De deelnemers kunnen op u rekenen.";
         }
-        if (finalScore >= 50) {
+        if (finalScore >= 75) {
             return "Goed gedaan. U heeft de meeste uitdagingen het hoofd geboden. Er zijn leerpunten, maar de basis is solide.";
         }
         return "Het was een moeilijk jaar. De toezichthouders hebben hun zorgen geuit en er is werk aan de winkel om het vertrouwen te herstellen.";
     }
 
-    const stars = Math.max(0, Math.ceil(finalScore / 25)); // 0 to 4 stars based on score
+    const roundPerformance = gameState.roundScores.reduce((acc, s) => acc + s.score, 0);
+
+    const stars = Math.max(0, Math.min(5, Math.floor(finalScore / 20)));
 
     return (
         <GameLayout title="Einde Simulatie" subtitle="Het jaar is voorbij. Tijd om de balans op te maken.">
@@ -41,7 +43,7 @@ export default function FinalScreen() {
                         </div>
                         
                         <div className="flex justify-center gap-2">
-                            {[...Array(4)].map((_, i) => (
+                            {[...Array(5)].map((_, i) => (
                                 <Star key={i} className={`h-10 w-10 transition-all duration-500 ${i < stars ? 'text-accent fill-accent' : 'text-muted/30'}`} style={{transitionDelay: `${i * 100}ms`}} />
                             ))}
                         </div>
@@ -51,6 +53,12 @@ export default function FinalScreen() {
                         <div className="text-left bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
                             <h4 className="font-semibold">Score Overzicht</h4>
                             <div className="flex justify-between"><span>Basis Score:</span> <span>100</span></div>
+                             <div className="flex justify-between">
+                                <span>Bestuursprestaties:</span> 
+                                <span className={roundPerformance >= 0 ? 'text-green-600' : 'text-destructive'}>
+                                    {roundPerformance >= 0 ? '+' : ''}{roundPerformance}
+                                </span>
+                            </div>
                             <div className="flex justify-between"><span>Aanwijzingen ({gameState.regulatoryStrikes} x -25):</span> <span className="text-destructive">-{gameState.regulatoryStrikes * 25}</span></div>
                             <div className="border-t my-2"></div>
                             <div className="flex justify-between font-bold"><span>Eindscore:</span> <span>{finalScore}</span></div>

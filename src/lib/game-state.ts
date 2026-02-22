@@ -9,8 +9,9 @@ export const INITIAL_GAME_STATE: GameState = {
   regulatoryStrikes: 0,
   activeRegulatoryQuestion: null,
   lastRegulatoryEvaluation: null,
-  finalScore: 0,
+  totalScore: 100,
   scenarioMode: 'Predefined',
+  roundScores: [],
 };
 
 export const MAX_ROUNDS = 13;

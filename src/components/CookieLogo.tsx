@@ -7,7 +7,7 @@ export const CookieLogo = ({ className }: { className?: string }) => (
       viewBox="0 0 100 100"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="PensioenMeester Logo"
+      aria-label="Pensioenfonds Sim Logo"
     >
       <defs>
         <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">

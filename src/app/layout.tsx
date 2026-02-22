@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'PensioenMeester',
+  title: 'Pensioenfonds Sim',
   description: 'Simuleer het bestuur van een pensioenfonds met de nieuwe Wet Toekomst Pensioenen.',
 };
 

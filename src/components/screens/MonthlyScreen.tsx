@@ -17,7 +17,7 @@ import { Label } from '../ui/label';
 
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore } = useGame();
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -68,6 +68,17 @@ export default function MonthlyScreen() {
                 description: newScenario.eventDescription,
                 type: 'report'
             });
+
+            // Score the previous round based on the evaluation in the new scenario
+            if (currentRound > 1 && newScenario.evaluation && newScenario.score !== undefined) {
+                 addHistoryEvent({
+                    type: 'score',
+                    title: `Evaluatie Ronde ${currentRound - 1}`,
+                    description: newScenario.evaluation,
+                    score: newScenario.score
+                });
+            }
+
             if (currentRound >= 3 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
                 openRegulatoryQuestion({body: 'DNB', question: newScenario.dnbFeedback})
             }
@@ -158,7 +169,7 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast]);
+    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore]);
     
     const handleNextRound = () => {
         const finalDecision = gameState.scenarioMode === 'Predefined'

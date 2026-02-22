@@ -39,10 +39,10 @@ function AdminPage() {
       // Validate that the final string is valid JSON
       JSON.parse(content);
       toast({
-        title: `${name} Opgeslagen (Simulatie)`,
-        description: 'De wijzigingen zijn gevalideerd, maar niet permanent opgeslagen in deze demo-omgeving.',
+        title: `${name} Gevalideerd`,
+        description: 'De JSON-structuur is correct. U kunt de inhoud nu kopiëren.',
       });
-      console.log(`Simulating save for ${name}:`, content);
+      console.log(`Validated content for ${name}:`, content);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -105,7 +105,7 @@ function AdminPage() {
         <Terminal className="h-4 w-4" />
         <AlertTitle>Let op: Alleen voor Ontwikkeling</AlertTitle>
         <AlertDescription>
-          Deze pagina is bedoeld voor het aanpassen van de spelinhoud tijdens de ontwikkeling. Wijzigingen worden hier niet permanent opgeslagen. Om de JSON-bestanden echt aan te passen, moet u de bestanden in `src/lib/` direct in de code-editor wijzigen.
+          Deze pagina is bedoeld voor het aanpassen van de spelinhoud. Wijzigingen worden hier niet permanent opgeslagen. Om de JSON-bestanden aan te passen, valideer uw wijzigingen, kopieer de inhoud en vraag de AI-assistent om de bestanden voor u bij te werken.
         </AlertDescription>
       </Alert>
 
@@ -134,7 +134,7 @@ function AdminPage() {
                 ))}
              </Accordion>
             <Button onClick={handleSaveScenarios} className="mt-4">
-              Valideer & Sla Op (Simulatie)
+              Valideer JSON
             </Button>
           </CardContent>
         </Card>
@@ -169,7 +169,7 @@ function AdminPage() {
                 ))}
             </Accordion>
             <Button onClick={() => handleGenericSave(JSON.stringify(localAnswers, null, 2), 'Antwoorden')} className="mt-4">
-               Valideer & Sla Op (Simulatie)
+               Valideer JSON
             </Button>
           </CardContent>
         </Card>
@@ -198,7 +198,7 @@ function AdminPage() {
                 ))}
             </Accordion>
             <Button onClick={() => handleGenericSave(JSON.stringify(localRiskReports, null, 2), 'Risicorapporten')} className="mt-4">
-               Valideer & Sla Op (Simulatie)
+               Valideer JSON
             </Button>
           </CardContent>
         </Card>

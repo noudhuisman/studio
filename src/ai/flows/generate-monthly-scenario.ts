@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating monthly environmental factors for the PensioenMeester game.
+ * @fileOverview A Genkit flow for generating monthly environmental factors for the Pensioenfonds Sim game.
  *
  * - generateMonthlyScenario - A function that generates a monthly report with new environmental factors, market conditions, and participant behavior.
  * - GenerateMonthlyScenarioInput - The input type for the generateMonthlyScenario function.
@@ -51,7 +51,9 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
   decisionOptions: z.array(z.object({
     title: z.string().describe("The title of the decision option."),
     description: z.string().describe("A description of the option including pros and cons.")
-  })).optional().describe('A list of multiple choice decision options for the player. Only for predefined scenarios.')
+  })).optional().describe('A list of multiple choice decision options for the player. Only for predefined scenarios.'),
+  evaluation: z.string().describe("A short, one-sentence evaluation of the player's performance in the previous round based on their decision.").optional(),
+  score: z.number().describe("A score from -10 to +10 for the previous round's decision based on its impact. Positive for good impact, negative for bad.").optional()
 });
 export type GenerateMonthlyScenarioOutput = z.infer<typeof GenerateMonthlyScenarioOutputSchema>;
 
@@ -85,6 +87,7 @@ Let op: Zorg voor een dynamische ontwikkeling over de 13 rondes. Als er in de vo
   - **Positieve invloed**: Als het besluit de zorgen van deelnemers adresseert, resulteert dit in een beter sentiment. Voorbeeld voor 'communicationImpact': "De duidelijke uitleg over de dalende rendementen heeft veel deelnemers gerustgesteld."
   - **Negatieve invloed**: Als het besluit vaag is, de zorgen negeert, of als er geen actie is ("Geen specifieke actie"), leidt dit tot meer onrust en een negatiever sentiment. Voorbeeld voor 'communicationImpact': "Het uitblijven van een reactie heeft tot speculaties op sociale media geleid."
   - Het nieuwe 'generalSentiment' en de 'specificIncidents' moeten een direct gevolg zijn van deze evaluatie. De 'communicationImpact' moet de evaluatie expliciet beschrijven.
+- **evaluation & score**: Genereer een 'evaluation' (één zin) en een 'score' (tussen -10 en 10) die de prestatie van de speler in de vorige ronde beoordeelt. Baseer dit op de gegenereerde 'communicationImpact'. Een positieve impact leidt tot een positieve score (bijv. +5), een negatieve impact tot een negatieve score (bijv. -5). Een neutrale impact resulteert in een score van 0.
 - **eventDescription**: Geef een bondige en pakkende beschrijving van het belangrijkste evenement of de grootste uitdaging van de maand.
 - **dnbFeedback**: Genereer alleen een vraag voor DNB als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de context van het fonds (bijv. slechte resultaten, risicovolle besluiten). Wees terughoudend met het stellen van vragen. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van DNB deze maand."
 - **afmFeedback**: Genereer alleen een vraag voor AFM als de huidige ronde 3 of hoger is, en alleen als er duidelijke aanleiding voor is in de communicatie of het deelnemersgedrag. Wees terughoudend met het stellen van vragen en zorg dat DNB en AFM niet altijd tegelijk feedback geven. Als er geen duidelijke aanleiding is, gebruik dan "Geen specifieke feedback van AFM deze maand."

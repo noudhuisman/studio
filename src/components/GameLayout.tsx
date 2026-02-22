@@ -4,21 +4,23 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Badge } from './ui/badge';
-import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench, Landmark, Info } from 'lucide-react';
+import { Bot, Play, ShieldAlert, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
+import { CookieLogo } from './CookieLogo';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
-  const eventIcons = {
+  const eventIcons: Record<string, JSX.Element> = {
     report: <FileText className="w-4 h-4 text-accent" />,
     decision: <Hand className="w-4 h-4 text-primary" />,
     event: <Drama className="w-4 h-4 text-secondary-foreground" />,
-    regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />
+    regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />,
+    score: <Star className="w-4 h-4 text-amber-500" />
   };
 
   return (
@@ -27,9 +29,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-3">
              <div className="p-1 rounded-lg bg-sidebar-accent">
-                <Landmark className="h-10 w-10 text-primary" />
+                <CookieLogo className="h-10 w-10" />
              </div>
-             <h1 className="font-semibold text-base text-sidebar-foreground group-data-[collapsible=icon]:hidden">PensioenMeester</h1>
+             <h1 className="font-semibold text-base text-sidebar-foreground group-data-[collapsible=icon]:hidden">Pensioenfonds Sim</h1>
           </div>
         </SidebarHeader>
         <SidebarContent className="gap-0">
@@ -40,6 +42,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   <p className="text-xs font-medium text-sidebar-foreground/70">{scenarioModeText}</p>
               </div>
               <p className="text-sm font-semibold text-sidebar-foreground">Ronde {gameState.round} / {MAX_ROUNDS}</p>
+              <p className="text-sm font-semibold text-sidebar-foreground">Score: <span className="font-bold">{gameState.totalScore}</span></p>
             </div>
             <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
                 <Tooltip>
@@ -51,6 +54,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   </TooltipContent>
                 </Tooltip>
                 <p className="font-bold text-sm">{gameState.round}</p>
+                 <Tooltip>
+                  <TooltipTrigger className="mt-2">
+                      <p className="font-bold text-sm">{gameState.totalScore}</p>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" align="center">
+                      <p>Totaalscore</p>
+                  </TooltipContent>
+                </Tooltip>
             </div>
           </div>
           <SidebarSeparator />
@@ -63,13 +74,13 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 {[...gameState.history].reverse().map((event, index) => (
                   <div key={index} className="relative pl-4 pb-6 last:pb-0">
                     <div className="absolute -left-1 top-1.5 flex items-center justify-center w-2 h-2">
-                        <div className="w-2 h-2 rounded-full bg-primary ring-2 ring-sidebar"></div>
+                        <div className={`w-2 h-2 rounded-full ${event.type === 'score' && event.score && event.score < 0 ? 'bg-destructive' : 'bg-primary'} ring-2 ring-sidebar`}></div>
                     </div>
                     <div className="flex flex-col gap-0.5">
                         <p className="text-xs text-muted-foreground">Ronde {event.round}</p>
                         <div className="flex items-center gap-2">
                             {eventIcons[event.type]}
-                            <h4 className="font-semibold text-sm leading-tight">{event.title}</h4>
+                            <h4 className="font-semibold text-sm leading-tight">{event.title} {event.score ? `(${event.score > 0 ? '+':''}${event.score})` : ''}</h4>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">{event.description}</p>
                     </div>

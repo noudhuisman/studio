@@ -34,7 +34,7 @@ export default function StartScreen() {
             <div className="p-2 rounded-full bg-primary/10 text-primary mb-4">
                 <CookieLogo className="h-24 w-24" />
             </div>
-          <CardTitle className="font-headline text-3xl">Welkom bij PensioenMeester</CardTitle>
+          <CardTitle className="font-headline text-3xl">Welkom bij Pensioenfonds Sim</CardTitle>
           <CardDescription className="text-sm">
             De simulatie voor het bestuur van {gameState.fundName}.
           </CardDescription>
@@ -56,7 +56,7 @@ export default function StartScreen() {
                   <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Bot className="mb-2 h-5 w-5" />
                     <span className="font-semibold">AI Gestimuleerd</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1">met open vragen en antwoorden</span>
+                    <span className="text-xs font-normal text-muted-foreground mt-1 text-center">Dynamische scenario's en open vragen voor maximale uitdaging.</span>
                   </Label>
                 </div>
                 
@@ -65,11 +65,10 @@ export default function StartScreen() {
                    <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
                     <Play className="mb-2 h-5 w-5" />
                     <span className="font-semibold">Vast Scenario</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1">met gesloten (multiple choice) vragen</span>
+                    <span className="text-xs font-normal text-muted-foreground mt-1 text-center">Een voorspelbaar pad met multiple-choice vragen. Ideaal om te beginnen.</span>
                   </Label>
                 </div>
               </RadioGroup>
-              <p className="text-xs text-muted-foreground mt-3">Kies 'Vast Scenario' voor een snelle, voorspelbare ervaring of 'AI Gestimuleerd' voor dynamische, onverwachte gebeurtenissen en open antwoorden.</p>
           </div>
 
           <Button size="lg" onClick={startGame}>

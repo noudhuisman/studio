@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode } from '@/lib/types';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 
@@ -12,6 +12,7 @@ interface GameContextType {
   addMonthlyReport: (report: GenerateMonthlyScenarioOutput) => void;
   advanceRound: () => void;
   addHistoryEvent: (event: Omit<TimelineEvent, 'round'>) => void;
+  addRoundScore: (round: number, score: number, text: string) => void;
   openRegulatoryQuestion: (question: RegulatoryQuestion) => void;
   answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
   closeRegulatoryModal: () => void;
@@ -25,10 +26,26 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
+    const newEvent = { ...event, round: gameState.round };
     setGameState(prev => ({
       ...prev,
-      history: [...prev.history, { ...event, round: prev.round }]
+      history: [...prev.history, newEvent],
+      totalScore: prev.totalScore + (newEvent.score || 0),
     }));
+  }, [gameState.round]);
+
+   const addRoundScore = useCallback((round: number, score: number, text: string) => {
+    setGameState(prev => {
+        // Prevent duplicate scores for the same round
+        if (prev.roundScores.some(rs => rs.round === round)) return prev;
+
+        const newScores = [...prev.roundScores, { round, score, text }];
+        
+        return {
+            ...prev,
+            roundScores: newScores,
+        }
+    });
   }, []);
 
   const setScenarioMode = (mode: ScenarioMode) => {
@@ -63,7 +80,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const advanceRound = () => {
     setGameState(prev => {
         if (prev.round >= MAX_ROUNDS) {
-          // TODO: Calculate final score
           return { ...prev, round: 14 }; // Final screen
         }
         return { ...prev, round: prev.round + 1 };
@@ -83,6 +99,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => {
       const newStrikes = isSatisfactory ? prev.regulatoryStrikes : prev.regulatoryStrikes + 1;
       const isGameOver = newStrikes >= MAX_STRIKES;
+      const scoreChange = isSatisfactory ? 0 : -25;
       
       addHistoryEvent({
         title: `Antwoord beoordeeld door ${prev.activeRegulatoryQuestion?.body}`,
@@ -97,6 +114,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           round: 15, // Game over screen
           activeRegulatoryQuestion: null,
           lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
+          totalScore: prev.totalScore + scoreChange,
         };
       }
 
@@ -105,6 +123,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         regulatoryStrikes: newStrikes,
         activeRegulatoryQuestion: null, // question is handled
         lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
+        totalScore: prev.totalScore + scoreChange,
       };
     });
   };
@@ -125,6 +144,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       addMonthlyReport,
       advanceRound,
       addHistoryEvent,
+      addRoundScore,
       openRegulatoryQuestion,
       answerRegulatoryQuestion,
       closeRegulatoryModal,

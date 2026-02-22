@@ -33,7 +33,7 @@ const reportPrompt = ai.definePrompt({
   input: {schema: InitialFundSetupReportInputSchema},
   // We'll tell the prompt to structure its output.
   output: {schema: InitialFundSetupReportOutputSchema},
-  prompt: `Je bent een AI-assistent voor het spel PensioenMeester. Genereer een beknopt en versimpeld rapport over de risicohouding van de deelnemers van 'Pensioenfonds voor de koekebakkers'. Dit rapport is input voor het spel en moet de speler helpen bij het maken van keuzes.
+  prompt: `Je bent een AI-assistent voor het spel Pensioenfonds Sim. Genereer een beknopt en versimpeld rapport over de risicohouding van de deelnemers van 'Pensioenfonds voor de koekebakkers'. Dit rapport is input voor het spel en moet de speler helpen bij het maken van keuzes.
 
 Het rapport moet de volgende onderdelen bevatten, met duidelijke koppen (gebruik markdown ##):
 

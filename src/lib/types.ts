@@ -34,7 +34,8 @@ export type TimelineEvent = {
   round: number;
   title:string;
   description: string;
-  type: 'report' | 'decision' | 'event' | 'regulatory';
+  type: 'report' | 'decision' | 'event' | 'regulatory' | 'score';
+  score?: number;
 };
 
 export type RegulatoryQuestion = {
@@ -43,6 +44,12 @@ export type RegulatoryQuestion = {
 };
 
 export type ScenarioMode = 'AI' | 'Predefined';
+
+export type RoundScore = {
+  round: number;
+  score: number;
+  text: string;
+};
 
 export type GameState = {
   round: number; // 0: start, 1: setup, 2-13: months, 14: end, 15: game over
@@ -53,6 +60,7 @@ export type GameState = {
   regulatoryStrikes: number;
   activeRegulatoryQuestion: RegulatoryQuestion | null;
   lastRegulatoryEvaluation: { isSatisfactory: boolean; evaluationResult: string } | null;
-  finalScore: number;
+  totalScore: number;
   scenarioMode: ScenarioMode;
+  roundScores: RoundScore[];
 };

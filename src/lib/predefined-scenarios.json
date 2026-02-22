@@ -25,7 +25,9 @@
             { "title": "3. Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
             { "title": "4. Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
             { "title": "5. Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
-        ]
+        ],
+        "evaluation": "Uw proactieve communicatie werd gewaardeerd en heeft het vertrouwen van de deelnemers versterkt.",
+        "score": 5
     },
     {
         "fundPopulation": { "totalParticipantsChange": -50, "employersChange": -1 },
@@ -52,7 +54,9 @@
             { "title": "3. Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het bereikt niet iedereen proactief." },
             { "title": "4. Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen. Nadeel: De productie kost tijd en middelen die mogelijk direct nodig zijn." },
             { "title": "5. Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor alle deelnemers." }
-        ]
+        ],
+        "evaluation": "Door niets te doen in een onrustige markt, is het sentiment onder deelnemers verder verslechterd.",
+        "score": -5
     },
     {
         "fundPopulation": { "totalParticipantsChange": 80, "employersChange": 1 },
@@ -79,7 +83,9 @@
             { "title": "3. Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren." },
             { "title": "4. Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot interactie en vragen stellen. Nadeel: Vereist aanzienlijke voorbereiding en bereikt alleen degenen die tijd vrijmaken." },
             { "title": "5. Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen situatie. Nadeel: Zeer complex, kostbaar en potentieel risicovol als de indicaties verkeerd worden geïnterpreteerd." }
-        ]
+        ],
+        "evaluation": "Door een webinar te organiseren, heeft u de zorgen van veel deelnemers op een effectieve manier weggenomen.",
+        "score": 7
     },
     {
         "fundPopulation": { "totalParticipantsChange": 200, "employersChange": 5 },
@@ -106,7 +112,9 @@
             { "title": "3. Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module, biedt ruimte voor vragen. Nadeel: Vereist actieve deelname en planning." },
             { "title": "4. Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
             { "title": "5. Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
-        ]
+        ],
+        "evaluation": "De keuze voor online bijeenkomsten was een kosteneffectieve manier om de betrokkenheid van nieuwe deelnemers te verhogen.",
+        "score": 6
     },
     {
         "fundPopulation": { "totalParticipantsChange": -30, "employersChange": 0 },
@@ -133,7 +141,9 @@
             { "title": "3. Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt transparantie en context over het bestaande beleid. Nadeel: Kan als defensief worden opgevat en niet direct ingaan op de specifieke casus." },
             { "title": "4. Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont bereidheid om te luisteren en de dialoog aan te gaan, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare en negatieve confrontaties." },
             { "title": "5. Direct desinvesteren en dit proactief communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen serieus neemt en direct handelt. Nadeel: Kan een financieel ongunstige beslissing zijn en de deur openen voor meer druk bij toekomstige controverses." }
-        ]
+        ],
+        "evaluation": "Door direct te desinvesteren en dit te communiceren, heeft u de reputatieschade beperkt, maar dit ging wel ten koste van het rendement.",
+        "score": 0
     },
     {
         "fundPopulation": { "totalParticipantsChange": 0, "employersChange": 0 },
@@ -160,6 +170,8 @@
             { "title": "3. Transparant communiceren over het afgewende incident", "description": "Voordeel: Bouwt vertrouwen door openheid, zelfs als het pijnlijk is. Het toont dat het fonds de situatie onder controle heeft. Nadeel: Kan slapende honden wakker maken en onnodige paniek veroorzaken." },
             { "title": "4. Een verplichte tweefactorauthenticatie (2FA) invoeren", "description": "Voordeel: Concrete en zichtbare actie die de veiligheid direct verbetert. Nadeel: Kan weerstand oproepen bij minder digitaal vaardige deelnemers en leidt tot extra supportvragen." },
             { "title": "5. Volledige transparantie plus een externe audit", "description": "Voordeel: Maximale transparantie en verantwoording. Een onafhankelijke audit kan het vertrouwen volledig herstellen. Nadeel: Zeer kostbaar en het proces kan pijnlijk en langdurig zijn." }
-        ]
+        ],
+        "evaluation": "De keuze voor transparantie en een externe audit was kostbaar, maar heeft het vertrouwen in de veiligheid van het fonds significant versterkt.",
+        "score": 8
     }
 ]
