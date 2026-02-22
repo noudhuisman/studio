@@ -92,7 +92,7 @@ Een **voldoende** antwoord is concreet, toont eigenaarschap, is proactief en pak
 Een **onvoldoende** antwoord is vaag, ontwijkend, reactief, of schuift verantwoordelijkheid af.
 
 **OUTPUT:**
-Geef aan of het antwoord bevredigend is ('isSatisfactory': true) of niet ('isSatisfactory': false). Geef een korte, scherpe onderbouwing in 'evaluationResult' die direct verwijst naar de vraag en de gegeven context.`
+Geef aan of het antwoord bevredigend is ('isSatisfactory': true) of niet ('isSatisfactory': false). Geef in 'evaluationResult' een duidelijke, educatieve onderbouwing. Leg uit **waarom** het antwoord (on)voldoende is, door het te spiegelen aan de beoordelingsinstructies (concreet, proactief, etc.) en de spelcontext. Wees specifiek en help de speler te leren van zijn/haar antwoord.`
 });
 
 
