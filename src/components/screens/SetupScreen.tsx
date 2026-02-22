@@ -17,6 +17,7 @@ import { MarkdownReport } from '../MarkdownReport';
 import { AlertCircle, Lightbulb } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
@@ -189,8 +190,9 @@ export default function SetupScreen() {
                             min={5}
                             max={30}
                             step={1}
-                            value={field.value ? [field.value] : []}
+                            value={field.value !== undefined ? [field.value] : [18]}
                             onValueChange={(value) => field.onChange(value[0])}
+                            className={cn(field.value === undefined && "opacity-50")}
                           />
                         </FormControl>
                         <FormDescription>
