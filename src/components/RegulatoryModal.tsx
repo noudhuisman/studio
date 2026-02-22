@@ -147,7 +147,7 @@ export function RegulatoryModal() {
               <DialogDescription className="text-base pt-2">{question.question}</DialogDescription>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto py-4 -mx-6 px-6">
+            <div className="flex-1 overflow-y-auto min-h-0 py-4 -mx-6 px-6">
               <Form {...form}>
                 <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
                   <FormField
