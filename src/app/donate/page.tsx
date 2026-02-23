@@ -16,7 +16,7 @@ export default function DonatePage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <p className="text-muted-foreground text-sm">
-                        Vindt u deze simulatie leuk en leerzaam? Overweeg een kleine bijdrage om de doorontwikkeling te ondersteunen. Uw donatie helpt om het spel nog beter en uitgebreider te maken.
+                        We houden deze game met plezier voor iedereen gratis beschikbaar ter wille van de sector. Het in de lucht houden, met name door de kosten van de vele AI-verzoeken, is echter kostbaar. Uw donatie, groot of klein, is daarom essentieel om de simulatie draaiende te houden en verder te kunnen ontwikkelen.
                     </p>
                     
                     <Card className="p-6 bg-muted/30">
