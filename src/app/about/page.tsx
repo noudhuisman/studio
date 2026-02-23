@@ -1,21 +1,22 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CookieLogo } from '@/components/CookieLogo';
+import { Gift, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AboutPage() {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4">
-            <Card className="w-full max-w-2xl text-center shadow-2xl border">
-                <CardHeader className="items-center">
+            <Card className="w-full max-w-2xl shadow-2xl border">
+                <CardHeader className="items-center text-center">
                     <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
                         <CookieLogo className="h-24 w-24" />
                     </div>
                     <CardTitle className="font-headline text-3xl">Over Pensioenfonds Sim</CardTitle>
                     <CardDescription className="text-sm">Een simulatiespel over pensioenfondsbestuur</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="text-left space-y-4 text-muted-foreground text-sm">
+                <CardContent className="space-y-8 divide-y divide-border">
+                    <div className="text-left space-y-4 text-muted-foreground text-sm pt-0">
                         <p className="font-semibold text-foreground text-base">Disclaimer</p>
                         <p>
                             Pensioenfonds Sim is een onafhankelijk ontwikkeld simulatiespel en is op geen enkele wijze verbonden aan, of goedgekeurd door, enige officiële financiële instelling, toezichthouder, pensioenfonds of andere organisatie.
@@ -38,15 +39,43 @@ export default function AboutPage() {
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap justify-center gap-4">
-                        <Button size="lg" asChild variant="outline">
+                     <div className="pt-8 text-center">
+                        <div className="inline-block p-4 rounded-full bg-primary/10 text-primary mb-4">
+                            <Gift className="h-12 w-12" />
+                        </div>
+                        <h3 className="font-headline text-2xl font-semibold">Steun de Ontwikkeling</h3>
+                        <p className="text-sm text-muted-foreground mb-6">Help Pensioenfonds Sim groeien</p>
+                        
+                        <p className="text-muted-foreground text-sm max-w-xl mx-auto mb-6">
+                            We houden deze game met plezier voor iedereen gratis beschikbaar ter wille van de sector. Het in de lucht houden, met name door de kosten van de vele AI-verzoeken, is echter kostbaar. Uw donatie, groot of klein, is daarom essentieel om de simulatie draaiende te houden en verder te kunnen ontwikkelen.
+                        </p>
+                        
+                        <Card className="p-6 bg-muted/30 max-w-xs mx-auto">
+                            <CardHeader className="p-0 items-center mb-4">
+                               <CardTitle className="text-xl">Noud Huisman</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <div className="flex flex-col items-center justify-center gap-2">
+                                    <Button asChild size="lg" className="w-full">
+                                        <Link href="https://paypal.me/noudhuisman" target="_blank" rel="noopener noreferrer">
+                                            Doneer via PayPal
+                                            <ExternalLink />
+                                        </Link>
+                                    </Button>
+                                    <p className="text-muted-foreground text-xs pt-1">U wordt doorgestuurd naar de beveiligde website van PayPal.</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <p className="text-xs text-muted-foreground pt-4">
+                           "Een keertje spelen voor een euro, of vijf piekies en je bent helemaal ok!"
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap justify-center gap-4 pt-8">
+                        <Button size="lg" asChild>
                             <Link href="/">
                                 Terug naar het Spel
-                            </Link>
-                        </Button>
-                        <Button size="lg" asChild>
-                            <Link href="/donate">
-                                Steun de Ontwikkeling
                             </Link>
                         </Button>
                     </div>
