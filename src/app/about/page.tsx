@@ -29,6 +29,13 @@ export default function AboutPage() {
                         <p>
                             Het doel van Pensioenfonds Sim is om op een laagdrempelige manier het bewustzijn en de interesse te vergroten voor de uitdagingen en verantwoordelijkheden die komen kijken bij het besturen van een pensioenfonds.
                         </p>
+
+                        <div className="pt-4">
+                            <p className="font-semibold text-foreground text-base">Feedback</p>
+                            <p>
+                                Heeft u feedback, vragen of suggesties om het spel te verbeteren? We horen het graag! Stuur een e-mail naar <a href="mailto:feedback@pensioenfondssim.nl" className="text-primary underline">feedback@pensioenfondssim.nl</a>.
+                            </p>
+                        </div>
                     </div>
 
                     <div className="flex flex-wrap justify-center gap-4">

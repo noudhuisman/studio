@@ -38,6 +38,9 @@ export default function GameOverScreen() {
                         <Repeat className="mr-2" />
                         Probeer het Opnieuw
                     </Button>
+                    <p className="text-xs text-muted-foreground pt-4">
+                        Heeft u feedback? Stuur een e-mail naar <a href="mailto:feedback@pensioenfondssim.nl" className="underline">feedback@pensioenfondssim.nl</a>.
+                    </p>
                 </CardContent>
             </Card>
         </div>
