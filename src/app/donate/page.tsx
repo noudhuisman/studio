@@ -1,8 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Gift } from 'lucide-react';
+import { Gift, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 export default function DonatePage() {
     return (
@@ -25,18 +24,15 @@ export default function DonatePage() {
                            <CardTitle className="text-2xl">Noud Huisman</CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <div className="bg-white rounded-lg p-4 w-full max-w-[280px] mx-auto flex items-center justify-center">
-                                 <Image
-                                    src="https://www.paypal.com/qrcodes/managed/v1/qr/aa09bd05-31fa-4c4d-aa5d-c6e13583c1af"
-                                    alt="PayPal Donatie QR Code"
-                                    width={250}
-                                    height={250}
-                                    className="rounded-md"
-                                />
+                            <div className="flex flex-col items-center justify-center gap-2">
+                                <Button asChild size="lg" className="w-full max-w-xs">
+                                    <Link href="https://paypal.me/noudhuisman" target="_blank" rel="noopener noreferrer">
+                                        Doneer via PayPal
+                                        <ExternalLink />
+                                    </Link>
+                                </Button>
+                                <p className="text-muted-foreground text-xs pt-1">U wordt doorgestuurd naar de beveiligde website van PayPal.</p>
                             </div>
-                             <p className="text-xl font-medium mt-4 text-muted-foreground">
-                                Scannen. Betalen. Klaar.
-                            </p>
                         </CardContent>
                     </Card>
 
