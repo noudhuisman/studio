@@ -33,7 +33,7 @@ export default function AboutPage() {
                         <div className="pt-4">
                             <p className="font-semibold text-foreground text-base">Feedback</p>
                             <p>
-                                Heeft u feedback, vragen of suggesties om het spel te verbeteren? We horen het graag! Stuur een e-mail naar <a href="mailto:feedback@pensioenfondssim.nl" className="text-primary underline">feedback@pensioenfondssim.nl</a>.
+                                Heeft u feedback, vragen of suggesties om het spel te verbeteren? We horen het graag! Stuur een e-mail naar <a href="mailto:the-creator-of@happyappy.nl" className="text-primary underline">the-creator-of@happyappy.nl</a>.
                             </p>
                         </div>
                     </div>

@@ -71,7 +71,7 @@ export default function FinalScreen() {
                             Speel Opnieuw
                         </Button>
                         <p className="text-xs text-muted-foreground pt-4">
-                            Heeft u feedback? Stuur een e-mail naar <a href="mailto:feedback@pensioenfondssim.nl" className="underline">feedback@pensioenfondssim.nl</a>.
+                            Heeft u feedback? Stuur een e-mail naar <a href="mailto:the-creator-of@happyappy.nl" className="underline">the-creator-of@happyappy.nl</a>.
                         </p>
                     </CardContent>
                 </Card>
