@@ -31,11 +31,18 @@ export default function AboutPage() {
                         </p>
                     </div>
 
-                    <Button size="lg" asChild>
-                        <Link href="/">
-                            Terug naar het Spel
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap justify-center gap-4">
+                        <Button size="lg" asChild variant="outline">
+                            <Link href="/">
+                                Terug naar het Spel
+                            </Link>
+                        </Button>
+                        <Button size="lg" asChild>
+                            <Link href="/donate">
+                                Steun de Ontwikkeling
+                            </Link>
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
         </div>
