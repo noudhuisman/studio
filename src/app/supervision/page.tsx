@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -28,11 +27,11 @@ const RegulatorStatusCard = ({
     regulatorName: 'DNB' | 'AFM';
     events: TimelineEvent[];
 }) => {
-    // Filter specifically for "Onvoldoende" events for this regulator
+    // Robust filtering for Onvoldoende events
     const regulatorStrikes = events.filter(e => 
         e.type === 'regulatory' && 
         e.title.includes(regulatorName) && 
-        e.description.includes('Beoordeling: Onvoldoende')
+        e.description.includes('Onvoldoende')
     );
     
     const { Icon, color, text } = getSentiment(regulatorStrikes.length);

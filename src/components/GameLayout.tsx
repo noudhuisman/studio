@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -25,18 +24,17 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     score: <Star className="w-4 h-4 text-amber-500" />
   };
 
-    // Correct filtering logic for sidebar status icons
-    const dnbStrikes = gameState.history.filter(e => 
-        e.type === 'regulatory' && 
-        e.title.includes('DNB') && 
-        e.description.includes('Beoordeling: Onvoldoende')
-    ).length;
+    // Robust strike filtering
+    const getRegulatorStrikes = (name: 'DNB' | 'AFM') => {
+        return gameState.history.filter(e => 
+            e.type === 'regulatory' && 
+            e.title.includes(name) && 
+            e.description.includes('Onvoldoende')
+        ).length;
+    }
 
-    const afmStrikes = gameState.history.filter(e => 
-        e.type === 'regulatory' && 
-        e.title.includes('AFM') && 
-        e.description.includes('Beoordeling: Onvoldoende')
-    ).length;
+    const dnbStrikes = getRegulatorStrikes('DNB');
+    const afmStrikes = getRegulatorStrikes('AFM');
 
     const getSentiment = (strikeCount: number) => {
         if (strikeCount === 0) {

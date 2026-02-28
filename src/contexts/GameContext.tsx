@@ -26,13 +26,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
-    const newEvent = { ...event, round: gameState.round };
-    setGameState(prev => ({
-      ...prev,
-      history: [...prev.history, newEvent],
-      totalScore: prev.totalScore + (newEvent.score || 0),
-    }));
-  }, [gameState.round]);
+    setGameState(prev => {
+        const newEvent = { ...event, round: prev.round };
+        return {
+            ...prev,
+            history: [...prev.history, newEvent],
+            totalScore: prev.totalScore + (newEvent.score || 0),
+        };
+    });
+  }, []);
 
    const addRoundScore = useCallback((round: number, score: number, text: string) => {
     setGameState(prev => {
@@ -53,20 +55,35 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const startGame = () => {
-    setGameState(prev => ({ ...prev, round: 1 }));
-    addHistoryEvent({
-        title: "Spel Gestart",
-        description: `Modus: ${gameState.scenarioMode}. De voorbereidingsronde is begonnen.`,
-        type: 'event'
+    setGameState(prev => {
+        const startEvent = {
+            title: "Spel Gestart",
+            description: `Modus: ${prev.scenarioMode}. De voorbereidingsronde is begonnen.`,
+            type: 'event' as const,
+            round: 0
+        };
+        return {
+            ...prev,
+            round: 1,
+            history: [...prev.history, startEvent]
+        };
     });
   };
 
   const setFundSettings = (settings: FundSettings) => {
-    setGameState(prev => ({ ...prev, fundSettings: settings, round: 2 }));
-    addHistoryEvent({
-        title: "Fondsinstellingen Vastgesteld",
-        description: "De initiële financiële opzet, het risicobeleid en communicatiebeleid zijn bepaald.",
-        type: 'decision'
+    setGameState(prev => {
+        const setupEvent = {
+            title: "Fondsinstellingen Vastgesteld",
+            description: "De initiële financiële opzet, het risicobeleid en communicatiebeleid zijn bepaald.",
+            type: 'decision' as const,
+            round: 1
+        };
+        return {
+            ...prev,
+            fundSettings: settings,
+            round: 2,
+            history: [...prev.history, setupEvent]
+        };
     });
   };
 
@@ -87,11 +104,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const openRegulatoryQuestion = (question: RegulatoryQuestion) => {
-    setGameState(prev => ({ ...prev, activeRegulatoryQuestion: question, lastRegulatoryEvaluation: null }));
-    addHistoryEvent({
-      title: `Vraag van ${question.body}`,
-      description: question.question,
-      type: 'regulatory',
+    setGameState(prev => {
+        const qEvent = {
+            title: `Vraag van ${question.body}`,
+            description: question.question,
+            type: 'regulatory' as const,
+            round: prev.round
+        };
+        return {
+            ...prev,
+            activeRegulatoryQuestion: question,
+            lastRegulatoryEvaluation: null,
+            history: [...prev.history, qEvent]
+        };
     });
   };
 
@@ -101,30 +126,31 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       const isGameOver = newStrikes >= MAX_STRIKES;
       const scoreChange = isSatisfactory ? 0 : -25;
       
-      addHistoryEvent({
+      const evalEvent: TimelineEvent = {
         title: `Antwoord beoordeeld door ${prev.activeRegulatoryQuestion?.body}`,
         description: `Beoordeling: ${isSatisfactory ? 'Voldoende' : 'Onvoldoende'}. ${evaluation}`,
         type: 'regulatory',
-      });
+        round: prev.round,
+        score: scoreChange
+      };
+
+      const newState = {
+        ...prev,
+        regulatoryStrikes: newStrikes,
+        activeRegulatoryQuestion: null,
+        lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
+        totalScore: prev.totalScore + scoreChange,
+        history: [...prev.history, evalEvent]
+      };
 
       if (isGameOver) {
         return {
-          ...prev,
-          regulatoryStrikes: newStrikes,
+          ...newState,
           round: 15, // Game over screen
-          activeRegulatoryQuestion: null,
-          lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
-          totalScore: prev.totalScore + scoreChange,
         };
       }
 
-      return {
-        ...prev,
-        regulatoryStrikes: newStrikes,
-        activeRegulatoryQuestion: null, // question is handled
-        lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
-        totalScore: prev.totalScore + scoreChange,
-      };
+      return newState;
     });
   };
   
