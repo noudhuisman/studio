@@ -72,14 +72,28 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Score the previous round based on the evaluation in the new scenario
-            if (currentRound > 2 && newScenario.evaluation && newScenario.score !== undefined) {
-                 addHistoryEvent({
-                    type: 'score',
-                    title: `Evaluatie Ronde ${currentRound - 1}`,
-                    description: newScenario.evaluation,
-                    score: newScenario.score
-                });
+            // Score the previous round based on the evaluation
+            if (currentRound > 2 && newScenario.evaluation) {
+                if (newScenario.afmScore !== undefined) {
+                    addRoundScore(currentRound - 1, newScenario.afmScore, newScenario.evaluation, 'AFM');
+                    addHistoryEvent({
+                        type: 'score',
+                        title: `Evaluatie AFM Ronde ${currentRound - 1}`,
+                        description: newScenario.evaluation,
+                        score: newScenario.afmScore,
+                        regulator: 'AFM'
+                    });
+                }
+                if (newScenario.dnbScore !== undefined) {
+                    addRoundScore(currentRound - 1, newScenario.dnbScore, newScenario.evaluation, 'DNB');
+                    addHistoryEvent({
+                        type: 'score',
+                        title: `Evaluatie DNB Ronde ${currentRound - 1}`,
+                        description: newScenario.evaluation,
+                        score: newScenario.dnbScore,
+                        regulator: 'DNB'
+                    });
+                }
             }
 
             if (currentRound >= 4 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
@@ -101,35 +115,17 @@ export default function MonthlyScreen() {
 
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
-                    // Deep copy to prevent mutation of the original scenario
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
 
-                    // --- Dynamic adjustments based on player choices ---
-
-                    // 1. Adjust based on initial communication settings
+                    // Dynamic adjustments for predefined
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
-                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve communicatie vanuit het fonds zorgt voor een voelbare onrust.";
-                        if (!newScenario.participantBehavior.specificIncidents.some((inc: string) => inc.includes("niets van het fonds"))) {
-                           newScenario.participantBehavior.specificIncidents.push("Deelnemers klagen online dat ze niets van het fonds horen.");
-                        }
+                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve communicatie zorgt voor onrust.";
+                        newScenario.afmScore = (newScenario.afmScore || 0) - 2;
                     }
-
-                    // 2. Adjust based on over-communication in the previous round
-                    const lastDecisionEvent = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
-                    const isMaxEffortDecision = lastDecisionEvent?.description.startsWith("5.") || lastDecisionEvent?.description.startsWith("Volledige crisiscommunicatie") || lastDecisionEvent?.description.startsWith("Brede mediacampagne");
-                    
-                    if (isMaxEffortDecision) {
-                        newScenario.participantBehavior.generalSentiment += " De overvloed aan informatie van vorige maand heeft bij een deel van de deelnemers tot verwarring en 'communicatiemoeheid' geleid.";
-                         if (!newScenario.participantBehavior.specificIncidents.some((inc: string) => inc.includes("kosten"))) {
-                           newScenario.participantBehavior.specificIncidents.push("Enkele financieel onderlegde deelnemers vragen zich af of de communicatie-uitgaven niet te hoog zijn.");
-                        }
-                    }
-
-                    // --- End of adjustments ---
 
                     handleNewScenario(newScenario);
                     setIsLoading(false);
-                }, 1000); // Simulate network delay
+                }, 1000);
                 return;
             }
 
@@ -162,11 +158,7 @@ export default function MonthlyScreen() {
                 handleNewScenario(result.data);
             } else {
                 setError(result.error);
-                toast({
-                    variant: "destructive",
-                    title: "AI Fout",
-                    description: result.error,
-                });
+                toast({ variant: "destructive", title: "AI Fout", description: result.error });
             }
             setIsLoading(false);
         }
@@ -190,19 +182,14 @@ export default function MonthlyScreen() {
     }
 
     if (isLoading) {
-        const loaderText = gameState.scenarioMode === 'AI' 
-            ? "AI genereert marktontwikkelingen en deelnemersgedrag..." 
-            : "Vooraf gedefinieerd scenario wordt geladen...";
-        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text={loaderText} /></GameLayout>
+        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="Situatie wordt geanalyseerd..." /></GameLayout>
     }
 
     if (error) {
         return <GameLayout title="Fout" subtitle="Er is iets misgegaan"><p className="text-destructive">{error}</p></GameLayout>
     }
 
-    if (!scenario) {
-        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Geen data"><p>Kon scenario niet laden.</p></GameLayout>
-    }
+    if (!scenario) return null;
 
     if (showTransition) {
         return (
@@ -253,40 +240,14 @@ export default function MonthlyScreen() {
                                     <span className="text-muted-foreground">Totaal pensioenvermogen</span>
                                     <span className="font-medium">
                                         €{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M
-                                        {previousReport && (
-                                            <span className={`text-xs ml-2 ${scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                                ({scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets >= 0 ? '+' : ''}
-                                                {(scenario.financialMetrics.totalPensionAssets - previousReport.financialMetrics.totalPensionAssets).toLocaleString('nl-NL')}M)
-                                            </span>
-                                        )}
                                     </span>
                                 </div>
-                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
-                                    const prevValue = previousReport?.financialMetrics.averageExpectedPensionPerCohort[cohort as keyof typeof previousReport.financialMetrics.averageExpectedPensionPerCohort];
-                                    const change = prevValue !== undefined ? value - prevValue : undefined;
-                                    const formatter = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-                                    return (
-                                        <div key={cohort} className="flex justify-between">
-                                            <span className="text-muted-foreground">Verw. pensioen {cohort}</span>
-                                            <span className="font-medium">
-                                                {formatter.format(value)}
-                                                {change !== undefined && (
-                                                    <span className={`text-xs ml-2 ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                                        ({change >= 0 ? '+' : ''}{formatter.format(change)})
-                                                    </span>
-                                                )}
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                                <div className="flex justify-between pt-2 border-t">
-                                    <span className="text-muted-foreground">Nieuwe deelnemers</span>
-                                    <span className="font-medium">{scenario.fundPopulation.totalParticipantsChange > 0 ? `+${scenario.fundPopulation.totalParticipantsChange}`: `${scenario.fundPopulation.totalParticipantsChange}`}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Nieuwe werkgevers</span>
-                                    <span className="font-medium">{scenario.fundPopulation.employersChange > 0 ? `+${scenario.fundPopulation.employersChange}`: `${scenario.fundPopulation.employersChange}`}</span>
-                                </div>
+                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => (
+                                    <div key={cohort} className="flex justify-between">
+                                        <span className="text-muted-foreground">Verw. pensioen {cohort}</span>
+                                        <span className="font-medium">€{value.toLocaleString('nl-NL')}</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </CardContent>
@@ -321,10 +282,10 @@ export default function MonthlyScreen() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
-                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers? Meerdere acties zijn mogelijk.</CardDescription>
+                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers?</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions && scenario.decisionOptions.length > 0 ? (
+                             {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions ? (
                                 <div className="space-y-3">
                                     {scenario.decisionOptions.map((option, index) => (
                                         <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
@@ -344,7 +305,7 @@ export default function MonthlyScreen() {
                                 <Textarea 
                                     value={singleDecision}
                                     onChange={(e) => setSingleDecision(e.target.value)}
-                                    placeholder="Beschrijf hier kort en bondig uw communicatie actie(s)..." 
+                                    placeholder="Beschrijf hier uw communicatie actie(s)..." 
                                     rows={4}
                                 />
                             )}
@@ -356,13 +317,10 @@ export default function MonthlyScreen() {
                     <Button
                       onClick={handleNextRound}
                       disabled={(gameState.scenarioMode === 'Predefined' && multiDecision.length === 0) || (gameState.scenarioMode === 'AI' && !singleDecision)}>
-                        Maand Afsluiten & Naar Ronde {currentRound + 1}
+                        Maand Afsluiten & Verder
                     </Button>
                 </div>
-
             </div>
         </GameLayout>
     )
 }
-
-    

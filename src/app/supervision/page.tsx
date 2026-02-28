@@ -9,15 +9,34 @@ import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { MAX_STRIKES } from '@/lib/game-state';
 
-// Helper function to determine sentiment icon and color
-const getSentiment = (strikeCount: number) => {
-    if (strikeCount === 0) {
-        return { Icon: Smile, color: 'text-primary', text: 'Positief' };
+// Revised sentiment logic based on strikes and regulator-specific performance
+const getSentiment = (strikes: number, reputation: number) => {
+    if (strikes >= 2 || reputation < 40) {
+        return { Icon: Frown, color: 'text-destructive', text: 'Kritiek' };
     }
-    if (strikeCount < MAX_STRIKES) {
+    if (strikes === 1 || reputation < 75) {
         return { Icon: Meh, color: 'text-amber-500', text: 'Zorgelijk' };
     }
-    return { Icon: Frown, color: 'text-destructive', text: 'Kritiek' };
+    return { Icon: Smile, color: 'text-primary', text: 'Positief' };
+};
+
+// Calculate reputation based on history and strikes
+const calculateReputation = (regulator: 'DNB' | 'AFM', events: TimelineEvent[]) => {
+    let reputation = 100;
+    
+    // Impact of strikes
+    const strikes = events.filter(e => 
+        e.type === 'regulatory' && e.regulator === regulator && e.description.includes('Onvoldoende')
+    ).length;
+    reputation -= strikes * 30;
+
+    // Impact of monthly scores
+    const domainScores = events.filter(e => e.type === 'score' && e.regulator === regulator);
+    domainScores.forEach(e => {
+        reputation += (e.score || 0);
+    });
+
+    return { reputation: Math.max(0, Math.min(100, reputation)), strikes };
 };
 
 const RegulatorStatusCard = ({
@@ -27,20 +46,21 @@ const RegulatorStatusCard = ({
     regulatorName: 'DNB' | 'AFM';
     events: TimelineEvent[];
 }) => {
-    // Robust filtering for Onvoldoende events
-    const regulatorStrikes = events.filter(e => 
-        e.type === 'regulatory' && 
-        e.title.includes(regulatorName) && 
-        e.description.includes('Onvoldoende')
-    );
+    const { reputation, strikes } = calculateReputation(regulatorName, events);
+    const { Icon, color, text } = getSentiment(strikes, reputation);
     
-    const { Icon, color, text } = getSentiment(regulatorStrikes.length);
+    const regulatorStrikes = events.filter(e => 
+        e.type === 'regulatory' && e.regulator === regulatorName && e.description.includes('Onvoldoende')
+    );
 
     return (
         <Card>
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">{regulatorName}</CardTitle>
+                    <div>
+                        <CardTitle className="text-xl">{regulatorName}</CardTitle>
+                        <CardDescription>Reputatie: {reputation}/100</CardDescription>
+                    </div>
                     <div className={`flex items-center gap-2 font-semibold ${color}`}>
                         <Icon className="h-6 w-6" />
                         <span>{text}</span>
@@ -48,14 +68,17 @@ const RegulatorStatusCard = ({
                 </div>
             </CardHeader>
             <CardContent>
-                {regulatorStrikes.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Geen aanwijzingen ontvangen van {regulatorName}. De toezichthouder is tevreden met uw beleid.</p>
-                ) : (
-                    <div className="space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                            U heeft {regulatorStrikes.length} aanwijzing(en) ontvangen van {regulatorName}.
-                        </p>
-                        <div className="space-y-3">
+                <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                        {regulatorName === 'AFM' 
+                            ? "De AFM ziet toe op eerlijke communicatie en het sentiment van de deelnemers."
+                            : "De DNB ziet toe op financiële stabiliteit en degelijk risicobeheer."
+                        }
+                    </p>
+                    
+                    {regulatorStrikes.length > 0 && (
+                        <div className="space-y-3 pt-2">
+                             <p className="text-xs font-bold text-destructive uppercase tracking-wider">Aanwijzingen:</p>
                             {regulatorStrikes.map((event, index) => (
                                 <div key={index} className="p-3 rounded-md border border-destructive/20 bg-destructive/5 text-sm">
                                     <p className="font-semibold text-destructive">Aanwijzing in Ronde {event.round}</p>
@@ -65,8 +88,8 @@ const RegulatorStatusCard = ({
                                 </div>
                             ))}
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </CardContent>
         </Card>
     );
@@ -74,8 +97,7 @@ const RegulatorStatusCard = ({
 
 export default function SupervisionPage() {
     const { gameState } = useGame();
-    // All relevant regulatory events
-    const regEvents = gameState.history.filter(event => event.type === 'regulatory');
+    const regEvents = gameState.history.filter(event => event.regulator === 'DNB' || event.regulator === 'AFM');
 
     return (
         <div className="min-h-svh bg-muted/30">
@@ -84,7 +106,7 @@ export default function SupervisionPage() {
                 <Button asChild variant="outline">
                     <Link href="/">
                         <ArrowLeft className="mr-2" />
-                        Terug naar het Spel
+                        Terug
                     </Link>
                 </Button>
             </header>
@@ -95,22 +117,16 @@ export default function SupervisionPage() {
                         <div className="flex items-center gap-3">
                             <Landmark className="h-8 w-8 text-primary" />
                             <div>
-                                <CardTitle>Algemeen Overzicht</CardTitle>
-                                <CardDescription>Uw huidige reputatie bij de toezichthouders.</CardDescription>
+                                <CardTitle>Overzicht Toezicht</CardTitle>
+                                <CardDescription>Uw reputatie bij de autoriteiten.</CardDescription>
                             </div>
                         </div>
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm text-muted-foreground">
-                            U heeft in totaal <span className="font-bold text-foreground">{gameState.regulatoryStrikes}</span> van de maximaal {MAX_STRIKES} aanwijzingen ontvangen.
-                            Elke onvoldoende beoordeling telt als een aanwijzing. Bij {MAX_STRIKES} aanwijzingen wordt het fonds onder curatele gesteld en is het spel voorbij.
+                            U heeft in totaal <span className="font-bold text-foreground">{gameState.regulatoryStrikes}</span> van de maximaal {MAX_STRIKES} aanwijzingen.
+                            Elke 'Onvoldoende' van een toezichthouder leidt tot een aanwijzing en een flinke deuk in uw reputatie. Bij {MAX_STRIKES} aanwijzingen is het spel direct voorbij.
                         </p>
-                        {gameState.regulatoryStrikes > 0 && (
-                             <div className="mt-4 flex items-center gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 text-sm font-medium">
-                                <AlertTriangle className="h-5 w-5" />
-                                <p>Let op: Bij een aanwijzing verschuift de status van 'Positief' naar 'Zorgelijk'. Herstel het vertrouwen door proactief en transparant te handelen.</p>
-                             </div>
-                        )}
                     </CardContent>
                 </Card>
 

@@ -12,7 +12,7 @@ interface GameContextType {
   addMonthlyReport: (report: GenerateMonthlyScenarioOutput) => void;
   advanceRound: () => void;
   addHistoryEvent: (event: Omit<TimelineEvent, 'round'>) => void;
-  addRoundScore: (round: number, score: number, text: string) => void;
+  addRoundScore: (round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => void;
   openRegulatoryQuestion: (question: RegulatoryQuestion) => void;
   answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
   closeRegulatoryModal: () => void;
@@ -36,12 +36,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
-   const addRoundScore = useCallback((round: number, score: number, text: string) => {
+   const addRoundScore = useCallback((round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => {
     setGameState(prev => {
-        // Prevent duplicate scores for the same round
-        if (prev.roundScores.some(rs => rs.round === round)) return prev;
+        // Prevent duplicate scores for the same round/regulator combination
+        if (prev.roundScores.some(rs => rs.round === round && rs.regulator === regulator)) return prev;
 
-        const newScores = [...prev.roundScores, { round, score, text }];
+        const newScores = [...prev.roundScores, { round, score, text, regulator }];
         
         return {
             ...prev,
@@ -109,7 +109,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             title: `Vraag van ${question.body}`,
             description: question.question,
             type: 'regulatory' as const,
-            round: prev.round
+            round: prev.round,
+            regulator: question.body
         };
         return {
             ...prev,
@@ -122,16 +123,18 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
   const answerRegulatoryQuestion = (isSatisfactory: boolean, evaluation: string) => {
     setGameState(prev => {
+      const regulator = prev.activeRegulatoryQuestion?.body;
       const newStrikes = isSatisfactory ? prev.regulatoryStrikes : prev.regulatoryStrikes + 1;
       const isGameOver = newStrikes >= MAX_STRIKES;
       const scoreChange = isSatisfactory ? 0 : -25;
       
       const evalEvent: TimelineEvent = {
-        title: `Antwoord beoordeeld door ${prev.activeRegulatoryQuestion?.body}`,
+        title: `Antwoord beoordeeld door ${regulator}`,
         description: `Beoordeling: ${isSatisfactory ? 'Voldoende' : 'Onvoldoende'}. ${evaluation}`,
         type: 'regulatory',
         round: prev.round,
-        score: scoreChange
+        score: scoreChange,
+        regulator: regulator
       };
 
       const newState = {

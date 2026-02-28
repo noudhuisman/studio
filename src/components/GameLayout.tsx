@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
+import { TimelineEvent } from '@/lib/types';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -24,35 +25,29 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     score: <Star className="w-4 h-4 text-amber-500" />
   };
 
-    // Robust strike filtering
-    const getRegulatorStrikes = (name: 'DNB' | 'AFM') => {
-        return gameState.history.filter(e => 
-            e.type === 'regulatory' && 
-            e.title.includes(name) && 
-            e.description.includes('Onvoldoende')
-        ).length;
-    }
+    // Calculate domain-specific sentiment
+    const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
+        const events = gameState.history.filter(e => e.regulator === name);
+        let reputation = 100;
+        const strikes = events.filter(e => e.type === 'regulatory' && e.description.includes('Onvoldoende')).length;
+        reputation -= strikes * 30;
+        events.filter(e => e.type === 'score').forEach(e => {
+            reputation += (e.score || 0);
+        });
+        reputation = Math.max(0, Math.min(100, reputation));
 
-    const dnbStrikes = getRegulatorStrikes('DNB');
-    const afmStrikes = getRegulatorStrikes('AFM');
-
-    const getSentiment = (strikeCount: number) => {
-        if (strikeCount === 0) {
-            return { Icon: Smile, color: 'text-primary' };
-        }
-        if (strikeCount < MAX_STRIKES) {
-            return { Icon: Meh, color: 'text-amber-500' };
-        }
-        return { Icon: Frown, color: 'text-destructive' };
+        if (strikes >= 2 || reputation < 40) return { Icon: Frown, color: 'text-destructive', strikes };
+        if (strikes === 1 || reputation < 75) return { Icon: Meh, color: 'text-amber-500', strikes };
+        return { Icon: Smile, color: 'text-primary', strikes };
     };
 
-    const DnbSentiment = getSentiment(dnbStrikes);
-    const AfmSentiment = getSentiment(afmStrikes);
+    const dnbSentiment = getRegulatorSentiment('DNB');
+    const afmSentiment = getRegulatorSentiment('AFM');
 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="p-4">
+        <SidebarHeader className="p-4 shrink-0">
           <div className="flex items-center gap-3">
              <div className="p-1 rounded-lg bg-sidebar-accent">
                 <CookieLogo className="h-10 w-10" />
@@ -61,7 +56,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </div>
         </SidebarHeader>
         <SidebarContent className="gap-0">
-           <div className="p-2">
+           <div className="p-2 shrink-0">
             <div className="flex flex-col gap-1 p-2 group-data-[collapsible=icon]:hidden">
               <div className="flex items-center gap-1.5">
                   {gameState.scenarioMode === 'AI' ? <Bot className="h-3 w-3 text-sidebar-foreground/70" /> : <Play className="h-3 w-3 text-sidebar-foreground/70" />}
@@ -71,41 +66,16 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <p className="text-sm font-semibold text-sidebar-foreground">Score: <span className="font-bold">{gameState.totalScore}</span></p>
             </div>
             <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
-                <Tooltip>
-                  <TooltipTrigger className="mb-2">
-                      {gameState.scenarioMode === 'AI' ? <Bot className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                  </TooltipTrigger>
-                  <TooltipContent side="right" align="center">
-                      <p>{scenarioModeText}</p>
-                  </TooltipContent>
-                </Tooltip>
                 <p className="font-bold text-sm">{gameState.round}</p>
-                 <Tooltip>
-                  <TooltipTrigger className="mt-2">
-                      <p className="font-bold text-sm">{gameState.totalScore}</p>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" align="center">
-                      <p>Totaalscore</p>
-                  </TooltipContent>
-                </Tooltip>
             </div>
           </div>
           <SidebarSeparator />
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
                 <h3 className="font-semibold text-sm text-sidebar-foreground">Tijdlijn</h3>
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button asChild variant="ghost" size="icon" className="h-6 w-6">
-                            <Link href="/timeline">
-                                <Expand className="h-4 w-4" />
-                            </Link>
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" align="center">
-                        <p>Volledig scherm</p>
-                    </TooltipContent>
-                </Tooltip>
+                <Button asChild variant="ghost" size="icon" className="h-6 w-6">
+                    <Link href="/timeline"><Expand className="h-4 w-4" /></Link>
+                </Button>
             </div>
             <div className="relative px-6 pb-4 group-data-[collapsible=icon]:hidden">
                 <div className="absolute left-[0.7rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
@@ -118,16 +88,15 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         <p className="text-xs text-muted-foreground">Ronde {event.round}</p>
                         <div className="flex items-center gap-2">
                             {eventIcons[event.type]}
-                            <h4 className="font-semibold text-sm leading-tight">{event.title} {event.score ? `(${event.score > 0 ? '+':''}${event.score})` : ''}</h4>
+                            <h4 className="font-semibold text-sm leading-tight">{event.title}</h4>
                         </div>
-                        <p className="mt-1 text-xs text-muted-foreground">{event.description}</p>
                     </div>
                   </div>
                 ))}
             </div>
           </div>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="shrink-0">
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
@@ -135,35 +104,18 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     <Link href="/supervision" className="w-full flex justify-between items-center">
                         <div className="flex items-center gap-2">
                             <Landmark />
-                            <span className="group-data-[collapsible=icon]:hidden">Toezichthouders</span>
+                            <span className="group-data-[collapsible=icon]:hidden">Autoriteiten</span>
                         </div>
                         <div className="group-data-[collapsible=icon]:hidden flex items-center gap-1.5">
                              <Tooltip>
-                                <TooltipTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                                    <DnbSentiment.Icon className={`h-5 w-5 ${DnbSentiment.color}`} />
-                                </TooltipTrigger>
-                                <TooltipContent side="right" align="center"><p>DNB: {dnbStrikes} aanwijzing(en)</p></TooltipContent>
+                                <TooltipTrigger asChild><dnbSentiment.Icon className={`h-5 w-5 ${dnbSentiment.color}`} /></TooltipTrigger>
+                                <TooltipContent side="right">DNB Status (Strikes: {dnbSentiment.strikes})</TooltipContent>
                             </Tooltip>
                              <Tooltip>
-                                <TooltipTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                                   <AfmSentiment.Icon className={`h-5 w-5 ${AfmSentiment.color}`} />
-                                </TooltipTrigger>
-                                <TooltipContent side="right" align="center"><p>AFM: {afmStrikes} aanwijzing(en)</p></TooltipContent>
+                                <TooltipTrigger asChild><afmSentiment.Icon className={`h-5 w-5 ${afmSentiment.color}`} /></TooltipTrigger>
+                                <TooltipContent side="right">AFM Status (Strikes: {afmSentiment.strikes})</TooltipContent>
                             </Tooltip>
-                            {gameState.regulatoryStrikes > 0 && (
-                                <Badge variant="secondary" className="h-5 px-1.5 text-xs font-bold bg-sidebar-accent text-sidebar-accent-foreground">
-                                    {gameState.regulatoryStrikes}
-                                </Badge>
-                            )}
                         </div>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Content Editor">
-                    <Link href="/admin">
-                        <Wrench />
-                        <span className="group-data-[collapsible=icon]:hidden">Content Editor</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -171,35 +123,30 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <SidebarMenuButton asChild tooltip="Over het spel">
                     <Link href="/about">
                         <Info />
-                        <span className="group-data-[collapsible=icon]:hidden">Over het Spel</span>
+                        <span className="group-data-[collapsible=icon]:hidden">Informatie & Donaties</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="flex flex-col h-svh overflow-hidden">
         <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10 shrink-0">
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
             <div>
                 <h2 className="font-semibold text-base">{title}</h2>
-                <p className="text-sm text-muted-foreground">{subtitle}</p>
+                <p className="text-sm text-muted-foreground line-clamp-1">{subtitle}</p>
             </div>
           </div>
-          {/* Mobile score display */}
           <div className="flex items-center gap-3 md:hidden">
               <div className="text-right">
-                  <p className="text-xs font-semibold text-muted-foreground">Score</p>
-                  <p className="font-bold text-base text-primary">{gameState.totalScore}</p>
-              </div>
-              <div className="text-right">
                   <p className="text-xs font-semibold text-muted-foreground">Ronde</p>
-                  <p className="font-bold text-base">{gameState.round}<span className="font-normal text-muted-foreground">/{MAX_ROUNDS}</span></p>
+                  <p className="font-bold text-base">{gameState.round}</p>
               </div>
           </div>
         </header>
-        <div className="p-4 md:p-6 flex-grow overflow-y-auto">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
           {children}
         </div>
       </SidebarInset>

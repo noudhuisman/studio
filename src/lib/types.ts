@@ -36,6 +36,7 @@ export type TimelineEvent = {
   description: string;
   type: 'report' | 'decision' | 'event' | 'regulatory' | 'score';
   score?: number;
+  regulator?: 'DNB' | 'AFM';
 };
 
 export type RegulatoryQuestion = {
@@ -49,6 +50,7 @@ export type RoundScore = {
   round: number;
   score: number;
   text: string;
+  regulator?: 'DNB' | 'AFM';
 };
 
 export type GameState = {
