@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -15,9 +16,9 @@ const getSentiment = (strikeCount: number) => {
         return { Icon: Smile, color: 'text-primary', text: 'Positief' };
     }
     if (strikeCount < MAX_STRIKES) {
-        return { Icon: Meh, color: 'text-amber-500', text: 'Neutraal' };
+        return { Icon: Meh, color: 'text-amber-500', text: 'Zorgelijk' };
     }
-    return { Icon: Frown, color: 'text-destructive', text: 'Negatief' };
+    return { Icon: Frown, color: 'text-destructive', text: 'Kritiek' };
 };
 
 const RegulatorStatusCard = ({
@@ -27,7 +28,13 @@ const RegulatorStatusCard = ({
     regulatorName: 'DNB' | 'AFM';
     events: TimelineEvent[];
 }) => {
-    const regulatorStrikes = events.filter(e => e.title.includes(regulatorName));
+    // Filter specifically for "Onvoldoende" events for this regulator
+    const regulatorStrikes = events.filter(e => 
+        e.type === 'regulatory' && 
+        e.title.includes(regulatorName) && 
+        e.description.includes('Beoordeling: Onvoldoende')
+    );
+    
     const { Icon, color, text } = getSentiment(regulatorStrikes.length);
 
     return (
@@ -43,7 +50,7 @@ const RegulatorStatusCard = ({
             </CardHeader>
             <CardContent>
                 {regulatorStrikes.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Geen aanwijzingen ontvangen van {regulatorName}. Goed werk!</p>
+                    <p className="text-sm text-muted-foreground">Geen aanwijzingen ontvangen van {regulatorName}. De toezichthouder is tevreden met uw beleid.</p>
                 ) : (
                     <div className="space-y-4">
                         <p className="text-sm text-muted-foreground">
@@ -68,9 +75,8 @@ const RegulatorStatusCard = ({
 
 export default function SupervisionPage() {
     const { gameState } = useGame();
-    const strikes = gameState.history.filter(
-        (event) => event.type === 'regulatory' && event.description.includes('Onvoldoende')
-    );
+    // All relevant regulatory events
+    const regEvents = gameState.history.filter(event => event.type === 'regulatory');
 
     return (
         <div className="min-h-svh bg-muted/30">
@@ -103,15 +109,15 @@ export default function SupervisionPage() {
                         {gameState.regulatoryStrikes > 0 && (
                              <div className="mt-4 flex items-center gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 text-sm font-medium">
                                 <AlertTriangle className="h-5 w-5" />
-                                <p>Let op: Aanwijzingen leiden tot een lagere eindscore en kunnen het vertrouwen van de toezichthouders schaden.</p>
+                                <p>Let op: Bij een aanwijzing verschuift de status van 'Positief' naar 'Zorgelijk'. Herstel het vertrouwen door proactief en transparant te handelen.</p>
                              </div>
                         )}
                     </CardContent>
                 </Card>
 
                 <div className="grid md:grid-cols-2 gap-6">
-                    <RegulatorStatusCard regulatorName="DNB" events={strikes} />
-                    <RegulatorStatusCard regulatorName="AFM" events={strikes} />
+                    <RegulatorStatusCard regulatorName="DNB" events={regEvents} />
+                    <RegulatorStatusCard regulatorName="AFM" events={regEvents} />
                 </div>
             </main>
         </div>
