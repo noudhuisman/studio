@@ -3,14 +3,12 @@
 import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Badge } from './ui/badge';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Wrench, Info, Star, Expand, Smile, Meh, Frown } from 'lucide-react';
-import { MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info } from 'lucide-react';
+import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
-import { TimelineEvent } from '@/lib/types';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -36,8 +34,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         });
         reputation = Math.max(0, Math.min(100, reputation));
 
-        if (strikes >= 2 || reputation < 40) return { Icon: Frown, color: 'text-destructive', strikes };
-        if (strikes === 1 || reputation < 75) return { Icon: Meh, color: 'text-amber-500', strikes };
+        if (strikes >= 1 || reputation < 40) return { Icon: Frown, color: 'text-destructive', strikes };
+        if (reputation < 75) return { Icon: Meh, color: 'text-amber-500', strikes };
         return { Icon: Smile, color: 'text-primary', strikes };
     };
 
@@ -123,7 +121,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <SidebarMenuButton asChild tooltip="Over het spel">
                     <Link href="/about">
                         <Info />
-                        <span className="group-data-[collapsible=icon]:hidden">Informatie & Donaties</span>
+                        <span className="group-data-[collapsible=icon]:hidden">Over het Spel</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
