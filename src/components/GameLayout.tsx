@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
+import { cn } from '@/lib/utils';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState } = useGame();
@@ -80,13 +81,26 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 {[...gameState.history].reverse().map((event, index) => (
                   <div key={index} className="relative pl-4 pb-6 last:pb-0">
                     <div className="absolute -left-1 top-1.5 flex items-center justify-center w-2 h-2">
-                        <div className={`w-2 h-2 rounded-full ${event.type === 'score' && event.score && event.score < 0 ? 'bg-destructive' : 'bg-primary'} ring-2 ring-sidebar`}></div>
+                        <div className={cn(
+                          "w-2 h-2 rounded-full ring-2 ring-sidebar",
+                          event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary'
+                        )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5">
                         <p className="text-xs text-muted-foreground">Ronde {event.round}</p>
                         <div className="flex items-center gap-2">
                             {eventIcons[event.type]}
-                            <h4 className="font-semibold text-sm leading-tight">{event.title}</h4>
+                            <h4 className="font-semibold text-sm leading-tight">
+                              {event.title}
+                              {event.score !== undefined && (
+                                <span className={cn(
+                                  "ml-1 text-[10px] font-bold",
+                                  event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
+                                )}>
+                                  ({event.score > 0 ? '+' : ''}{event.score})
+                                </span>
+                              )}
+                            </h4>
                         </div>
                     </div>
                   </div>

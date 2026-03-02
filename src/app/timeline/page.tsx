@@ -45,7 +45,7 @@ export default function TimelinePage() {
                             <div className="absolute -left-1.5 top-5 flex items-center justify-center w-8 h-8">
                                 <div className={cn(
                                     "w-3 h-3 rounded-full ring-4 ring-background",
-                                    event.type === 'score' && event.score && event.score < 0 ? 'bg-destructive' : 'bg-primary'
+                                    event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary'
                                 )}></div>
                             </div>
                             <Card className="w-full">
@@ -54,7 +54,17 @@ export default function TimelinePage() {
                                         <Badge variant="secondary">Ronde {event.round}</Badge>
                                         {eventIcons[event.type]}
                                     </div>
-                                    <CardTitle className="text-base pt-2">{event.title} {event.score ? `(${event.score > 0 ? '+':''}${event.score})` : ''}</CardTitle>
+                                    <CardTitle className="text-base pt-2">
+                                        {event.title} 
+                                        {event.score !== undefined && (
+                                            <span className={cn(
+                                                "ml-1",
+                                                event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
+                                            )}>
+                                                ({event.score > 0 ? '+':''}{event.score})
+                                            </span>
+                                        )}
+                                    </CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-sm text-muted-foreground">{event.description}</p>
@@ -76,7 +86,17 @@ export default function TimelinePage() {
                                     <Badge variant="secondary">Ronde {event.round}</Badge>
                                     {eventIcons[event.type]}
                                 </div>
-                                <CardTitle className="text-base pt-2">{event.title} {event.score ? `(${event.score > 0 ? '+':''}${event.score})` : ''}</CardTitle>
+                                <CardTitle className="text-base pt-2">
+                                    {event.title} 
+                                    {event.score !== undefined && (
+                                        <span className={cn(
+                                            "ml-1",
+                                            event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
+                                        )}>
+                                            ({event.score > 0 ? '+':''}{event.score})
+                                        </span>
+                                    )}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-sm text-muted-foreground">{event.description}</p>
