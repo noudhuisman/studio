@@ -18,12 +18,17 @@ interface GameContextType {
   closeRegulatoryModal: () => void;
   resetGame: () => void;
   setScenarioMode: (mode: ScenarioMode) => void;
+  setViewingRound: (round: number | null) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
+
+  const setViewingRound = useCallback((round: number | null) => {
+    setGameState(prev => ({ ...prev, viewingRound: round }));
+  }, []);
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
     setGameState(prev => {
@@ -99,7 +104,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         if (prev.round >= MAX_ROUNDS) {
           return { ...prev, round: 14 }; // Final screen
         }
-        return { ...prev, round: prev.round + 1 };
+        return { ...prev, round: prev.round + 1, viewingRound: null };
     });
   };
   
@@ -178,7 +183,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       answerRegulatoryQuestion,
       closeRegulatoryModal,
       resetGame,
-      setScenarioMode
+      setScenarioMode,
+      setViewingRound
     }}>
       {children}
     </GameContext.Provider>

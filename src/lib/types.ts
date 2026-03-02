@@ -55,6 +55,7 @@ export type RoundScore = {
 
 export type GameState = {
   round: number; // 0: start, 1: setup, 2-13: months, 14: end, 15: game over
+  viewingRound: number | null; // Null means active round, otherwise the round index being reviewed
   fundName: string;
   fundSettings: FundSettings | null;
   history: TimelineEvent[];

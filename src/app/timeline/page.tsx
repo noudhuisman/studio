@@ -10,6 +10,7 @@ import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 const eventIcons: Record<string, JSX.Element> = {
     report: <FileText className="h-4 w-4 text-muted-foreground" />,
@@ -20,9 +21,20 @@ const eventIcons: Record<string, JSX.Element> = {
 };
 
 export default function TimelinePage() {
-    const { gameState } = useGame();
+    const { gameState, setViewingRound } = useGame();
+    const router = useRouter();
     // Show in chronological order for the timeline page
     const timelineEvents = gameState.history;
+
+    const handleEventClick = (round: number) => {
+        if (round >= 2 && round <= gameState.round) {
+            setViewingRound(round);
+            router.push('/');
+        } else if (round === 1) {
+            setViewingRound(null);
+            router.push('/');
+        }
+    };
 
     return (
         <div className="flex flex-col h-screen bg-muted/30 text-foreground">
@@ -48,7 +60,7 @@ export default function TimelinePage() {
                                     event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary'
                                 )}></div>
                             </div>
-                            <Card className="w-full">
+                            <Card className="w-full cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]" onClick={() => handleEventClick(event.round)}>
                                 <CardHeader>
                                     <div className="flex items-center justify-between">
                                         <Badge variant="secondary">Ronde {event.round}</Badge>
@@ -80,7 +92,11 @@ export default function TimelinePage() {
                 <ScrollArea className="w-full">
                     <div className="flex w-max space-x-6 p-4">
                     {timelineEvents.map((event, index) => (
-                        <Card key={index} className="w-80 shrink-0">
+                        <Card 
+                            key={index} 
+                            className="w-80 shrink-0 cursor-pointer transition-transform hover:scale-[1.05] active:scale-[0.95]"
+                            onClick={() => handleEventClick(event.round)}
+                        >
                             <CardHeader>
                                 <div className="flex items-center justify-between">
                                     <Badge variant="secondary">Ronde {event.round}</Badge>

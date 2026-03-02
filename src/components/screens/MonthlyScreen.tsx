@@ -14,10 +14,12 @@ import { getRandomScenario } from '@/lib/scenarios';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { History, ArrowRight } from 'lucide-react';
 
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound } = useGame();
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,9 @@ export default function MonthlyScreen() {
     const [showTransition, setShowTransition] = useState(true);
     const { toast } = useToast();
 
-    const currentRound = gameState.round;
+    // Determine if we are in review mode or active mode
+    const isReviewMode = gameState.viewingRound !== null;
+    const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
 
     const roundData = useMemo(() => {
         const report = gameState.monthlyReports[currentRound - 2];
@@ -36,14 +40,8 @@ export default function MonthlyScreen() {
         };
     }, [currentRound, gameState.monthlyReports]);
 
-    const previousReport = useMemo(() => {
-        if (currentRound > 2) {
-            return gameState.monthlyReports[currentRound - 3];
-        }
-        return null;
-    }, [currentRound, gameState.monthlyReports]);
-
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
+        if (isReviewMode) return;
         setMultiDecision(prev => {
             if (checked) {
                 return [...prev, optionTitle];
@@ -55,7 +53,23 @@ export default function MonthlyScreen() {
 
 
     useEffect(() => {
-        setShowTransition(true); // Reset transition screen on round change
+        // Only trigger scenario loading if we are NOT in review mode
+        // OR if the round we are reviewing has data (which it should)
+        if (isReviewMode && roundData.hasData) {
+            setScenario(roundData.report);
+            setIsLoading(false);
+            setShowTransition(false); // Don't show transition in review mode
+            return;
+        }
+
+        if (isReviewMode && !roundData.hasData) {
+            setError("Gegevens voor deze ronde zijn niet beschikbaar.");
+            setIsLoading(false);
+            return;
+        }
+
+        // Active Mode logic below
+        setShowTransition(true); 
 
         if (roundData.hasData) {
             setScenario(roundData.report);
@@ -164,9 +178,14 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore]);
+    }, [currentRound, roundData.hasData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore]);
     
     const handleNextRound = () => {
+        if (isReviewMode) {
+            setViewingRound(null);
+            return;
+        }
+
         const finalDecision = gameState.scenarioMode === 'Predefined'
             ? multiDecision.join('; ')
             : singleDecision;
@@ -191,7 +210,7 @@ export default function MonthlyScreen() {
 
     if (!scenario) return null;
 
-    if (showTransition) {
+    if (showTransition && !isReviewMode) {
         return (
             <GameLayout title={`Ronde ${currentRound}: Aankondiging`} subtitle="Een nieuwe maand breekt aan...">
                 <div className="flex items-center justify-center py-12">
@@ -209,9 +228,22 @@ export default function MonthlyScreen() {
         )
     }
 
+    // Get the decision made in this round from history
+    const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
+
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6 animate-in fade-in duration-500">
+                {isReviewMode && (
+                    <Alert className="border-amber-500 bg-amber-50 text-amber-900">
+                        <History className="h-4 w-4 text-amber-600" />
+                        <AlertTitle className="font-bold">Review Modus</AlertTitle>
+                        <AlertDescription>
+                            U bekijkt de gegevens van Ronde {currentRound}. Gebruik de knop onderaan om terug te keren naar de actieve speelronde.
+                        </AlertDescription>
+                    </Alert>
+                )}
+
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-lg">Maandoverzicht</CardTitle>
@@ -278,47 +310,70 @@ export default function MonthlyScreen() {
                 </div>
 
                 <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Uw Besluit als Bestuur</h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                        {isReviewMode ? "Vastgelegd Besluit" : "Uw Besluit als Bestuur"}
+                    </h3>
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
-                            <CardDescription className="text-sm">Wat communiceert u deze maand naar de deelnemers en werkgevers?</CardDescription>
+                            <CardDescription className="text-sm">
+                                {isReviewMode 
+                                    ? "Dit is wat u in deze ronde heeft besloten." 
+                                    : "Wat communiceert u deze maand naar de deelnemers en werkgevers?"
+                                }
+                            </CardDescription>
                         </CardHeader>
                         <CardContent>
-                             {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions ? (
-                                <div className="space-y-3">
-                                    {scenario.decisionOptions.map((option, index) => (
-                                        <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
-                                            <Checkbox
-                                                id={`option-${index}`}
-                                                onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
-                                                checked={multiDecision.includes(option.title)}
-                                            />
-                                            <div className="flex flex-col gap-1.5">
-                                                <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
-                                                <p className="text-sm text-muted-foreground">{option.description}</p>
-                                            </div>
-                                        </div>
-                                    ))}
+                             {isReviewMode ? (
+                                <div className="p-4 rounded-md border bg-muted/30">
+                                    <p className="text-sm italic">{roundDecision?.description || "Geen actie ondernomen."}</p>
                                 </div>
-                            ) : (
-                                <Textarea 
-                                    value={singleDecision}
-                                    onChange={(e) => setSingleDecision(e.target.value)}
-                                    placeholder="Beschrijf hier uw communicatie actie(s)..." 
-                                    rows={4}
-                                />
-                            )}
+                             ) : (
+                                <>
+                                    {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions ? (
+                                        <div className="space-y-3">
+                                            {scenario.decisionOptions.map((option, index) => (
+                                                <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
+                                                    <Checkbox
+                                                        id={`option-${index}`}
+                                                        onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
+                                                        checked={multiDecision.includes(option.title)}
+                                                    />
+                                                    <div className="flex flex-col gap-1.5">
+                                                        <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
+                                                        <p className="text-sm text-muted-foreground">{option.description}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <Textarea 
+                                            value={singleDecision}
+                                            onChange={(e) => setSingleDecision(e.target.value)}
+                                            placeholder="Beschrijf hier uw communicatie actie(s)..." 
+                                            rows={4}
+                                        />
+                                    )}
+                                </>
+                             )}
                         </CardContent>
                     </Card>
                 </div>
 
-                <div className="flex justify-end">
-                    <Button
-                      onClick={handleNextRound}
-                      disabled={(gameState.scenarioMode === 'Predefined' && multiDecision.length === 0) || (gameState.scenarioMode === 'AI' && !singleDecision)}>
-                        Maand Afsluiten & Verder
-                    </Button>
+                <div className="flex justify-end gap-3">
+                    {isReviewMode ? (
+                        <Button onClick={handleNextRound} variant="default" className="bg-amber-600 hover:bg-amber-700">
+                            <History className="mr-2 h-4 w-4" />
+                            Terug naar Actieve Ronde
+                        </Button>
+                    ) : (
+                        <Button
+                            onClick={handleNextRound}
+                            disabled={(gameState.scenarioMode === 'Predefined' && multiDecision.length === 0) || (gameState.scenarioMode === 'AI' && !singleDecision)}>
+                            Maand Afsluiten & Verder
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             </div>
         </GameLayout>

@@ -2,6 +2,7 @@ import { GameState } from './types';
 
 export const INITIAL_GAME_STATE: GameState = {
   round: 0,
+  viewingRound: null,
   fundName: 'Pensioenfonds voor de koekebakkers',
   fundSettings: null,
   history: [],

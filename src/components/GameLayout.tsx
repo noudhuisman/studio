@@ -3,7 +3,7 @@
 import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState } = useGame();
+  const { gameState, setViewingRound } = useGame();
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
@@ -43,6 +43,15 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     const dnbSentiment = getRegulatorSentiment('DNB');
     const afmSentiment = getRegulatorSentiment('AFM');
 
+    const handleEventClick = (round: number) => {
+        if (round >= 2 && round <= gameState.round) {
+            setViewingRound(round);
+        } else if (round === 1) {
+            // Setup round is round 1
+            setViewingRound(null);
+        }
+    };
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
@@ -61,11 +70,21 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   {gameState.scenarioMode === 'AI' ? <Bot className="h-3 w-3 text-sidebar-foreground/70" /> : <Play className="h-3 w-3 text-sidebar-foreground/70" />}
                   <p className="text-xs font-medium text-sidebar-foreground/70">{scenarioModeText}</p>
               </div>
-              <p className="text-sm font-semibold text-sidebar-foreground">Ronde {gameState.round} / {MAX_ROUNDS}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-sidebar-foreground">
+                    Ronde {gameState.viewingRound ?? gameState.round} / {MAX_ROUNDS}
+                    {gameState.viewingRound && <span className="ml-2 text-[10px] text-amber-500 font-bold uppercase tracking-widest">(Review)</span>}
+                </p>
+                {gameState.viewingRound && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => setViewingRound(null)} title="Terug naar actieve ronde">
+                        <History className="h-3 w-3" />
+                    </Button>
+                )}
+              </div>
               <p className="text-sm font-semibold text-sidebar-foreground">Score: <span className="font-bold">{gameState.totalScore}</span></p>
             </div>
             <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
-                <p className="font-bold text-sm">{gameState.round}</p>
+                <p className="font-bold text-sm">{gameState.viewingRound ?? gameState.round}</p>
             </div>
           </div>
           <SidebarSeparator />
@@ -79,11 +98,19 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             <div className="relative px-6 pb-4 group-data-[collapsible=icon]:hidden">
                 <div className="absolute left-[0.7rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
                 {[...gameState.history].reverse().map((event, index) => (
-                  <div key={index} className="relative pl-4 pb-6 last:pb-0">
+                  <button 
+                    key={index} 
+                    className={cn(
+                        "relative pl-4 pb-6 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event",
+                        gameState.viewingRound === event.round && "bg-sidebar-accent/30"
+                    )}
+                    onClick={() => handleEventClick(event.round)}
+                  >
                     <div className="absolute -left-1 top-1.5 flex items-center justify-center w-2 h-2">
                         <div className={cn(
                           "w-2 h-2 rounded-full ring-2 ring-sidebar",
-                          event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary'
+                          event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary',
+                          gameState.viewingRound === event.round && "ring-amber-500 scale-125"
                         )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5">
@@ -103,7 +130,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             </h4>
                         </div>
                     </div>
-                  </div>
+                  </button>
                 ))}
             </div>
           </div>
@@ -154,7 +181,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <div className="flex items-center gap-3 md:hidden">
               <div className="text-right">
                   <p className="text-xs font-semibold text-muted-foreground">Ronde</p>
-                  <p className="font-bold text-base">{gameState.round}</p>
+                  <p className="font-bold text-base">{gameState.viewingRound ?? gameState.round}</p>
               </div>
           </div>
         </header>
