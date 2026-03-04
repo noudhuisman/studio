@@ -1,12 +1,13 @@
+
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef, useMemo } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode } from '@/lib/types';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
 import { useFirestore, useUser, useAuth } from '@/firebase';
-import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -61,7 +62,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             pendingDecision: data.pendingDecision ?? null,
             approvals: data.approvals || {},
             fundSettings: data.fundSettings || prev.fundSettings,
-            status: data.status || prev.status
+            status: data.status || prev.status,
+            history: data.history || [],
+            roundScores: data.roundScores || [],
+            totalScore: data.totalScore ?? prev.totalScore,
+            regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
+            activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
+            lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null
           }));
         }
       },
@@ -83,7 +90,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 ...prev,
                 memberProfiles: data.memberProfiles || {},
                 scenarioMode: data.scenarioMode || prev.scenarioMode,
-                chairpersonId: data.chairpersonId || null
+                chairpersonId: data.chairpersonId || null,
+                teamName: data.name || prev.teamName
             }));
         }
       },
@@ -138,7 +146,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const updatePendingDecision = useCallback((decision: any) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     
-    // Deep comparison to prevent loop
     const currentStr = JSON.stringify(gameState.pendingDecision);
     const newStr = JSON.stringify(decision);
     if (currentStr === newStr) return;
@@ -146,7 +153,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
         pendingDecision: decision,
-        approvals: {} // Clear approvals when decision changes
+        approvals: {} 
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -173,28 +180,70 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.user, gameState.teamId, gameState.gameSessionId, gameState.approvals]);
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
-    setGameState(prev => ({
-        ...prev,
-        history: [...prev.history, { ...event, round: prev.round }],
-        totalScore: prev.totalScore + (event.score || 0),
-    }));
-  }, []);
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    const approvers = Object.entries(gameState.approvals)
+        .filter(([_, approved]) => approved)
+        .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
+    
+    const nonApprovers = Object.entries(gameState.memberProfiles)
+        .filter(([uid, _]) => !gameState.approvals[uid])
+        .map(([_, profile]) => profile.displayName);
+
+    const historyEvent: TimelineEvent = {
+        ...event,
+        round: gameState.round,
+        approvers,
+        nonApprovers
+    };
+
+    updateDoc(sessionRef, {
+        history: arrayUnion(historyEvent),
+        totalScore: gameState.totalScore + (event.score || 0)
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update',
+        requestResourceData: { history: historyEvent }
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore, gameState.approvals, gameState.memberProfiles]);
 
   const addRoundScore = useCallback((round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => {
-    setGameState(prev => {
-        if (prev.roundScores.some(rs => rs.round === round && rs.regulator === regulator)) return prev;
-        return { ...prev, roundScores: [...prev.roundScores, { round, score, text, regulator }] };
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    if (gameState.roundScores.some(rs => rs.round === round && rs.regulator === regulator)) return;
+
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    const newScore: RoundScore = { round, score, text, regulator };
+
+    updateDoc(sessionRef, {
+        roundScores: arrayUnion(newScore)
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
     });
-  }, []);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.roundScores]);
 
   const setScenarioMode = useCallback((mode: ScenarioMode) => {
-    setGameState(prev => ({ ...prev, scenarioMode: mode }));
-  }, []);
+    if (!db || !gameState.teamId) return;
+    updateDoc(doc(db, 'teams', gameState.teamId), { scenarioMode: mode });
+  }, [db, gameState.teamId]);
 
   const startGame = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
-    updateDoc(sessionRef, { currentRoundNumber: 1, status: 'InProgress' }).catch(async (e) => {
+    updateDoc(sessionRef, { 
+        currentRoundNumber: 1, 
+        status: 'InProgress',
+        totalScore: 100,
+        regulatoryStrikes: 0,
+        history: [],
+        roundScores: []
+    }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
         operation: 'update'
@@ -253,51 +302,80 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore]);
   
   const openRegulatoryQuestion = useCallback((question: RegulatoryQuestion) => {
-    setGameState(prev => ({
-        ...prev,
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    updateDoc(sessionRef, {
         activeRegulatoryQuestion: question,
         lastRegulatoryEvaluation: null
-    }));
-  }, []);
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const answerRegulatoryQuestion = useCallback((isSatisfactory: boolean, evaluation: string) => {
-    setGameState(prev => {
-      const newStrikes = isSatisfactory ? prev.regulatoryStrikes : prev.regulatoryStrikes + 1;
-      const isGameOver = newStrikes >= MAX_STRIKES;
-      const scoreChange = isSatisfactory ? 0 : -25;
-      
-      const newState = {
-        ...prev,
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    const newStrikes = isSatisfactory ? gameState.regulatoryStrikes : gameState.regulatoryStrikes + 1;
+    const isGameOver = newStrikes >= MAX_STRIKES;
+    const scoreChange = isSatisfactory ? 0 : -25;
+    
+    const updateData: any = {
         regulatoryStrikes: newStrikes,
         activeRegulatoryQuestion: null,
         lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
-        totalScore: prev.totalScore + scoreChange,
-      };
+        totalScore: gameState.totalScore + scoreChange
+    };
 
-      if (isGameOver && db && prev.teamId && prev.gameSessionId) {
-        const sessionRef = doc(db, 'teams', prev.teamId, 'gameSessions', prev.gameSessionId);
-        updateDoc(sessionRef, {
-          status: 'GameOver',
-          finalScore: prev.totalScore + scoreChange,
-          completedAt: serverTimestamp(),
-          currentRoundNumber: 16
-        }).catch(async (e) => {
-          errorEmitter.emit('permission-error', new FirestorePermissionError({ path: sessionRef.path, operation: 'update' }));
-        });
-        return { ...newState, round: 16 };
-      }
-      return newState;
+    if (isGameOver) {
+        updateData.status = 'GameOver';
+        updateData.finalScore = gameState.totalScore + scoreChange;
+        updateData.completedAt = serverTimestamp();
+        updateData.currentRoundNumber = 16;
+    }
+
+    updateDoc(sessionRef, updateData).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
     });
-  }, [db]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.regulatoryStrikes, gameState.totalScore]);
   
   const closeRegulatoryModal = useCallback(() => {
-    setGameState(prev => ({...prev, activeRegulatoryQuestion: null, lastRegulatoryEvaluation: null}));
-  }, []);
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    updateDoc(sessionRef, {
+        activeRegulatoryQuestion: null,
+        lastRegulatoryEvaluation: null
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const resetGame = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
-    updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null, status: 'Lobby' })
+    updateDoc(sessionRef, { 
+        currentRoundNumber: 0, 
+        approvals: {}, 
+        pendingDecision: null, 
+        status: 'Lobby',
+        history: [],
+        roundScores: [],
+        totalScore: 100,
+        regulatoryStrikes: 0,
+        activeRegulatoryQuestion: null,
+        lastRegulatoryEvaluation: null
+    })
       .catch(async (e) => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: sessionRef.path, operation: 'update' }));
       });

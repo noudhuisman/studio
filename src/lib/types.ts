@@ -35,11 +35,13 @@ export type Decision = {
 
 export type TimelineEvent = {
   round: number;
-  title:string;
+  title: string;
   description: string;
   type: 'report' | 'decision' | 'event' | 'regulatory' | 'score';
   score?: number;
   regulator?: 'DNB' | 'AFM';
+  approvers?: string[];
+  nonApprovers?: string[];
 };
 
 export type RegulatoryQuestion = {
@@ -61,7 +63,7 @@ export type ChatMessage = {
   senderId: string;
   senderName: string;
   content: string;
-  timestamp: string;
+  timestamp: any;
   roundNumber: number;
 };
 

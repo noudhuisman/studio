@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef } from "react";
@@ -31,7 +32,7 @@ const formSchema = z.object({
 const answerMap: Record<string, string[]> = predefinedAnswers;
 
 export default function RegulatoryScreen() {
-  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision } = useGame();
+  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
@@ -138,6 +139,13 @@ export default function RegulatoryScreen() {
     setIsEvaluating(false);
 
     if (result.success && result.data) {
+        addHistoryEvent({
+            title: `Toezicht: Beantwoording ${question.body}`,
+            description: `Vraag: ${question.question}. Antwoord: ${form.getValues('answer')}. Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}.`,
+            type: 'regulatory',
+            regulator: question.body,
+            score: result.data.isSatisfactory ? 0 : -25
+        });
         answerRegulatoryQuestion(result.data.isSatisfactory, result.data.evaluationResult);
     } else {
         toast({variant: "destructive", title: "AI Fout", description: result.error});
@@ -170,7 +178,7 @@ export default function RegulatoryScreen() {
                     </Alert>
                     {!evaluation.isSatisfactory && (
                         <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-                            <p className="text-sm text-destructive font-bold">U heeft nu {gameState.regulatoryStrikes} van de {3} aanwijzingen.</p>
+                            <p className="text-sm text-destructive font-bold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} aanwijzingen.</p>
                         </div>
                     )}
                     <div className="flex justify-center pt-4">
