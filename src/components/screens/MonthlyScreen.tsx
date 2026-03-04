@@ -16,12 +16,21 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
 import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
+
+// Weights mapping for calculating weighted returns based on risk profile
+const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
+    'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
+    'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
+    'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
+    'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
+};
 
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
@@ -208,6 +217,17 @@ export default function MonthlyScreen() {
         advanceRound();
     }
 
+    const calculateCohortReturn = (profile: string) => {
+        if (!scenario) return 0;
+        const weights = RISK_PROFILE_WEIGHTS[profile] || RISK_PROFILE_WEIGHTS['neutraal'];
+        const returns = scenario.marketConditions.investmentReturns;
+        return (
+            (returns['aandelen'] || 0) * weights.aandelen +
+            (returns['obligaties'] || 0) * weights.obligaties +
+            (returns['vastgoed'] || 0) * weights.vastgoed
+        );
+    };
+
     if (isLoading) {
         return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="Situatie wordt geanalyseerd..." /></GameLayout>
     }
@@ -246,6 +266,13 @@ export default function MonthlyScreen() {
 
     const pendingDecisionArray = Array.isArray(gameState.pendingDecision) ? (gameState.pendingDecision as string[]) : [];
 
+    // Calculate cohort-specific returns
+    const cohortReturns = {
+        Jongeren: calculateCohortReturn(gameState.fundSettings?.risicoBeleid.jongeren || 'neutraal'),
+        Middengroep: calculateCohortReturn(gameState.fundSettings?.risicoBeleid.middelbare || 'neutraal'),
+        Ouderen: calculateCohortReturn(gameState.fundSettings?.risicoBeleid.ouderen || 'neutraal')
+    };
+
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6 animate-in fade-in duration-500">
@@ -267,16 +294,36 @@ export default function MonthlyScreen() {
                             </div>
                             <CardDescription className="pt-1">{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6">
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                                    <div key={asset} className="p-3 border rounded-lg bg-muted/10">
-                                        <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
-                                        <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
-                                            {(value * 100).toFixed(2)}%
-                                        </span>
-                                    </div>
-                                ))}
+                        <CardContent className="pt-6 space-y-8">
+                            <div>
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-3">Asset Returns</p>
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                    {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                                        <div key={asset} className="p-3 border rounded-lg bg-muted/10">
+                                            <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
+                                            <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(value * 100).toFixed(2)}%
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="border-t pt-6">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-3">Totaalrendement per Leeftijdscohort</p>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    {Object.entries(cohortReturns).map(([cohort, value]) => (
+                                        <div key={cohort} className="p-4 border-2 rounded-xl bg-background shadow-sm">
+                                            <div className="flex items-center justify-between mb-1">
+                                                <span className="text-xs font-semibold">{cohort}</span>
+                                                <span className="text-[10px] text-muted-foreground italic">({gameState.fundSettings?.risicoBeleid[cohort.toLowerCase() as keyof typeof gameState.fundSettings.risicoBeleid]})</span>
+                                            </div>
+                                            <p className={cn("text-2xl font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(value * 100).toFixed(2)}%
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
