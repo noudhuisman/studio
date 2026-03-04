@@ -28,6 +28,7 @@ interface GameContextType {
   setUser: (user: User | null) => void;
   setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
+  setChairperson: (userId: string) => void;
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
 }
@@ -96,7 +97,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             setGameState(prev => ({
                 ...prev,
                 memberProfiles: data.memberProfiles || {},
-                scenarioMode: data.scenarioMode || prev.scenarioMode
+                scenarioMode: data.scenarioMode || prev.scenarioMode,
+                chairpersonId: data.chairpersonId || null
             }));
         }
     });
@@ -134,6 +136,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
   }, []);
 
+  const setChairperson = useCallback((userId: string) => {
+    if (!db || !gameState.teamId) return;
+    const teamRef = doc(db, 'teams', gameState.teamId);
+    updateDoc(teamRef, { chairpersonId: userId });
+  }, [db, gameState.teamId]);
+
   const setViewingRound = useCallback((round: number | null) => {
     setGameState(prev => ({ ...prev, viewingRound: round }));
   }, []);
@@ -141,8 +149,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const updatePendingDecision = useCallback((decision: any) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     
-    // PREVENT LOOP: Compare current state with new data
-    // Stringify is a simple deep comparison for these structured objects
     const currentStr = JSON.stringify(gameState.pendingDecision);
     const newStr = JSON.stringify(decision);
     if (currentStr === newStr) return;
@@ -150,7 +156,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
         pendingDecision: decision,
-        approvals: {} // Clear approvals on ANY change
+        approvals: {} 
     });
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingDecision]);
 
@@ -375,6 +381,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setUser,
     setTeam,
     setGameSession,
+    setChairperson,
     updatePendingDecision,
     toggleApproval
   }), [
@@ -395,6 +402,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setUser,
     setTeam,
     setGameSession,
+    setChairperson,
     updatePendingDecision,
     toggleApproval
   ]);

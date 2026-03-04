@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -19,9 +19,10 @@ import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, resetGame, logout } = useGame();
+  const { gameState, setViewingRound, resetGame, logout, setChairperson } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -29,6 +30,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
   const [inviteEmail, setInviteEmail] = useState('');
   const [isInviting, setIsInviteOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
@@ -154,7 +156,42 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel className="flex items-center justify-between w-full">
-                <span>Team: {gameState.teamName}</span>
+                <div className="flex items-center gap-2">
+                    <span>Team: {gameState.teamName}</span>
+                    <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-6 w-6"><Settings className="h-3 w-3" /></Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Team Instellingen</DialogTitle>
+                                <DialogDescription>Pas de instellingen voor {gameState.teamName} aan.</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-6 py-4">
+                                <div className="space-y-2">
+                                    <Label>Voorzitter Aanpassen</Label>
+                                    <Select 
+                                        value={gameState.chairpersonId || ''} 
+                                        onValueChange={(val) => {
+                                            setChairperson(val);
+                                            toast({ title: "Voorzitter aangepast" });
+                                        }}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Kies nieuwe voorzitter" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {Object.entries(gameState.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
+                                                <SelectItem key={uid} value={uid}>{profile.displayName}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <p className="text-[10px] text-muted-foreground">De voorzitter bepaalt wanneer het team naar de volgende ronde gaat.</p>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+                </div>
                 <Dialog open={isInviting} onOpenChange={setIsInviteOpen}>
                     <DialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-6 w-6"><UserPlus className="h-3 w-3" /></Button>
@@ -187,7 +224,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <div className="space-y-1">
                   {gameState.memberProfiles && Object.entries(gameState.memberProfiles).map(([uid, profile]: [string, any]) => (
                     <div key={uid} className="flex items-center gap-2 px-2 py-1 text-xs text-sidebar-foreground/80">
-                      <UserCircle className={cn("h-3 w-3 opacity-50", gameState.approvals[uid] && "text-green-500 opacity-100")} />
+                      <div className="relative">
+                        <UserCircle className={cn("h-3 w-3 opacity-50", gameState.approvals[uid] && "text-green-500 opacity-100")} />
+                        {uid === gameState.chairpersonId && (
+                            <Crown className="h-2 w-2 text-amber-500 absolute -top-1.5 -right-1" />
+                        )}
+                      </div>
                       <span className="truncate">{profile.displayName}</span>
                       {uid === gameState.user?.uid && <span className="text-[8px] bg-primary/20 text-primary px-1 rounded">JIJ</span>}
                     </div>

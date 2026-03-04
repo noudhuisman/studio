@@ -49,6 +49,10 @@
           "type": "string",
           "description": "Reference to the User who created and manages the team. (Relationship: User 1:N Team)"
         },
+        "chairpersonId": {
+          "type": "string",
+          "description": "Reference to the User who is currently the chairperson of the team."
+        },
         "scenarioMode": {
           "type": "string",
           "description": "The game variant chosen for this team ('AI' or 'Predefined').",
@@ -67,7 +71,8 @@
         "name",
         "ownerId",
         "invitedUserEmails",
-        "scenarioMode"
+        "scenarioMode",
+        "chairpersonId"
       ]
     },
     "GameSession": {

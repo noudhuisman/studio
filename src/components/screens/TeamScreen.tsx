@@ -92,6 +92,7 @@ export default function TeamScreen() {
         id: teamId,
         name: teamNameInput,
         ownerId: gameState.user.uid,
+        chairpersonId: gameState.user.uid, // Creator is first chairperson
         scenarioMode: scenarioMode,
         invitedUserEmails: [],
         members: { [gameState.user.uid]: true },

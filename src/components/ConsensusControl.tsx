@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from './ui/button';
-import { CheckCircle2, Circle, Users } from 'lucide-react';
+import { CheckCircle2, Circle, Users, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ConsensusControlProps {
@@ -14,22 +14,24 @@ interface ConsensusControlProps {
 
 export default function ConsensusControl({ onAllApproved, disabled }: ConsensusControlProps) {
     const { gameState, toggleApproval } = useGame();
-    const lastTriggeredRound = useRef<number | null>(null);
     
     const members = Object.entries(gameState.memberProfiles || {});
     const myUid = gameState.user?.uid;
+    const isChairperson = myUid === gameState.chairpersonId;
     const myApproval = myUid ? (gameState.approvals[myUid] || false) : false;
 
     const approvedCount = Object.values(gameState.approvals).filter(Boolean).length;
-    const allApproved = approvedCount >= members.length && members.length > 0;
 
-    useEffect(() => {
-        // Only trigger once per round to prevent infinite advance loops
-        if (allApproved && lastTriggeredRound.current !== gameState.round) {
-            lastTriggeredRound.current = gameState.round;
+    const handleAction = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isChairperson) {
+            // Chairperson's approval triggers the move to the next round
             onAllApproved();
+        } else {
+            // Others just toggle their consult status
+            toggleApproval();
         }
-    }, [allApproved, onAllApproved, gameState.round]);
+    };
 
     return (
         <div className="mt-8 pt-6 border-t space-y-6">
@@ -42,6 +44,7 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                     {members.map(([uid, profile]) => {
                         const isApproved = gameState.approvals[uid] || false;
                         const isMe = uid === myUid;
+                        const isMemberChair = uid === gameState.chairpersonId;
                         return (
                             <div 
                                 key={uid} 
@@ -53,9 +56,12 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                                 )}
                             >
                                 <div className="flex flex-col min-w-0">
-                                    <span className="text-sm font-bold truncate">
-                                        {profile.displayName} {isMe && "(Jij)"}
-                                    </span>
+                                    <div className="flex items-center gap-1">
+                                        <span className="text-sm font-bold truncate">
+                                            {profile.displayName} {isMe && "(Jij)"}
+                                        </span>
+                                        {isMemberChair && <Crown className="h-3 w-3 text-amber-500" title="Voorzitter" />}
+                                    </div>
                                     <span className="text-[10px] opacity-70">
                                         {isApproved ? 'Akkoord gegeven' : 'Wacht op akkoord...'}
                                     </span>
@@ -74,29 +80,36 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
             <div className="space-y-3">
                 <Button 
                     type="button"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        toggleApproval();
-                    }}
+                    onClick={handleAction}
                     disabled={disabled}
                     variant={myApproval ? "default" : "outline"}
                     className={cn(
                         "w-full h-14 text-lg font-bold transition-all border-2 shadow-md",
-                        myApproval 
-                            ? "bg-green-600 hover:bg-green-700 text-white border-green-700 scale-[1.02]" 
-                            : "border-primary text-primary hover:bg-primary/5"
+                        isChairperson 
+                            ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-700 scale-[1.02]"
+                            : myApproval 
+                                ? "bg-green-600 hover:bg-green-700 text-white border-green-700 scale-[1.02]" 
+                                : "border-primary text-primary hover:bg-primary/5"
                     )}
                 >
-                    {myApproval ? (
-                        <><CheckCircle2 className="mr-2 h-6 w-6" /> U bent Akkoord</>
+                    {isChairperson ? (
+                        <><Crown className="mr-2 h-6 w-6" /> Besluit Vaststellen & Volgende Ronde</>
                     ) : (
-                        "Ik geef Akkoord voor dit besluit"
+                        myApproval ? (
+                            <><CheckCircle2 className="mr-2 h-6 w-6" /> U bent Akkoord</>
+                        ) : (
+                            "Ik geef Akkoord voor dit besluit"
+                        )
                     )}
                 </Button>
                 
-                {!allApproved && (
+                {isChairperson ? (
+                    <p className="text-center text-xs font-medium text-amber-600">
+                        Als voorzitter heeft u de regie. Klik hierboven om het besluit definitief te maken.
+                    </p>
+                ) : (
                     <p className="text-center text-xs font-medium text-muted-foreground animate-pulse">
-                        Wachten op akkoord van álle teamleden om deze ronde af te sluiten...
+                        Wacht op de voorzitter om deze ronde af te sluiten...
                     </p>
                 )}
             </div>
