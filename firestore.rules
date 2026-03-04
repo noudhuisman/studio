@@ -74,5 +74,11 @@ service cloud.firestore {
       allow update: if false; 
       allow delete: if isSignedIn() && resource != null && (resource.data.senderId == request.auth.uid || isSubSessionMember(resource.data));
     }
+
+    // --- Collection Group Rules for Leaderboard ---
+    match /{path=**}/gameSessions/{sessionId} {
+      // Allow anyone to list completed or game over sessions for the leaderboard
+      allow list: if resource.data.status in ['Completed', 'GameOver'];
+    }
   }
 }

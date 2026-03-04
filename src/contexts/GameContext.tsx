@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef } from 'react';
@@ -7,7 +6,7 @@ import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User } from 'firebase/auth';
 import { useFirestore } from '@/firebase';
-import { doc, onSnapshot, updateDoc, setDoc, arrayUnion } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, setDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
 import { notifyTeamOfNewRoundAction } from '@/app/actions';
 
 interface GameContextType {
@@ -77,7 +76,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
   // Notify on new round
   useEffect(() => {
-    if (gameState.round > 1 && gameState.round !== lastNotifiedRound.current) {
+    if (gameState.round > 1 && gameState.round <= MAX_ROUNDS && gameState.round !== lastNotifiedRound.current) {
         const emails = Object.values(gameState.memberProfiles || {}).map(p => p.email);
         if (emails.length > 0) {
             notifyTeamOfNewRoundAction(emails, gameState.round);
@@ -152,7 +151,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const startGame = () => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
-    updateDoc(sessionRef, { currentRoundNumber: 1, approvals: {}, pendingDecision: null });
+    updateDoc(sessionRef, { 
+      currentRoundNumber: 1, 
+      approvals: {}, 
+      pendingDecision: null,
+      status: 'InProgress'
+    });
     
     const startEvent = {
         title: "Spel Gestart",
@@ -199,12 +203,23 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    const nextRound = gameState.round >= MAX_ROUNDS ? 14 : gameState.round + 1;
-    updateDoc(sessionRef, { 
+    const isLastAction = gameState.round === MAX_ROUNDS; // Ronde 14 afgerond
+    const nextRound = isLastAction ? 15 : gameState.round + 1;
+    
+    const updateData: any = { 
         currentRoundNumber: nextRound, 
         approvals: {}, 
         pendingDecision: null 
-    });
+    };
+
+    if (isLastAction) {
+      updateData.status = 'Completed';
+      updateData.finalScore = gameState.totalScore;
+      updateData.teamName = gameState.teamName;
+      updateData.completedAt = serverTimestamp();
+    }
+
+    updateDoc(sessionRef, updateData);
   };
   
   const openRegulatoryQuestion = (question: RegulatoryQuestion) => {
@@ -231,6 +246,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       const newStrikes = isSatisfactory ? prev.regulatoryStrikes : prev.regulatoryStrikes + 1;
       const isGameOver = newStrikes >= MAX_STRIKES;
       const scoreChange = isSatisfactory ? 0 : -25;
+      const finalScore = prev.totalScore + scoreChange;
       
       const evalEvent: TimelineEvent = {
         title: `Antwoord beoordeeld door ${regulator}`,
@@ -246,12 +262,20 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         regulatoryStrikes: newStrikes,
         activeRegulatoryQuestion: null,
         lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
-        totalScore: prev.totalScore + scoreChange,
+        totalScore: finalScore,
         history: [...prev.history, evalEvent]
       };
 
-      if (isGameOver) {
-        return { ...newState, round: 15 };
+      if (isGameOver && db && prev.teamId && prev.gameSessionId) {
+        const sessionRef = doc(db, 'teams', prev.teamId, 'gameSessions', prev.gameSessionId);
+        updateDoc(sessionRef, {
+          status: 'GameOver',
+          finalScore: finalScore,
+          teamName: prev.teamName,
+          completedAt: serverTimestamp(),
+          currentRoundNumber: 16
+        });
+        return { ...newState, round: 16 };
       }
       return newState;
     });
@@ -264,7 +288,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const resetGame = () => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
-    updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null });
+    updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null, status: 'Lobby' });
     setGameState({ ...INITIAL_GAME_STATE, user: gameState.user, teamId: gameState.teamId, teamName: gameState.teamName, gameSessionId: gameState.gameSessionId });
   };
 

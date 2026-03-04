@@ -1,10 +1,9 @@
-
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Info, Wrench } from "lucide-react";
+import { Play, Info, Wrench, Trophy } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
@@ -39,6 +38,11 @@ export default function StartScreen() {
     <div className="flex items-center justify-center min-h-svh bg-background p-4">
       <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500">
         <div className="absolute top-4 right-4 flex items-center gap-2">
+            <Button asChild variant="ghost" size="icon" title="Topscores">
+                <Link href="/leaderboard">
+                    <Trophy className="h-5 w-5 text-amber-500 hover:text-amber-600" />
+                </Link>
+            </Button>
             <Button asChild variant="ghost" size="icon" title="Over het Spel">
                 <Link href="/about">
                     <Info className="h-5 w-5 text-muted-foreground hover:text-foreground" />
@@ -72,10 +76,18 @@ export default function StartScreen() {
             </ul>
           </div>
 
-          <Button size="lg" onClick={startGame} className="w-full md:w-auto px-12">
-            <Play className="mr-2" />
-            Start de Simulatie
-          </Button>
+          <div className="flex flex-col md:flex-row gap-4 justify-center">
+            <Button size="lg" onClick={startGame} className="px-12">
+              <Play className="mr-2" />
+              Start de Simulatie
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/leaderboard">
+                <Trophy className="mr-2 h-4 w-4 text-amber-500" />
+                Bekijk Topscores
+              </Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
