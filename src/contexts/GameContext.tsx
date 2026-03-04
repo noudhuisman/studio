@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef, useMemo } from 'react';
 import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
@@ -80,8 +80,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const data = snapshot.data();
         setGameState(prev => ({
           ...prev,
-          round: data.currentRoundNumber || prev.round,
-          pendingDecision: data.pendingDecision || null,
+          round: data.currentRoundNumber ?? prev.round,
+          pendingDecision: data.pendingDecision ?? null,
           approvals: data.approvals || {},
           fundSettings: data.fundSettings || prev.fundSettings,
           status: data.status || prev.status
@@ -117,37 +117,37 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [gameState.round, gameState.memberProfiles]);
 
-  const setUser = (user: User | null) => {
+  const setUser = useCallback((user: User | null) => {
     setGameState(prev => ({ ...prev, user }));
-  };
+  }, []);
 
-  const setTeam = (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => {
+  const setTeam = useCallback((teamId: string, teamName: string, scenarioMode?: ScenarioMode) => {
     setGameState(prev => ({ 
       ...prev, 
       teamId, 
       teamName, 
       scenarioMode: scenarioMode || prev.scenarioMode 
     }));
-  };
+  }, []);
 
-  const setGameSession = (sessionId: string) => {
+  const setGameSession = useCallback((sessionId: string) => {
     setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
-  };
+  }, []);
 
   const setViewingRound = useCallback((round: number | null) => {
     setGameState(prev => ({ ...prev, viewingRound: round }));
   }, []);
 
-  const updatePendingDecision = (decision: any) => {
+  const updatePendingDecision = useCallback((decision: any) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
         pendingDecision: decision,
         approvals: {} 
     });
-  };
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  const toggleApproval = () => {
+  const toggleApproval = useCallback(() => {
     if (!db || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     const currentStatus = gameState.approvals[gameState.user.uid] || false;
@@ -155,7 +155,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updateDoc(sessionRef, {
         [`approvals.${gameState.user.uid}`]: !currentStatus
     });
-  };
+  }, [db, gameState.user, gameState.teamId, gameState.gameSessionId, gameState.approvals]);
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
     setGameState(prev => {
@@ -176,11 +176,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
-  const setScenarioMode = (mode: ScenarioMode) => {
+  const setScenarioMode = useCallback((mode: ScenarioMode) => {
     setGameState(prev => ({ ...prev, scenarioMode: mode }));
-  };
+  }, []);
 
-  const startGame = () => {
+  const startGame = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, { 
@@ -197,9 +197,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         round: 0
     };
     setGameState(prev => ({ ...prev, history: [...prev.history, startEvent] }));
-  };
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.scenarioMode]);
 
-  const setFundSettings = (settings: FundSettings) => {
+  const setFundSettings = useCallback((settings: FundSettings) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
@@ -222,16 +222,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         fundSettings: settings,
         history: [...prev.history, setupEvent]
     }));
-  };
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  const addMonthlyReport = (report: GenerateMonthlyScenarioOutput) => {
+  const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput) => {
     setGameState(prev => {
       const newReports = [...prev.monthlyReports, { ...report, decision: null }];
       return { ...prev, monthlyReports: newReports };
     });
-  };
+  }, []);
 
-  const advanceRound = () => {
+  const advanceRound = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
@@ -252,9 +252,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
 
     updateDoc(sessionRef, updateData);
-  };
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore, gameState.teamName]);
   
-  const openRegulatoryQuestion = (question: RegulatoryQuestion) => {
+  const openRegulatoryQuestion = useCallback((question: RegulatoryQuestion) => {
     setGameState(prev => {
         const qEvent = {
             title: `Vraag van ${question.body}`,
@@ -270,9 +270,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             history: [...prev.history, qEvent]
         };
     });
-  };
+  }, []);
 
-  const answerRegulatoryQuestion = (isSatisfactory: boolean, evaluation: string) => {
+  const answerRegulatoryQuestion = useCallback((isSatisfactory: boolean, evaluation: string) => {
     setGameState(prev => {
       const regulator = prev.activeRegulatoryQuestion?.body;
       const newStrikes = isSatisfactory ? prev.regulatoryStrikes : prev.regulatoryStrikes + 1;
@@ -311,13 +311,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       }
       return newState;
     });
-  };
+  }, [db]);
   
-  const closeRegulatoryModal = () => {
+  const closeRegulatoryModal = useCallback(() => {
     setGameState(prev => ({...prev, activeRegulatoryQuestion: null, lastRegulatoryEvaluation: null}));
-  };
+  }, []);
 
-  const resetGame = () => {
+  const resetGame = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) {
         localStorage.removeItem('pm_teamId');
         localStorage.removeItem('pm_teamName');
@@ -335,9 +335,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('pm_gameSessionId');
 
     setGameState({ ...INITIAL_GAME_STATE, user: gameState.user, teamId: null, teamName: null, gameSessionId: null });
-  };
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.user]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
         await signOut(auth);
         localStorage.removeItem('pm_teamId');
@@ -348,30 +348,52 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     } catch (e) {
         console.error("Fout bij uitloggen:", e);
     }
-  };
+  }, [auth]);
+
+  const value = useMemo(() => ({
+    gameState,
+    startGame,
+    setFundSettings,
+    addMonthlyReport,
+    advanceRound,
+    addHistoryEvent,
+    addRoundScore,
+    openRegulatoryQuestion,
+    answerRegulatoryQuestion,
+    closeRegulatoryModal,
+    resetGame,
+    logout,
+    setScenarioMode,
+    setViewingRound,
+    setUser,
+    setTeam,
+    setGameSession,
+    updatePendingDecision,
+    toggleApproval
+  }), [
+    gameState,
+    startGame,
+    setFundSettings,
+    addMonthlyReport,
+    advanceRound,
+    addHistoryEvent,
+    addRoundScore,
+    openRegulatoryQuestion,
+    answerRegulatoryQuestion,
+    closeRegulatoryModal,
+    resetGame,
+    logout,
+    setScenarioMode,
+    setViewingRound,
+    setUser,
+    setTeam,
+    setGameSession,
+    updatePendingDecision,
+    toggleApproval
+  ]);
 
   return (
-    <GameContext.Provider value={{
-      gameState,
-      startGame,
-      setFundSettings,
-      addMonthlyReport,
-      advanceRound,
-      addHistoryEvent,
-      addRoundScore,
-      openRegulatoryQuestion,
-      answerRegulatoryQuestion,
-      closeRegulatoryModal,
-      resetGame,
-      logout,
-      setScenarioMode,
-      setViewingRound,
-      setUser,
-      setTeam,
-      setGameSession,
-      updatePendingDecision,
-      toggleApproval
-    }}>
+    <GameContext.Provider value={value}>
       {children}
     </GameContext.Provider>
   );

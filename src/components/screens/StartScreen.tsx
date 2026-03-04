@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
@@ -11,7 +12,9 @@ import Link from "next/link";
 
 export default function StartScreen() {
   const { startGame, gameState } = useGame();
-  const [showSetup, setShowSetup] = useState(false);
+  // We set this to true by default so users skip the "Click to continue" splash
+  // and go straight to the "Wat u gaat doen" overview.
+  const [showSetup, setShowSetup] = useState(true);
 
   if (!showSetup) {
     return (
