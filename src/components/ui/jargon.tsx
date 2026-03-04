@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { HelpCircle } from "lucide-react"
 
 type JargonBusterProps = {
@@ -19,28 +19,26 @@ export function JargonBuster({ term, definition, children, className }: JargonBu
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
       {children}
-      <Popover>
-        <PopoverTrigger asChild>
+      <Tooltip>
+        <TooltipTrigger asChild>
             <button
                 type="button"
-                className="text-muted-foreground hover:text-foreground cursor-help"
+                className="text-muted-foreground hover:text-foreground cursor-help transition-colors"
                 aria-label={`Uitleg over ${term}`}
                 onClick={(e) => e.preventDefault()}
             >
                 <HelpCircle className="h-4 w-4" />
             </button>
-        </PopoverTrigger>
-        <PopoverContent className="w-80">
-            <div className="grid gap-4">
-                <div className="space-y-2">
-                    <h4 className="font-medium leading-none">{term}</h4>
-                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                      {definition}
-                    </p>
-                </div>
+        </TooltipTrigger>
+        <TooltipContent className="w-80 p-4 shadow-xl border-2" side="top">
+            <div className="space-y-2">
+                <h4 className="font-bold text-sm leading-none border-b pb-2">{term}</h4>
+                <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                  {definition}
+                </p>
             </div>
-        </PopoverContent>
-      </Popover>
+        </TooltipContent>
+      </Tooltip>
     </div>
   )
 }

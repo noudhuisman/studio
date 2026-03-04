@@ -5,7 +5,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, 
 import { useGame } from '@/contexts/GameContext';
 import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home, MessageSquare } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
@@ -144,7 +144,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             <span className="group-data-[collapsible=icon]:hidden">Autoriteiten</span>
                         </div>
                         <div className="group-data-[collapsible=icon]:hidden flex items-center gap-1.5">
-                             <TooltipProvider>
                              <Tooltip>
                                 <TooltipTrigger asChild><dnbSentiment.Icon className={`h-5 w-5 ${dnbSentiment.color}`} /></TooltipTrigger>
                                 <TooltipContent side="right">DNB Status (Strikes: {dnbSentiment.strikes})</TooltipContent>
@@ -153,7 +152,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                                 <TooltipTrigger asChild><afmSentiment.Icon className={`h-5 w-5 ${afmSentiment.color}`} /></TooltipTrigger>
                                 <TooltipContent side="right">AFM Status (Strikes: {afmSentiment.strikes})</TooltipContent>
                             </Tooltip>
-                            </TooltipProvider>
                         </div>
                     </Link>
                 </SidebarMenuButton>

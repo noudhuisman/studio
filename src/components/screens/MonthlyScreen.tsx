@@ -16,7 +16,7 @@ import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { History, ArrowRight, Info } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '../ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 
 export default function MonthlyScreen() {
@@ -257,14 +257,12 @@ export default function MonthlyScreen() {
                         <div className="space-y-4">
                             <h4 className="font-semibold flex items-center gap-2">
                                 Rendementen
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
-                                        <TooltipContent className="max-w-xs">
-                                            De verdeling is gebaseerd op uw instellingen in ronde 1 ({protectionRatio * 100}% bescherming, {excessRatio * 100}% overrendement).
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
+                                    <TooltipContent className="max-w-xs">
+                                        De verdeling is gebaseerd op uw instellingen in ronde 1 ({protectionRatio * 100}% bescherming, {excessRatio * 100}% overrendement).
+                                    </TooltipContent>
+                                </Tooltip>
                             </h4>
                             <div className="space-y-2">
                                 {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
