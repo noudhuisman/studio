@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { GameLayout } from '../GameLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
@@ -28,6 +28,7 @@ export default function MonthlyScreen() {
     const [error, setError] = useState<string | null>(null);
     const [showTransition, setShowTransition] = useState(true);
     const { toast } = useToast();
+    const isResettingDecision = useRef(false);
 
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
@@ -40,7 +41,7 @@ export default function MonthlyScreen() {
         };
     }, [currentRound, gameState.monthlyReports]);
 
-    // Synchronize multi-selection or text with team
+    // Sync multi-selection or text with team
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
         const currentSelection = (gameState.pendingDecision as string[]) || [];
@@ -229,7 +230,7 @@ export default function MonthlyScreen() {
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
 
-    const pendingDecisionArray = (gameState.pendingDecision as string[]) || [];
+    const pendingDecisionArray = Array.isArray(gameState.pendingDecision) ? (gameState.pendingDecision as string[]) : [];
 
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>

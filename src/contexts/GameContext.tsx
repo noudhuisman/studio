@@ -140,12 +140,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
   const updatePendingDecision = useCallback((decision: any) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    
+    // PREVENT LOOP: Compare current state with new data
+    // Stringify is a simple deep comparison for these structured objects
+    const currentStr = JSON.stringify(gameState.pendingDecision);
+    const newStr = JSON.stringify(decision);
+    if (currentStr === newStr) return;
+
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
         pendingDecision: decision,
-        approvals: {} 
+        approvals: {} // Clear approvals on ANY change
     });
-  }, [db, gameState.teamId, gameState.gameSessionId]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingDecision]);
 
   const toggleApproval = useCallback(() => {
     if (!db || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;

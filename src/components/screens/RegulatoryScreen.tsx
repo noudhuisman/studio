@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -36,7 +36,7 @@ export default function RegulatoryScreen() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
-  const formId = "regulatory-answer-form";
+  const isResettingLocal = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,7 +51,7 @@ export default function RegulatoryScreen() {
   // Sync with team
   useEffect(() => {
     const subscription = form.watch((value) => {
-        if (value.answer !== gameState.pendingDecision) {
+        if (!isResettingLocal.current && value.answer !== gameState.pendingDecision) {
             updatePendingDecision(value.answer);
         }
     });
@@ -59,10 +59,14 @@ export default function RegulatoryScreen() {
   }, [form.watch, updatePendingDecision, gameState.pendingDecision]);
 
   useEffect(() => {
-    if (gameState.pendingDecision && typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== form.getValues('answer')) {
-        form.setValue('answer', gameState.pendingDecision);
-        if (predefinedAnswerOptions) {
-            setSelectedAnswers(gameState.pendingDecision.split('; '));
+    if (gameState.pendingDecision && typeof gameState.pendingDecision === 'string') {
+        if (gameState.pendingDecision !== form.getValues('answer')) {
+            isResettingLocal.current = true;
+            form.setValue('answer', gameState.pendingDecision);
+            if (predefinedAnswerOptions) {
+                setSelectedAnswers(gameState.pendingDecision.split('; '));
+            }
+            setTimeout(() => { isResettingLocal.current = false; }, 50);
         }
     }
   }, [gameState.pendingDecision, form, predefinedAnswerOptions]);
@@ -78,7 +82,7 @@ export default function RegulatoryScreen() {
 
   const resetLocalState = () => {
     setSelectedAnswers([]);
-    form.reset();
+    form.reset({ answer: "" });
   }
 
   useEffect(() => {

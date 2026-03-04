@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -52,6 +52,7 @@ export default function SetupScreen() {
   const [activeTab, setActiveTab] = useState("financieel");
   const [showIntro, setShowIntro] = useState(true);
   const { toast } = useToast();
+  const isResettingForm = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,17 +67,26 @@ export default function SetupScreen() {
   // Watch for changes to sync with team
   useEffect(() => {
     const subscription = form.watch((value) => {
-        updatePendingDecision(value);
+        if (!isResettingForm.current) {
+            updatePendingDecision(value);
+        }
     });
     return () => subscription.unsubscribe();
   }, [form.watch, updatePendingDecision]);
 
   // Sync state from other team members
   useEffect(() => {
-    if (gameState.pendingDecision && JSON.stringify(gameState.pendingDecision) !== JSON.stringify(form.getValues())) {
-        form.reset(gameState.pendingDecision);
+    if (gameState.pendingDecision) {
+        const currentValsStr = JSON.stringify(form.getValues());
+        const remoteValsStr = JSON.stringify(gameState.pendingDecision);
+        
+        if (currentValsStr !== remoteValsStr) {
+            isResettingForm.current = true;
+            form.reset(gameState.pendingDecision);
+            setTimeout(() => { isResettingForm.current = false; }, 50);
+        }
     }
-  }, [gameState.pendingDecision]);
+  }, [gameState.pendingDecision, form]);
 
   useEffect(() => {
     async function fetchReport() {
@@ -96,26 +106,28 @@ export default function SetupScreen() {
   }
 
   const handleSuggest = () => {
-    form.reset({
+    const suggested = {
       financieleOpzet: {
-        regeling: 'SPR',
+        regeling: 'SPR' as const,
         premie: 18,
-        pensioenDoelstelling: 'neutraal',
-        langlevenRisico: 'collectief',
-        schommelingen: 'gespreid',
+        pensioenDoelstelling: 'neutraal' as const,
+        langlevenRisico: 'collectief' as const,
+        schommelingen: 'gespreid' as const,
         beschermingsRendementPercentage: 60,
       },
       risicoBeleid: {
-        jongeren: 'offensief',
-        middelbare: 'neutraal',
-        ouderen: 'defensief',
+        jongeren: 'offensief' as const,
+        middelbare: 'neutraal' as const,
+        ouderen: 'defensief' as const,
       },
       communicatieBeleid: {
-        kanaal: 'gemengd',
-        begeleiding: 'basis',
-        personalisatie: 'basis',
+        kanaal: 'gemengd' as const,
+        begeleiding: 'basis' as const,
+        personalisatie: 'basis' as const,
       },
-    });
+    };
+    form.reset(suggested);
+    updatePendingDecision(suggested);
     toast({
       title: "Voorstel geladen",
       description: "Een gebalanceerd voorstel is voor u ingevuld. U kunt dit nog naar wens aanpassen."

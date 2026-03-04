@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from './ui/button';
 import { CheckCircle2, Circle, Users } from 'lucide-react';
@@ -13,6 +14,8 @@ interface ConsensusControlProps {
 
 export default function ConsensusControl({ onAllApproved, disabled }: ConsensusControlProps) {
     const { gameState, toggleApproval } = useGame();
+    const lastTriggeredRound = useRef<number | null>(null);
+    
     const members = Object.entries(gameState.memberProfiles || {});
     const myUid = gameState.user?.uid;
     const myApproval = myUid ? (gameState.approvals[myUid] || false) : false;
@@ -21,10 +24,12 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
     const allApproved = approvedCount >= members.length && members.length > 0;
 
     useEffect(() => {
-        if (allApproved) {
+        // Only trigger once per round to prevent infinite advance loops
+        if (allApproved && lastTriggeredRound.current !== gameState.round) {
+            lastTriggeredRound.current = gameState.round;
             onAllApproved();
         }
-    }, [allApproved, onAllApproved]);
+    }, [allApproved, onAllApproved, gameState.round]);
 
     return (
         <div className="mt-8 pt-6 border-t space-y-6">
