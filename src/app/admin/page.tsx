@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,12 +7,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, deleteDoc, updateDoc, deleteField, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 
-// Import the raw JSON data
+// Import the raw JSON data for Content Editor
 import scenariosData from '@/lib/predefined-scenarios.json';
 import riskReportsData from '@/lib/predefined-risk-reports.json';
 import regulatoryAnswersData from '@/lib/predefined-regulatory-answers.json';
@@ -21,188 +27,316 @@ const answerMap: Record<string, string[]> = regulatoryAnswersData;
 
 function AdminPage() {
   const { toast } = useToast();
+  const db = useFirestore();
 
+  // Content Editor State
   const [scenarioTexts, setScenarioTexts] = useState<string[]>(scenariosData.map(s => JSON.stringify(s, null, 2)));
   const [localRiskReports, setLocalRiskReports] = useState(riskReportsData);
   const [localAnswers, setLocalAnswers] = useState(answerMap);
 
+  // Team Management State
+  const [inviteEmail, setInviteEmail] = useState<Record<string, string>>({});
+  const [selectedUserToAdd, setSelectedUserToAdd] = useState<Record<string, string>>({});
+
+  // Firestore Data
+  const teamsQuery = useMemoFirebase(() => (db ? collection(db, 'teams') : null), [db]);
+  const { data: teams, isLoading: isLoadingTeams } = useCollection(teamsQuery);
+
+  const usersQuery = useMemoFirebase(() => (db ? collection(db, 'users') : null), [db]);
+  const { data: allUsers } = useCollection(usersQuery);
+
+  // --- Team Management Logic ---
+
+  const handleDeleteTeam = async (teamId: string) => {
+    if (!db || !confirm('Weet u zeker dat u dit team en alle bijbehorende data wilt verwijderen?')) return;
+    try {
+      await deleteDoc(doc(db, 'teams', teamId));
+      toast({ title: "Team verwijderd", description: `Team ${teamId} is succesvol gewist.` });
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Fout", description: "Kon team niet verwijderen." });
+    }
+  };
+
+  const handleRemoveMember = async (teamId: string, userId: string) => {
+    if (!db) return;
+    try {
+      const teamRef = doc(db, 'teams', teamId);
+      await updateDoc(teamRef, {
+        [`members.${userId}`]: deleteField(),
+        [`memberProfiles.${userId}`]: deleteField()
+      });
+      toast({ title: "Lid verwijderd", description: "De gebruiker is uit het team gezet." });
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Fout", description: "Kon lid niet verwijderen." });
+    }
+  };
+
+  const handleAddMemberByEmail = async (teamId: string) => {
+    const email = inviteEmail[teamId];
+    if (!db || !email) return;
+    try {
+      const teamRef = doc(db, 'teams', teamId);
+      await updateDoc(teamRef, {
+        invitedUserEmails: arrayUnion(email)
+      });
+      toast({ title: "Uitnodiging verstuurd", description: `${email} is toegevoegd aan de wachtlijst.` });
+      setInviteEmail({ ...inviteEmail, [teamId]: '' });
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Fout", description: "Kon uitnodiging niet opslaan." });
+    }
+  };
+
+  const handleAddMemberByDropdown = async (teamId: string) => {
+    const userId = selectedUserToAdd[teamId];
+    if (!db || !userId || !allUsers) return;
+    
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+
+    try {
+      const teamRef = doc(db, 'teams', teamId);
+      await updateDoc(teamRef, {
+        [`members.${userId}`]: true,
+        [`memberProfiles.${userId}`]: {
+          displayName: user.displayName || 'Anoniem',
+          email: user.email
+        }
+      });
+      
+      // Also update the user's document to link back to the team
+      await updateDoc(doc(db, 'users', userId), {
+        teamId: teamId
+      });
+
+      toast({ title: "Lid toegevoegd", description: `${user.displayName} is nu onderdeel van het team.` });
+      setSelectedUserToAdd({ ...selectedUserToAdd, [teamId]: '' });
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Fout", description: "Kon lid niet direct toevoegen." });
+    }
+  };
+
+  // --- Content Editor Logic ---
+
   const getScenarioTitle = (text: string) => {
     try {
-        return JSON.parse(text).eventDescription || "Ongeldig scenario";
+      return JSON.parse(text).eventDescription || "Ongeldig scenario";
     } catch {
-        return "Ongeldig scenario (JSON-fout)";
+      return "Ongeldig scenario (JSON-fout)";
     }
-  }
+  };
 
   const handleGenericSave = (content: string, name: string) => {
     try {
-      // Validate that the final string is valid JSON
       JSON.parse(content);
       toast({
         title: `${name} Gevalideerd`,
-        description: 'De JSON-structuur is correct. U kunt de inhoud nu kopiëren.',
+        description: 'De JSON-structuur is correct. Kopieer deze inhoud naar de bronbestanden.',
       });
-      console.log(`Validated content for ${name}:`, content);
     } catch (error) {
       toast({
         variant: 'destructive',
         title: `Fout in ${name}`,
-        description: 'De inhoud is geen geldige JSON. Wijzigingen niet opgeslagen.',
+        description: 'De inhoud is geen geldige JSON.',
       });
     }
   };
 
   const handleSaveScenarios = () => {
     try {
-        // First, ensure all individual text blocks are valid JSON
-        scenarioTexts.forEach((text) => {
-            JSON.parse(text);
-        });
-        // Then, construct the final array string for validation
-        const finalJsonString = `[${scenarioTexts.join(',')}]`;
-        handleGenericSave(finalJsonString, 'Scenario\'s');
+      scenarioTexts.forEach((text) => JSON.parse(text));
+      const finalJsonString = `[${scenarioTexts.join(',')}]`;
+      handleGenericSave(finalJsonString, 'Scenario\'s');
     } catch (e) {
-        toast({
-            variant: 'destructive',
-            title: 'Fout in Scenario\'s',
-            description: 'Eén of meer scenario\'s bevatten ongeldige JSON. Controleer de invoer.',
-        });
+      toast({ variant: 'destructive', title: 'Fout in Scenario\'s', description: 'Eén of meer scenario\'s bevatten ongeldige JSON.' });
     }
-  }
-
-  const handleScenarioTextChange = (index: number, value: string) => {
-    const newTexts = [...scenarioTexts];
-    newTexts[index] = value;
-    setScenarioTexts(newTexts);
   };
-  
-  const handleRiskReportChange = (index: number, value: string) => {
-    const updatedReports = [...localRiskReports];
-    updatedReports[index].report = value;
-    setLocalRiskReports(updatedReports);
-  };
-  
-  const handleAnswerChange = (question: string, answerIndex: number, value: string) => {
-      const updatedAnswers = { ...localAnswers };
-      updatedAnswers[question][answerIndex] = value;
-      setLocalAnswers(updatedAnswers);
-  };
-
 
   return (
     <div className="container mx-auto p-4 md:p-6 bg-background min-h-svh">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Content Editor (voor Ontwikkeling)</h1>
-          <p className="text-muted-foreground">Pas hier de vaste scenario's, vragen en antwoorden aan.</p>
+          <h1 className="text-2xl font-bold">PensioenMeester Editor</h1>
+          <p className="text-muted-foreground">Beheer de spelinhoud en actieve teams.</p>
         </div>
-        <Button asChild>
-            <Link href="/">Terug naar het Spel</Link>
+        <Button asChild variant="outline">
+          <Link href="/">Terug naar het Spel</Link>
         </Button>
       </div>
 
       <Alert variant="destructive" className="mb-6 border-amber-500 text-amber-700 [&>svg]:text-amber-700">
         <Terminal className="h-4 w-4" />
-        <AlertTitle>Let op: Alleen voor Ontwikkeling</AlertTitle>
+        <AlertTitle>Modus: Prototype Beheer</AlertTitle>
         <AlertDescription>
-          Deze pagina is bedoeld voor het aanpassen van de spelinhoud. Wijzigingen worden hier niet permanent opgeslagen. Om de JSON-bestanden aan te passen, valideer uw wijzigingen, kopieer de inhoud en vraag de AI-assistent om de bestanden voor u bij te werken.
+          Wijzigingen in de JSON-secties moeten handmatig in de code worden doorgevoerd. Teamwijzigingen worden <strong>direct</strong> verwerkt in de database.
         </AlertDescription>
       </Alert>
 
-      <div className="grid grid-cols-1 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Vaste Maandelijkse Scenario's</CardTitle>
-            <CardDescription>
-              Pas de inhoud aan van <code>predefined-scenarios.json</code>. Elk item hieronder is een scenario. Open een item om de JSON-data ervan aan te passen.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-             <Accordion type="single" collapsible className="w-full">
-                {scenarioTexts.map((scenarioText, index) => (
-                    <AccordionItem value={`scenario-${index}`} key={index}>
-                        <AccordionTrigger>{`Scenario ${index + 1}: ${getScenarioTitle(scenarioText)}`}</AccordionTrigger>
-                        <AccordionContent>
-                             <Textarea
-                                value={scenarioText}
-                                onChange={(e) => handleScenarioTextChange(index, e.target.value)}
-                                rows={20}
-                                className="font-mono text-xs bg-muted/30"
-                             />
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-             </Accordion>
-            <Button onClick={handleSaveScenarios} className="mt-4">
-              Valideer JSON
-            </Button>
-          </CardContent>
-        </Card>
+      <Tabs defaultValue="teams" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 mb-8">
+          <TabsTrigger value="content">Spelinhoud (JSON)</TabsTrigger>
+          <TabsTrigger value="teams">Teambeheer (Live)</TabsTrigger>
+        </TabsList>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Vaste Antwoorden Toezichthouders</CardTitle>
-            <CardDescription>
-              Pas de inhoud aan van <code>predefined-regulatory-answers.json</code>. Open een vraag om de 5 multiple-choice antwoordopties te zien en aan te passen.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
+        <TabsContent value="teams" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                <CardTitle>Actieve Teams ({teams?.length || 0})</CardTitle>
+              </div>
+              <CardDescription>Overzicht van alle geregistreerde teams en hun leden.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoadingTeams ? (
+                <div className="py-8 text-center text-muted-foreground">Teams worden geladen...</div>
+              ) : teams?.length === 0 ? (
+                <div className="py-8 text-center text-muted-foreground">Geen teams gevonden.</div>
+              ) : (
+                <div className="grid gap-6">
+                  {teams?.map((team) => (
+                    <Card key={team.id} className="border-2">
+                      <CardHeader className="bg-muted/30 pb-4">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-lg">{team.name}</CardTitle>
+                            <CardDescription className="font-mono text-xs">ID: {team.id} | Modus: {team.scenarioMode}</CardDescription>
+                          </div>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDeleteTeam(team.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-6 space-y-6">
+                        <div className="space-y-3">
+                          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Teamleden</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {Object.entries(team.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
+                              <div key={uid} className="flex items-center justify-between p-2 rounded border bg-card text-sm">
+                                <div className="flex flex-col">
+                                  <span className="font-semibold">{profile.displayName}</span>
+                                  <span className="text-[10px] text-muted-foreground">{profile.email}</span>
+                                </div>
+                                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleRemoveMember(team.id, uid)}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-4 pt-4 border-t">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Toevoegen via Email</Label>
+                            <div className="flex gap-2">
+                              <Input 
+                                placeholder="naam@voorbeeld.nl" 
+                                className="text-xs h-9" 
+                                value={inviteEmail[team.id] || ''} 
+                                onChange={(e) => setInviteEmail({...inviteEmail, [team.id]: e.target.value})}
+                              />
+                              <Button size="sm" onClick={() => handleAddMemberByEmail(team.id)}>
+                                <Mail className="h-3 w-3 mr-1" /> Uitnodigen
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Toevoegen uit Database</Label>
+                            <div className="flex gap-2">
+                              <Select 
+                                value={selectedUserToAdd[team.id] || ''} 
+                                onValueChange={(val) => setSelectedUserToAdd({...selectedUserToAdd, [team.id]: val})}
+                              >
+                                <SelectTrigger className="text-xs h-9">
+                                  <SelectValue placeholder="Kies een gebruiker" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {allUsers?.filter(u => !team.members?.[u.id]).map(user => (
+                                    <SelectItem key={user.id} value={user.id}>
+                                      {user.displayName} ({user.email})
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Button size="sm" variant="secondary" onClick={() => handleAddMemberByDropdown(team.id)}>
+                                <UserPlus className="h-3 w-3 mr-1" /> Toevoegen
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="content" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Vaste Maandelijkse Scenario's</CardTitle>
+              <CardDescription>Bewerk de inhoud van <code>predefined-scenarios.json</code>.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {scenarioTexts.map((scenarioText, index) => (
+                  <AccordionItem value={`scenario-${index}`} key={index}>
+                    <AccordionTrigger>{`Scenario ${index + 1}: ${getScenarioTitle(scenarioText)}`}</AccordionTrigger>
+                    <AccordionContent>
+                      <Textarea
+                        value={scenarioText}
+                        onChange={(e) => {
+                          const newTexts = [...scenarioTexts];
+                          newTexts[index] = e.target.value;
+                          setScenarioTexts(newTexts);
+                        }}
+                        rows={15}
+                        className="font-mono text-xs bg-muted/30"
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+              <Button onClick={handleSaveScenarios} className="mt-4">Valideer JSON</Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Toezichthouder Antwoorden</CardTitle>
+              <CardDescription>Bewerk de opties in <code>predefined-regulatory-answers.json</code>.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
                 {Object.entries(localAnswers).map(([question, answers], index) => (
-                    <AccordionItem value={`answer-${index}`} key={index}>
-                        <AccordionTrigger>{question}</AccordionTrigger>
-                        <AccordionContent className="space-y-4 pt-4">
-                           {answers.map((answer, ansIndex) => (
-                               <div key={ansIndex} className="space-y-1">
-                                   <Label htmlFor={`ans-${index}-${ansIndex}`} className="text-xs font-semibold">Antwoordoptie {ansIndex + 1}</Label>
-                                   <Textarea
-                                        id={`ans-${index}-${ansIndex}`}
-                                        value={answer}
-                                        onChange={(e) => handleAnswerChange(question, ansIndex, e.target.value)}
-                                        rows={3}
-                                        className="text-sm bg-muted/30"
-                                   />
-                               </div>
-                           ))}
-                        </AccordionContent>
-                    </AccordionItem>
+                  <AccordionItem value={`answer-${index}`} key={index}>
+                    <AccordionTrigger className="text-left">{question}</AccordionTrigger>
+                    <AccordionContent className="space-y-4 pt-4">
+                      {answers.map((answer, ansIndex) => (
+                        <div key={ansIndex} className="space-y-1">
+                          <Label className="text-[10px] font-bold">Optie {ansIndex + 1}</Label>
+                          <Textarea
+                            value={answer}
+                            onChange={(e) => {
+                              const updated = { ...localAnswers };
+                              updated[question][ansIndex] = e.target.value;
+                              setLocalAnswers(updated);
+                            }}
+                            rows={3}
+                            className="text-sm bg-muted/30"
+                          />
+                        </div>
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
                 ))}
-            </Accordion>
-            <Button onClick={() => handleGenericSave(JSON.stringify(localAnswers, null, 2), 'Antwoorden')} className="mt-4">
-               Valideer JSON
-            </Button>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Vaste Risicorapporten</CardTitle>
-            <CardDescription>
-                Pas de inhoud aan van <code>predefined-risk-reports.json</code>. Dit zijn de rapporten over de risicohouding in ronde 1 (in Markdown formaat).
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-                {localRiskReports.map((report, index) => (
-                     <AccordionItem value={`report-${index}`} key={index}>
-                        <AccordionTrigger>{`Rapport Variant ${index + 1}`}</AccordionTrigger>
-                        <AccordionContent className="pt-4">
-                            <Textarea
-                                value={report.report}
-                                onChange={(e) => handleRiskReportChange(index, e.target.value)}
-                                rows={15}
-                                className="text-sm bg-muted/30"
-                            />
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
-            <Button onClick={() => handleGenericSave(JSON.stringify(localRiskReports, null, 2), 'Risicorapporten')} className="mt-4">
-               Valideer JSON
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+              </Accordion>
+              <Button onClick={() => handleGenericSave(JSON.stringify(localAnswers, null, 2), 'Antwoorden')} className="mt-4">Valideer JSON</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
