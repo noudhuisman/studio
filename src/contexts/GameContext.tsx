@@ -5,8 +5,8 @@ import React, { createContext, useContext, useState, ReactNode, useCallback, use
 import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
-import { User } from 'firebase/auth';
-import { useFirestore, useUser } from '@/firebase';
+import { User, signOut } from 'firebase/auth';
+import { useFirestore, useUser, useAuth } from '@/firebase';
 import { doc, onSnapshot, updateDoc, setDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
 import { notifyTeamOfNewRoundAction } from '@/app/actions';
 
@@ -22,6 +22,7 @@ interface GameContextType {
   answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
   closeRegulatoryModal: () => void;
   resetGame: () => void;
+  logout: () => Promise<void>;
   setScenarioMode: (mode: ScenarioMode) => void;
   setViewingRound: (round: number | null) => void;
   setUser: (user: User | null) => void;
@@ -38,12 +39,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
   const { user: firebaseUser } = useUser();
   const db = useFirestore();
+  const auth = useAuth();
   const lastNotifiedRound = useRef<number>(0);
 
   // Sync user from Firebase Provider
   useEffect(() => {
     if (firebaseUser) {
         setGameState(prev => ({ ...prev, user: firebaseUser }));
+    } else {
+        setGameState(prev => ({ ...prev, user: null }));
     }
   }, [firebaseUser]);
 
@@ -319,7 +323,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resetGame = () => {
-    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    if (!db || !gameState.teamId || !gameState.gameSessionId) {
+        // Just clear local state if no session active
+        localStorage.removeItem('pm_teamId');
+        localStorage.removeItem('pm_teamName');
+        localStorage.removeItem('pm_scenarioMode');
+        localStorage.removeItem('pm_gameSessionId');
+        setGameState({ ...INITIAL_GAME_STATE, user: gameState.user, teamId: null, teamName: null, gameSessionId: null });
+        return;
+    }
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null, status: 'Lobby' });
     
@@ -330,6 +342,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('pm_gameSessionId');
 
     setGameState({ ...INITIAL_GAME_STATE, user: gameState.user, teamId: null, teamName: null, gameSessionId: null });
+  };
+
+  const logout = async () => {
+    try {
+        await signOut(auth);
+        localStorage.removeItem('pm_teamId');
+        localStorage.removeItem('pm_teamName');
+        localStorage.removeItem('pm_scenarioMode');
+        localStorage.removeItem('pm_gameSessionId');
+        setGameState({ ...INITIAL_GAME_STATE, user: null, teamId: null, teamName: null, gameSessionId: null });
+    } catch (e) {
+        console.error("Fout bij uitloggen:", e);
+    }
   };
 
   return (
@@ -345,6 +370,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       answerRegulatoryQuestion,
       closeRegulatoryModal,
       resetGame,
+      logout,
       setScenarioMode,
       setViewingRound,
       setUser,

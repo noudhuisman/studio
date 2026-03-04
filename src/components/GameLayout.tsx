@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -13,7 +13,7 @@ import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
@@ -21,7 +21,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, resetGame } = useGame();
+  const { gameState, setViewingRound, resetGame, logout } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -77,6 +77,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     resetGame();
     router.push('/');
   };
+
+  const handleLogoutAction = async () => {
+    await logout();
+    router.push('/');
+  }
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
@@ -258,6 +263,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <SidebarMenuButton tooltip="App Herstarten" onClick={handleRestart} className="text-destructive hover:text-destructive">
                     <RotateCcw />
                     <span>Herstart Spel</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Uitloggen" onClick={handleLogoutAction} className="text-muted-foreground hover:text-foreground">
+                    <LogOut />
+                    <span>Uitloggen</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>

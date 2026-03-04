@@ -1,10 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { useFirestore, useAuth } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { collection, doc, setDoc, query, where, getDocs, getDoc } from 'firebase/firestore';
-import { signOut } from 'firebase/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,9 +15,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScenarioMode } from '@/lib/types';
 
 export default function TeamScreen() {
-  const { gameState, setTeam, setGameSession, resetGame } = useGame();
+  const { gameState, setTeam, setGameSession, resetGame, logout } = useGame();
   const db = useFirestore();
-  const auth = useAuth();
   const { toast } = useToast();
   const [teamNameInput, setTeamNameInput] = useState('');
   const [scenarioMode, setScenarioMode] = useState<ScenarioMode>('Predefined');
@@ -46,12 +45,7 @@ export default function TeamScreen() {
   }, [db, gameState.user]);
 
   const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      resetGame();
-    } catch (error) {
-      toast({ variant: 'destructive', title: "Fout bij uitloggen" });
-    }
+    await logout();
   };
 
   const handleSelectTeam = async (team: any) => {
@@ -259,7 +253,7 @@ export default function TeamScreen() {
               <CardHeader>
                 <Users className="h-8 w-8 text-primary mb-2" />
                 <CardTitle>Nieuw Team</CardTitle>
-                <CardDescription>Start een nieuwe simulatie met je eigen team.</CardDescription>
+                <CardDescription>Start a nieuwe simulatie met je eigen team.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
