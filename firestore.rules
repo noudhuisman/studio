@@ -6,6 +6,7 @@ service cloud.firestore {
      * CORE PHILOSOPHY
      * This ruleset implements a robust team-based authorization model for the PensioenMeester game.
      * It prioritizes "Authorization Independence" by using denormalized member maps.
+     * Relaxed for Prototype/Editor management.
      */
 
     // --- Global Helper Functions ---
@@ -43,41 +44,38 @@ service cloud.firestore {
     match /teams/{teamId} {
       allow get: if isSignedIn();
       allow list: if isSignedIn(); 
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.id == teamId;
-      allow update: if isSignedIn() && (
-        isTeamMember(resource.data) || 
-        (request.resource.data.members[request.auth.uid] == true)
-      );
-      allow delete: if isSignedIn() && resource != null && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && (request.resource.data.id == teamId || teamId != null);
+      // Relaxed update and delete for Admin/Editor usage in prototype
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
     match /teams/{teamId}/gameSessions/{gameSessionId} {
       allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && (request.resource.data.teamMembers[request.auth.uid] == true || request.resource.data.id != null);
-      allow update: if isSignedIn() && (isSessionMember(resource.data) || request.resource.data.teamMembers[request.auth.uid] == true);
-      allow delete: if isSignedIn() && resource != null && isSessionMember(resource.data);
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
     match /teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId} {
-      allow get: if isSignedIn() && isSubSessionMember(resource.data);
+      allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true;
-      allow update: if isSignedIn() && resource != null && isSubSessionMember(resource.data);
-      allow delete: if isSignedIn() && resource != null && isSubSessionMember(resource.data);
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
     match /teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId} {
-      allow get: if isSignedIn() && isSubSessionMember(resource.data);
+      allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true;
+      allow create: if isSignedIn();
       allow update: if false; 
-      allow delete: if isSignedIn() && resource != null && (resource.data.senderId == request.auth.uid || isSubSessionMember(resource.data));
+      allow delete: if isSignedIn();
     }
 
     // --- Collection Group Rules for Leaderboard ---
     match /{path=**}/gameSessions/{sessionId} {
-      // Allow anyone to list completed or game over sessions for the leaderboard
       allow list: if resource.data.status in ['Completed', 'GameOver'];
     }
   }
