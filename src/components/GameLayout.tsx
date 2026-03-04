@@ -3,7 +3,7 @@
 import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -163,6 +163,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     <Link href="/about">
                         <Info />
                         <span className="group-data-[collapsible=icon]:hidden">Over het Spel</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Terug naar start">
+                    <Link href="/">
+                        <Home />
+                        <span className="group-data-[collapsible=icon]:hidden">Home (Spel)</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
