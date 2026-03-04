@@ -230,7 +230,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             <Crown className="h-2 w-2 text-amber-500 absolute -top-1.5 -right-1" />
                         )}
                       </div>
-                      <span className="truncate">{profile.displayName}</span>
+                      <span className="truncate">
+                        {profile.displayName} {uid === gameState.chairpersonId && "(VZ)"}
+                      </span>
                       {uid === gameState.user?.uid && <span className="text-[8px] bg-primary/20 text-primary px-1 rounded">JIJ</span>}
                     </div>
                   ))}

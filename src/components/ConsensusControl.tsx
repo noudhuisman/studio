@@ -58,7 +58,7 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                                 <div className="flex flex-col min-w-0">
                                     <div className="flex items-center gap-1">
                                         <span className="text-sm font-bold truncate">
-                                            {profile.displayName} {isMe && "(Jij)"}
+                                            {profile.displayName} {isMe && "(Jij)"} {isMemberChair && "(VZ)"}
                                         </span>
                                         {isMemberChair && <Crown className="h-3 w-3 text-amber-500" title="Voorzitter" />}
                                     </div>
@@ -104,9 +104,16 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 </Button>
                 
                 {isChairperson ? (
-                    <p className="text-center text-xs font-medium text-amber-600">
-                        Als voorzitter heeft u de regie. Klik hierboven om het besluit definitief te maken.
-                    </p>
+                    <div className="space-y-1">
+                        <p className="text-center text-xs font-medium text-amber-600">
+                            Als voorzitter heeft u de regie. Klik hierboven om het besluit definitief te maken.
+                        </p>
+                        {disabled && (
+                            <p className="text-center text-[10px] text-destructive font-semibold">
+                                Let op: Niet alle verplichte velden zijn ingevuld op de tabbladen.
+                            </p>
+                        )}
+                    </div>
                 ) : (
                     <p className="text-center text-xs font-medium text-muted-foreground animate-pulse">
                         Wacht op de voorzitter om deze ronde af te sluiten...
