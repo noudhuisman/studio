@@ -67,7 +67,7 @@ export default function TeamScreen() {
         await setDoc(sessionRef, {
           id: sessionId,
           teamId: team.id,
-          currentRoundNumber: 1,
+          currentRoundNumber: 0, // Start in lobby/overview
           status: 'Lobby',
           teamMembers: { [gameState.user.uid]: true }
         });
@@ -110,7 +110,7 @@ export default function TeamScreen() {
       await setDoc(sessionRef, {
         id: sessionId,
         teamId: teamId,
-        currentRoundNumber: 1,
+        currentRoundNumber: 0, // Start in lobby/overview
         status: 'Lobby',
         teamMembers: { [gameState.user.uid]: true }
       });
