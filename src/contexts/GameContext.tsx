@@ -22,7 +22,7 @@ interface GameContextType {
   setScenarioMode: (mode: ScenarioMode) => void;
   setViewingRound: (round: number | null) => void;
   setUser: (user: User | null) => void;
-  setTeam: (teamId: string, teamName: string) => void;
+  setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
 }
 
@@ -35,8 +35,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, user }));
   };
 
-  const setTeam = (teamId: string, teamName: string) => {
-    setGameState(prev => ({ ...prev, teamId, teamName }));
+  const setTeam = (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => {
+    setGameState(prev => ({ 
+      ...prev, 
+      teamId, 
+      teamName, 
+      scenarioMode: scenarioMode || prev.scenarioMode 
+    }));
   };
 
   const setGameSession = (sessionId: string) => {

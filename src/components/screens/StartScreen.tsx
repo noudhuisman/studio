@@ -1,19 +1,17 @@
+
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Bot, Wrench, Info } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import { Label } from "../ui/label";
-import { ScenarioMode } from "@/lib/types";
+import { Play, Info, Wrench } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
 
 
 export default function StartScreen() {
-  const { startGame, gameState, setScenarioMode } = useGame();
+  const { startGame, gameState } = useGame();
   const [showSetup, setShowSetup] = useState(false);
 
   if (!showSetup) {
@@ -53,9 +51,9 @@ export default function StartScreen() {
             </Button>
         </div>
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Spelinstellingen</CardTitle>
+          <CardTitle className="font-headline text-3xl">Klaar voor de start?</CardTitle>
           <CardDescription>
-            Kies uw modus en bereid u voor om de simulatie te starten.
+            Team: <span className="font-bold text-foreground">{gameState.teamName}</span> | Modus: <span className="font-bold text-foreground">{gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -63,34 +61,18 @@ export default function StartScreen() {
             Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord. Bent u klaar om de toekomst van pensioen te beheren?
           </p>
 
-          <div className="p-4 border rounded-lg">
-             <Label className="font-semibold">Kies uw spelmodus</Label>
-             <RadioGroup
-                defaultValue={gameState.scenarioMode}
-                onValueChange={(value: ScenarioMode) => setScenarioMode(value)}
-                className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4"
-              >
-                <div>
-                  <RadioGroupItem value="AI" id="ai-mode" className="sr-only peer" />
-                  <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
-                    <Bot className="mb-2 h-5 w-5" />
-                    <span className="font-semibold">AI Gestimuleerd</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1 text-center">Dynamische scenario's en open vragen voor maximale uitdaging.</span>
-                  </Label>
-                </div>
-                
-                <div>
-                  <RadioGroupItem value="Predefined" id="predefined-mode" className="sr-only peer" />
-                   <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
-                    <Play className="mb-2 h-5 w-5" />
-                    <span className="font-semibold">Vast Scenario</span>
-                    <span className="text-xs font-normal text-muted-foreground mt-1 text-center">Een voorspelbaar pad met multiple-choice vragen. Ideaal om te beginnen.</span>
-                  </Label>
-                </div>
-              </RadioGroup>
+          <div className="p-6 bg-muted/30 rounded-xl border border-dashed text-left space-y-3">
+            <h4 className="font-semibold text-sm">Wat u gaat doen:</h4>
+            <ul className="text-xs text-muted-foreground space-y-2 list-disc pl-4">
+              <li>De regeling inrichten (Ronde 1)</li>
+              <li>12 maanden lang het fonds besturen onder wisselende marktomstandigheden</li>
+              <li>Reageren op het sentiment en gedrag van uw deelnemers</li>
+              <li>Verantwoording afleggen aan DNB en de AFM</li>
+              <li>Het jaar afsluiten met een indexatiebesluit (Ronde 14)</li>
+            </ul>
           </div>
 
-          <Button size="lg" onClick={startGame}>
+          <Button size="lg" onClick={startGame} className="w-full md:w-auto px-12">
             <Play className="mr-2" />
             Start de Simulatie
           </Button>

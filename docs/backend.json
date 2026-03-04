@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -48,6 +49,11 @@
           "type": "string",
           "description": "Reference to the User who created and manages the team. (Relationship: User 1:N Team)"
         },
+        "scenarioMode": {
+          "type": "string",
+          "description": "The game variant chosen for this team ('AI' or 'Predefined').",
+          "enum": ["AI", "Predefined"]
+        },
         "invitedUserEmails": {
           "type": "array",
           "description": "A list of email addresses of users who have been invited to join this team but have not yet accepted. (Relationship: User 1:N Team - via invitedUserEmails)",
@@ -60,7 +66,8 @@
         "id",
         "name",
         "ownerId",
-        "invitedUserEmails"
+        "invitedUserEmails",
+        "scenarioMode"
       ]
     },
     "GameSession": {
