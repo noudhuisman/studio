@@ -35,7 +35,6 @@ export default function RegulatoryScreen() {
   const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
-  const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
   const isUpdatingFromSync = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,24 +46,29 @@ export default function RegulatoryScreen() {
   const evaluation = gameState.lastRegulatoryEvaluation;
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
 
+  // Derive selected answers directly from the form/gameState to avoid split state issues
+  const currentAnswerValue = form.watch('answer') || "";
+  const selectedAnswers = currentAnswerValue ? currentAnswerValue.split('; ') : [];
+
   // 1. Sync FROM server to local form
   useEffect(() => {
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
         const currentVal = form.getValues('answer');
+        // Only update if the value is actually different to avoid focus/loop issues
         if (gameState.pendingDecision !== currentVal) {
             isUpdatingFromSync.current = true;
-            form.setValue('answer', gameState.pendingDecision);
-            if (predefinedAnswerOptions) {
-                setSelectedAnswers(gameState.pendingDecision ? gameState.pendingDecision.split('; ') : []);
-            }
+            form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
             setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
         }
+    } else if (gameState.pendingDecision === null && form.getValues('answer') !== "") {
+        // Handle reset
+        form.setValue('answer', "", { shouldValidate: true });
     }
-  }, [gameState.pendingDecision, form, predefinedAnswerOptions]);
+  }, [gameState.pendingDecision, form]);
 
   // 2. Sync TO server from local changes (for free text)
   const handleTextareaChange = (val: string) => {
-    form.setValue('answer', val);
+    form.setValue('answer', val, { shouldValidate: true });
     if (!isUpdatingFromSync.current) {
         updatePendingDecision(val);
     }
@@ -73,26 +77,25 @@ export default function RegulatoryScreen() {
   const handleCheckboxChange = (option: string, checked: boolean) => {
     if (isUpdatingFromSync.current) return;
 
-    const newSelectedAnswers = checked
-        ? [...selectedAnswers, option]
-        : selectedAnswers.filter(item => item !== option);
+    // Use the latest value from the form to compute the next state
+    const currentSelection = form.getValues('answer') ? form.getValues('answer').split('; ') : [];
     
-    setSelectedAnswers(newSelectedAnswers);
-    const answerString = newSelectedAnswers.join('; ');
-    form.setValue('answer', answerString);
+    const newSelection = checked
+        ? [...currentSelection, option]
+        : currentSelection.filter(item => item !== option);
+    
+    // Sort or maintain order if needed, here we just join
+    const answerString = newSelection.join('; ');
+    
+    form.setValue('answer', answerString, { shouldValidate: true });
     updatePendingDecision(answerString);
-  }
-
-  const resetLocalState = () => {
-    setSelectedAnswers([]);
-    form.reset({ answer: "" });
   }
 
   useEffect(() => {
     if (question) {
-        resetLocalState();
+        form.reset({ answer: gameState.pendingDecision || "" });
     }
-  }, [question]);
+  }, [question, form]);
 
 
   function buildGameContext(): GameContext | null {
@@ -153,13 +156,11 @@ export default function RegulatoryScreen() {
     } else {
         toast({variant: "destructive", title: "AI Fout", description: result.error});
     }
-    resetLocalState();
   }
 
   const handleClose = () => {
     if (isEvaluating) return;
     closeRegulatoryModal();
-    resetLocalState();
   };
 
   if (evaluation) {

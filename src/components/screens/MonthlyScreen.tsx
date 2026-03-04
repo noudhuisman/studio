@@ -54,10 +54,12 @@ export default function MonthlyScreen() {
         };
     }, [currentRound, gameState.monthlyReports]);
 
+    const pendingDecisionArray = Array.isArray(gameState.pendingDecision) ? (gameState.pendingDecision as string[]) : [];
+
     // Sync multi-selection or text with team
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
-        const currentSelection = (gameState.pendingDecision as string[]) || [];
+        const currentSelection = Array.isArray(gameState.pendingDecision) ? gameState.pendingDecision : [];
         const newSelection = checked 
             ? [...currentSelection, optionTitle]
             : currentSelection.filter(i => i !== optionTitle);
@@ -263,8 +265,6 @@ export default function MonthlyScreen() {
     const averageTotalReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
-
-    const pendingDecisionArray = Array.isArray(gameState.pendingDecision) ? (gameState.pendingDecision as string[]) : [];
 
     // Calculate cohort-specific returns
     const cohortReturns = {
