@@ -24,24 +24,22 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
     const handleAction = (e: React.FormEvent) => {
         e.preventDefault();
         if (isChairperson) {
-            // Chairperson's action is the final step
             onAllApproved();
         } else {
-            // Others toggle their personal approval status
             toggleApproval();
         }
     };
 
     return (
-        <div className="mt-8 pt-6 border-t space-y-6">
-            <div className="space-y-3">
+        <div className="mt-4 pt-4 border-t space-y-4">
+            <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                    <Users className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         Status Akkoord ({approvedCount}/{members.length})
                     </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {members.map(([uid, profile]) => {
                         const isApproved = gameState.approvals[uid] || false;
                         const isMe = uid === myUid;
@@ -50,27 +48,22 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                             <div 
                                 key={uid} 
                                 className={cn(
-                                    "flex items-center justify-between p-3 rounded-lg border-2 transition-all shadow-sm",
+                                    "flex items-center justify-between px-2 py-1.5 rounded border transition-all shadow-sm",
                                     isApproved 
                                         ? "bg-green-50 border-green-500 text-green-700" 
                                         : "bg-muted/30 border-muted text-muted-foreground"
                                 )}
                             >
-                                <div className="flex flex-col min-w-0">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm font-bold truncate">
-                                            {profile.displayName} {isMe && "(Jij)"} {isMemberChair && "(VZ)"}
-                                        </span>
-                                        {isMemberChair && <Crown className="h-3 w-3 text-amber-500" title="Voorzitter" />}
-                                    </div>
-                                    <span className="text-[10px] opacity-70">
-                                        {isApproved ? 'Akkoord gegeven' : 'Wacht op akkoord...'}
+                                <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+                                    {isMemberChair && <Crown className="h-2.5 w-2.5 text-amber-500 shrink-0" />}
+                                    <span className="text-[10px] font-bold truncate leading-tight">
+                                        {profile.displayName} {isMe && "(Jij)"}
                                     </span>
                                 </div>
                                 {isApproved ? (
-                                    <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
+                                    <CheckCircle2 className="h-3 w-3 text-green-600 shrink-0 ml-1" />
                                 ) : (
-                                    <Circle className="h-5 w-5 opacity-20 shrink-0" />
+                                    <Circle className="h-3 w-3 opacity-20 shrink-0 ml-1" />
                                 )}
                             </div>
                         );
@@ -78,26 +71,26 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
                 <Button 
                     type="button"
                     onClick={handleAction}
                     disabled={disabled}
                     variant={myApproval ? "default" : "outline"}
                     className={cn(
-                        "w-full h-14 text-lg font-bold transition-all border-2 shadow-md",
+                        "w-full h-10 text-sm font-bold transition-all border shadow-sm",
                         isChairperson 
-                            ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-700 scale-[1.02]"
+                            ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-700"
                             : myApproval 
-                                ? "bg-green-600 hover:bg-green-700 text-white border-green-700 scale-[1.02]" 
+                                ? "bg-green-600 hover:bg-green-700 text-white border-green-700" 
                                 : "border-primary text-primary hover:bg-primary/5"
                     )}
                 >
                     {isChairperson ? (
-                        <><Crown className="mr-2 h-6 w-6" /> Besluit Vaststellen & Volgende Ronde</>
+                        <><Crown className="mr-2 h-4 w-4" /> Besluit Vaststellen & Volgende Ronde</>
                     ) : (
                         myApproval ? (
-                            <><CheckCircle2 className="mr-2 h-6 w-6" /> U bent Akkoord</>
+                            <><CheckCircle2 className="mr-2 h-4 w-4" /> U bent Akkoord</>
                         ) : (
                             "Ik geef Akkoord voor dit besluit"
                         )
@@ -105,19 +98,12 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 </Button>
                 
                 {isChairperson ? (
-                    <div className="space-y-1">
-                        <p className="text-center text-xs font-medium text-amber-600">
-                            U bent de voorzitter (VZ). Klik hierboven om het besluit definitief te maken voor het hele team.
-                        </p>
-                        {disabled && (
-                            <p className="text-center text-[10px] text-destructive font-semibold">
-                                Let op: Niet alle verplichte keuzes zijn nog gemaakt.
-                            </p>
-                        )}
-                    </div>
+                    <p className="text-center text-[10px] font-medium text-amber-600">
+                        U bent de voorzitter (VZ). Klik om het besluit definitief te maken.
+                    </p>
                 ) : (
-                    <p className="text-center text-xs font-medium text-muted-foreground animate-pulse">
-                        Zodra u akkoord bent, wachten we op de voorzitter (VZ) om de ronde af te sluiten...
+                    <p className="text-center text-[10px] font-medium text-muted-foreground">
+                        Wachten op de voorzitter (VZ) om de ronde af te sluiten...
                     </p>
                 )}
             </div>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef } from "react";
@@ -186,30 +185,30 @@ export default function RegulatoryScreen() {
   if (question) {
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-3xl flex flex-col max-h-[90vh] shadow-2xl border-2 border-primary/20">
-                <CardHeader className="shrink-0 bg-primary/5 border-b">
+             <Card className="w-full max-w-4xl flex flex-col h-[85vh] shadow-2xl border-2 border-primary/20">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-4">
                     <div className="flex items-start gap-4">
-                        <ShieldAlert className="h-12 w-12 text-primary mt-1" />
+                        <ShieldAlert className="h-10 w-10 text-primary mt-1 shrink-0" />
                         <div>
-                            <CardTitle className="text-xl font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
-                            <CardDescription className="text-base pt-2 font-medium text-foreground">{question.question}</CardDescription>
+                            <CardTitle className="text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
+                            <CardDescription className="text-sm pt-1 font-medium text-foreground leading-snug">{question.question}</CardDescription>
                         </div>
                     </div>
                 </CardHeader>
                 <Form {...form}>
-                    <form className="flex flex-col flex-grow min-h-0">
-                        <CardContent className="flex-grow overflow-y-auto pt-6 pb-0">
+                    <form className="flex flex-col flex-grow overflow-hidden">
+                        <CardContent className="flex-grow overflow-y-auto pt-4 pb-2">
                            <FormField
                                 control={form.control}
                                 name="answer"
                                 render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel className="font-bold text-base">Uw Gezamenlijke Antwoord</FormLabel>
-                                    <FormControl>
+                                <FormItem className="h-full flex flex-col">
+                                    <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
+                                    <FormControl className="flex-grow">
                                         {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                                        <div className="space-y-3">
+                                        <div className="space-y-2 overflow-y-auto">
                                             {predefinedAnswerOptions.map((option, index) => (
-                                                <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-4 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
+                                                <FormItem key={index} className="flex items-start space-x-3 space-y-0 rounded-md border p-3 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                                     <FormControl>
                                                         <Checkbox
                                                             id={`option-${index}`}
@@ -217,14 +216,14 @@ export default function RegulatoryScreen() {
                                                             checked={selectedAnswers.includes(option)}
                                                         />
                                                     </FormControl>
-                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm cursor-pointer leading-relaxed">{option}</FormLabel>
+                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-xs cursor-pointer leading-relaxed">{option}</FormLabel>
                                                 </FormItem>
                                             ))}
                                         </div>
                                         ) : (
                                             <Textarea
                                                 placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                className="min-h-[200px] text-base"
+                                                className="flex-grow min-h-[300px] text-sm resize-none"
                                                 {...field}
                                             />
                                         )}
@@ -234,7 +233,7 @@ export default function RegulatoryScreen() {
                                 )}
                             />
                         </CardContent>
-                        <div className="p-6 border-t bg-muted/10 shrink-0 mt-6">
+                        <div className="px-6 py-4 border-t bg-muted/5 shrink-0">
                             <ConsensusControl 
                                 onAllApproved={handleConsensusReached} 
                                 disabled={isEvaluating || !form.formState.isValid} 
