@@ -1,11 +1,14 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef } from 'react';
 import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User } from 'firebase/auth';
+import { useFirestore } from '@/firebase';
+import { doc, onSnapshot, updateDoc, setDoc, arrayUnion } from 'firebase/firestore';
+import { notifyTeamOfNewRoundAction } from '@/app/actions';
 
 interface GameContextType {
   gameState: GameState;
@@ -24,12 +27,64 @@ interface GameContextType {
   setUser: (user: User | null) => void;
   setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
+  // Session Sync
+  updatePendingDecision: (decision: any) => void;
+  toggleApproval: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
+  const db = useFirestore();
+  const lastNotifiedRound = useRef<number>(0);
+
+  // Sync with Firestore GameSession
+  useEffect(() => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    const unsubscribe = onSnapshot(sessionRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        setGameState(prev => ({
+          ...prev,
+          round: data.currentRoundNumber || prev.round,
+          pendingDecision: data.pendingDecision || null,
+          approvals: data.approvals || {},
+        }));
+      }
+    });
+
+    // Also sync team members/profiles
+    const teamRef = doc(db, 'teams', gameState.teamId);
+    const unsubscribeTeam = onSnapshot(teamRef, (snapshot) => {
+        if (snapshot.exists()) {
+            const data = snapshot.data();
+            setGameState(prev => ({
+                ...prev,
+                memberProfiles: data.memberProfiles || {},
+                scenarioMode: data.scenarioMode || prev.scenarioMode
+            }));
+        }
+    });
+
+    return () => {
+        unsubscribe();
+        unsubscribeTeam();
+    };
+  }, [db, gameState.teamId, gameState.gameSessionId]);
+
+  // Notify on new round
+  useEffect(() => {
+    if (gameState.round > 1 && gameState.round !== lastNotifiedRound.current) {
+        const emails = Object.values(gameState.memberProfiles || {}).map(p => p.email);
+        if (emails.length > 0) {
+            notifyTeamOfNewRoundAction(emails, gameState.round);
+            lastNotifiedRound.current = gameState.round;
+        }
+    }
+  }, [gameState.round, gameState.memberProfiles]);
 
   const setUser = (user: User | null) => {
     setGameState(prev => ({ ...prev, user }));
@@ -51,6 +106,25 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const setViewingRound = useCallback((round: number | null) => {
     setGameState(prev => ({ ...prev, viewingRound: round }));
   }, []);
+
+  const updatePendingDecision = (decision: any) => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    updateDoc(sessionRef, {
+        pendingDecision: decision,
+        approvals: {} // Reset approvals on change
+    });
+  };
+
+  const toggleApproval = () => {
+    if (!db || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    const currentStatus = gameState.approvals[gameState.user.uid] || false;
+    
+    updateDoc(sessionRef, {
+        [`approvals.${gameState.user.uid}`]: !currentStatus
+    });
+  };
 
   const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
     setGameState(prev => {
@@ -76,36 +150,42 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const startGame = () => {
-    setGameState(prev => {
-        const startEvent = {
-            title: "Spel Gestart",
-            description: `Modus: ${prev.scenarioMode}. De voorbereidingsronde is begonnen.`,
-            type: 'event' as const,
-            round: 0
-        };
-        return {
-            ...prev,
-            round: 1,
-            history: [...prev.history, startEvent]
-        };
-    });
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    updateDoc(sessionRef, { currentRoundNumber: 1, approvals: {}, pendingDecision: null });
+    
+    const startEvent = {
+        title: "Spel Gestart",
+        description: `Modus: ${gameState.scenarioMode}. De voorbereidingsronde is begonnen.`,
+        type: 'event' as const,
+        round: 0
+    };
+    setGameState(prev => ({ ...prev, history: [...prev.history, startEvent] }));
   };
 
   const setFundSettings = (settings: FundSettings) => {
-    setGameState(prev => {
-        const setupEvent = {
-            title: "Fondsinstellingen Vastgesteld",
-            description: "De initiële financiële opzet, het risicobeleid en communicatiebeleid zijn bepaald.",
-            type: 'decision' as const,
-            round: 1
-        };
-        return {
-            ...prev,
-            fundSettings: settings,
-            round: 2,
-            history: [...prev.history, setupEvent]
-        };
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    const setupEvent = {
+        title: "Fondsinstellingen Vastgesteld",
+        description: "De initiële financiële opzet, het risicobeleid en communicatiebeleid zijn bepaald.",
+        type: 'decision' as const,
+        round: 1
+    };
+
+    updateDoc(sessionRef, { 
+        currentRoundNumber: 2, 
+        approvals: {}, 
+        pendingDecision: null,
+        fundSettings: settings 
     });
+
+    setGameState(prev => ({
+        ...prev,
+        fundSettings: settings,
+        history: [...prev.history, setupEvent]
+    }));
   };
 
   const addMonthlyReport = (report: GenerateMonthlyScenarioOutput) => {
@@ -116,11 +196,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const advanceRound = () => {
-    setGameState(prev => {
-        if (prev.round >= MAX_ROUNDS) {
-          return { ...prev, round: 14 }; 
-        }
-        return { ...prev, round: prev.round + 1, viewingRound: null };
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    const nextRound = gameState.round >= MAX_ROUNDS ? 14 : gameState.round + 1;
+    updateDoc(sessionRef, { 
+        currentRoundNumber: nextRound, 
+        approvals: {}, 
+        pendingDecision: null 
     });
   };
   
@@ -179,7 +262,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resetGame = () => {
-    setGameState(INITIAL_GAME_STATE);
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null });
+    setGameState({ ...INITIAL_GAME_STATE, user: gameState.user, teamId: gameState.teamId, teamName: gameState.teamName, gameSessionId: gameState.gameSessionId });
   };
 
   return (
@@ -199,7 +285,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       setViewingRound,
       setUser,
       setTeam,
-      setGameSession
+      setGameSession,
+      updatePendingDecision,
+      toggleApproval
     }}>
       {children}
     </GameContext.Provider>

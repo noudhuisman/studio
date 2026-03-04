@@ -1,9 +1,10 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -13,8 +14,11 @@ import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState, setViewingRound, resetGame } = useGame();
@@ -23,14 +27,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
-
-  // Get team details for members list
-  const teamRef = useMemoFirebase(() => {
-    if (!db || !gameState.teamId) return null;
-    return doc(db, 'teams', gameState.teamId);
-  }, [db, gameState.teamId]);
-
-  const { data: teamData } = useDoc(teamRef);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [isInviting, setIsInviteOpen] = useState(false);
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
@@ -57,6 +55,21 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     if (gameState.teamId) {
       navigator.clipboard.writeText(gameState.teamId);
       toast({ title: "Team Code gekopieerd!", description: "Deel deze code met je teamgenoten." });
+    }
+  };
+
+  const handleInvite = async () => {
+    if (!db || !gameState.teamId || !inviteEmail) return;
+    try {
+        const teamRef = doc(db, 'teams', gameState.teamId);
+        await updateDoc(teamRef, {
+            invitedUserEmails: arrayUnion(inviteEmail)
+        });
+        toast({ title: "Uitnodiging verstuurd!", description: `${inviteEmail} is uitgenodigd voor het team.` });
+        setInviteEmail('');
+        setIsInviteOpen(false);
+    } catch (e) {
+        toast({ variant: 'destructive', title: "Fout bij uitnodigen", description: "Kon de uitnodiging niet opslaan." });
     }
   };
 
@@ -135,7 +148,29 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <SidebarSeparator />
           
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Team: {gameState.teamName}</SidebarGroupLabel>
+            <SidebarGroupLabel className="flex items-center justify-between w-full">
+                <span>Team: {gameState.teamName}</span>
+                <Dialog open={isInviting} onOpenChange={setIsInviteOpen}>
+                    <DialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-6 w-6"><UserPlus className="h-3 w-3" /></Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Teamlid Uitnodigen</DialogTitle>
+                            <DialogDescription>Voer het e-mailadres in van de persoon die je wilt uitnodigen voor team {gameState.teamName}.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="email">E-mailadres</Label>
+                                <Input id="email" type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button onClick={handleInvite} disabled={!inviteEmail}>Verstuur Uitnodiging</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </SidebarGroupLabel>
             <SidebarGroupContent className="space-y-4">
               <div className="px-2 py-1 flex items-center justify-between bg-sidebar-accent/30 rounded text-xs text-sidebar-foreground">
                 <span className="truncate mr-2 font-mono">Code: {gameState.teamId}</span>
@@ -145,9 +180,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <div className="space-y-2">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase px-2">Leden</p>
                 <div className="space-y-1">
-                  {teamData?.memberProfiles && Object.entries(teamData.memberProfiles).map(([uid, profile]: [string, any]) => (
+                  {gameState.memberProfiles && Object.entries(gameState.memberProfiles).map(([uid, profile]: [string, any]) => (
                     <div key={uid} className="flex items-center gap-2 px-2 py-1 text-xs text-sidebar-foreground/80">
-                      <UserCircle className="h-3 w-3 opacity-50" />
+                      <UserCircle className={cn("h-3 w-3 opacity-50", gameState.approvals[uid] && "text-green-500 opacity-100")} />
                       <span className="truncate">{profile.displayName}</span>
                       {uid === gameState.user?.uid && <span className="text-[8px] bg-primary/20 text-primary px-1 rounded">JIJ</span>}
                     </div>
@@ -222,7 +257,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <SidebarMenuItem>
                 <SidebarMenuButton tooltip="App Herstarten" onClick={handleRestart} className="text-destructive hover:text-destructive">
                     <RotateCcw />
-                    <span>Startscherm (Reset)</span>
+                    <span>Herstart Spel</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -18,18 +19,16 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
+import ConsensusControl from '../ConsensusControl';
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [multiDecision, setMultiDecision] = useState<string[]>([]); // For predefined
-    const [singleDecision, setSingleDecision] = useState(""); // For AI
     const [showTransition, setShowTransition] = useState(true);
     const { toast } = useToast();
 
-    // Determine if we are in review mode or active mode
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
 
@@ -41,15 +40,19 @@ export default function MonthlyScreen() {
         };
     }, [currentRound, gameState.monthlyReports]);
 
+    // Synchronize multi-selection or text with team
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
-        setMultiDecision(prev => {
-            if (checked) {
-                return [...prev, optionTitle];
-            } else {
-                return prev.filter(item => item !== optionTitle);
-            }
-        });
+        const currentSelection = (gameState.pendingDecision as string[]) || [];
+        const newSelection = checked 
+            ? [...currentSelection, optionTitle]
+            : currentSelection.filter(i => i !== optionTitle);
+        updatePendingDecision(newSelection);
+    };
+
+    const handleTextChange = (value: string) => {
+        if (isReviewMode) return;
+        updatePendingDecision(value);
     };
 
     useEffect(() => {
@@ -178,18 +181,16 @@ export default function MonthlyScreen() {
             return;
         }
 
-        const finalDecision = gameState.scenarioMode === 'Predefined'
-            ? multiDecision.join('; ')
-            : singleDecision;
+        const decisionText = Array.isArray(gameState.pendingDecision) 
+            ? gameState.pendingDecision.join('; ')
+            : (gameState.pendingDecision || "");
 
         addHistoryEvent({
             title: `Besluit Ronde ${currentRound}`,
-            description: finalDecision || "Geen specifieke actie ondernomen.",
+            description: decisionText || "Geen specifieke actie ondernomen.",
             type: 'decision'
         });
         advanceRound();
-        setMultiDecision([]);
-        setSingleDecision("");
     }
 
     if (isLoading) {
@@ -221,15 +222,14 @@ export default function MonthlyScreen() {
     }
 
     const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
-    
-    // Financial calculations
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
-    
     const returns = Object.values(scenario.marketConditions.investmentReturns);
     const averageTotalReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
+
+    const pendingDecisionArray = (gameState.pendingDecision as string[]) || [];
 
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
@@ -238,13 +238,10 @@ export default function MonthlyScreen() {
                     <Alert className="border-amber-500 bg-amber-50 text-amber-900">
                         <History className="h-4 w-4 text-amber-600" />
                         <AlertTitle className="font-bold">Review Modus</AlertTitle>
-                        <AlertDescription>
-                            U bekijkt de gegevens van Ronde {currentRound}. Gebruik de knop onderaan om terug te keren naar de actieve speelronde.
-                        </AlertDescription>
+                        <AlertDescription>U bekijkt de gegevens van Ronde {currentRound}.</AlertDescription>
                     </Alert>
                 )}
 
-                {/* PROMINENT PARTICIPANT BEHAVIOR SECTION */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2 border-primary/20 shadow-md">
                         <CardHeader className="bg-primary/5 pb-4">
@@ -260,9 +257,7 @@ export default function MonthlyScreen() {
                                         <MessageCircle className="h-4 w-4 text-muted-foreground" />
                                         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Algemeen Sentiment</span>
                                     </div>
-                                    <p className="text-sm font-medium leading-relaxed">
-                                        {scenario.participantBehavior.generalSentiment}
-                                    </p>
+                                    <p className="text-sm font-medium leading-relaxed">{scenario.participantBehavior.generalSentiment}</p>
                                 </div>
                                 {scenario.participantBehavior.communicationImpact && (
                                     <div className="flex-1 p-4 rounded-xl bg-accent/10 border border-accent/20">
@@ -270,17 +265,14 @@ export default function MonthlyScreen() {
                                             <Zap className="h-4 w-4 text-accent-foreground" />
                                             <span className="text-xs font-bold text-accent-foreground uppercase tracking-wider">Impact Vorige Keuzes</span>
                                         </div>
-                                        <p className="text-sm italic text-accent-foreground leading-relaxed">
-                                            "{scenario.participantBehavior.communicationImpact}"
-                                        </p>
+                                        <p className="text-sm italic text-accent-foreground leading-relaxed">"{scenario.participantBehavior.communicationImpact}"</p>
                                     </div>
                                 )}
                             </div>
-                            
                             <div className="pt-4 border-t">
                                 <div className="flex items-center gap-2 mb-3">
                                     <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Specifieke Incidenten & Signalen</span>
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Signalen & Incidenten</span>
                                 </div>
                                 <div className="grid md:grid-cols-2 gap-3">
                                     {scenario.participantBehavior.specificIncidents.map((incident, i) => (
@@ -339,12 +331,6 @@ export default function MonthlyScreen() {
                                     </div>
                                 ))}
                             </div>
-                            <div className="flex items-center gap-4 p-3 bg-muted/10 rounded-lg border border-dashed text-sm">
-                                <span className="text-xs font-semibold text-muted-foreground uppercase">Rentewijziging:</span>
-                                <span className={cn("font-mono font-bold", scenario.marketConditions.interestRateChange >= 0 ? "text-primary" : "text-destructive")}>
-                                    {(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%
-                                </span>
-                            </div>
                         </CardContent>
                     </Card>
 
@@ -367,34 +353,14 @@ export default function MonthlyScreen() {
                                     <div className={cn("h-full", averageTotalReturn >= 0 ? "bg-primary" : "bg-destructive")} style={{ width: '100%' }} />
                                 </div>
                             </div>
-
                             <div className="grid grid-cols-1 gap-4">
-                                <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5 relative overflow-hidden group transition-all hover:bg-primary/10">
-                                    <div className="absolute top-0 right-0 p-2 opacity-20"><Landmark size={40} /></div>
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-[10px] font-bold text-primary uppercase">Beschermingsrendement ({protectionRatio*100}%)</span>
-                                        <Tooltip>
-                                            <TooltipTrigger><Info size={12} className="text-primary/50" /></TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">Dit deel van het rendement wordt gebruikt om de pensioenuitkering te beschermen tegen renteschommelingen.</TooltipContent>
-                                        </Tooltip>
-                                    </div>
-                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(totalProtectionReturn * 100).toFixed(2)}%
-                                    </p>
+                                <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
+                                    <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
+                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
                                 </div>
-
-                                <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5 relative overflow-hidden group transition-all hover:bg-accent/10">
-                                    <div className="absolute top-0 right-0 p-2 opacity-20"><TrendingUp size={40} /></div>
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
-                                        <Tooltip>
-                                            <TooltipTrigger><Info size={12} className="text-accent-foreground/50" /></TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">Dit deel van het rendement bouwt de reserves op die later gebruikt kunnen worden voor indexatie (verhoging van pensioenen).</TooltipContent>
-                                        </Tooltip>
-                                    </div>
-                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>
-                                        {(totalExcessReturn * 100).toFixed(2)}%
-                                    </p>
+                                <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
+                                    <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -409,10 +375,7 @@ export default function MonthlyScreen() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode 
-                                    ? "Dit is wat u in deze ronde heeft besloten." 
-                                    : "Wat communiceert u deze maand naar de deelnemers en werkgevers?"
-                                }
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Wat communiceert u deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -429,7 +392,7 @@ export default function MonthlyScreen() {
                                                     <Checkbox
                                                         id={`option-${index}`}
                                                         onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
-                                                        checked={multiDecision.includes(option.title)}
+                                                        checked={pendingDecisionArray.includes(option.title)}
                                                     />
                                                     <div className="flex flex-col gap-1.5">
                                                         <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
@@ -440,8 +403,8 @@ export default function MonthlyScreen() {
                                         </div>
                                     ) : (
                                         <Textarea 
-                                            value={singleDecision}
-                                            onChange={(e) => setSingleDecision(e.target.value)}
+                                            value={(gameState.pendingDecision as string) || ""}
+                                            onChange={(e) => handleTextChange(e.target.value)}
                                             placeholder="Beschrijf hier uw communicatie actie(s)..." 
                                             rows={4}
                                         />
@@ -454,17 +417,16 @@ export default function MonthlyScreen() {
 
                 <div className="flex justify-end gap-3">
                     {isReviewMode ? (
-                        <Button onClick={handleNextRound} variant="default" className="bg-amber-600 hover:bg-amber-700">
-                            <History className="mr-2 h-4 w-4" />
-                            Terug naar Actieve Ronde
+                        <Button onClick={() => setViewingRound(null)} variant="default" className="bg-amber-600 hover:bg-amber-700">
+                            <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
                         </Button>
                     ) : (
-                        <Button
-                            onClick={handleNextRound}
-                            disabled={(gameState.scenarioMode === 'Predefined' && multiDecision.length === 0) || (gameState.scenarioMode === 'AI' && !singleDecision)}>
-                            Maand Afsluiten & Verder
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
+                        <div className="w-full">
+                            <ConsensusControl 
+                                onAllApproved={handleNextRound} 
+                                disabled={ (gameState.scenarioMode === 'Predefined' && pendingDecisionArray.length === 0) || (gameState.scenarioMode === 'AI' && !gameState.pendingDecision) }
+                            />
+                        </div>
                     )}
                 </div>
             </div>

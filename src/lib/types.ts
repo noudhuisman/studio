@@ -83,4 +83,8 @@ export type GameState = {
   teamId: string | null;
   teamName: string | null;
   gameSessionId: string | null;
+  // Session Sync Properties
+  pendingDecision: any;
+  approvals: Record<string, boolean>;
+  memberProfiles: Record<string, { displayName: string; email: string }>;
 };

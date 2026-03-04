@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState } from 'react';
@@ -20,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
+import ConsensusControl from '../ConsensusControl';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
@@ -43,7 +45,7 @@ const formSchema = z.object({
 });
 
 export default function SetupScreen() {
-  const { gameState, setFundSettings } = useGame();
+  const { gameState, setFundSettings, updatePendingDecision } = useGame();
   const [initialReport, setInitialReport] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,13 +55,28 @@ export default function SetupScreen() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: gameState.pendingDecision || {
       financieleOpzet: {
         premie: 18,
         beschermingsRendementPercentage: 50,
       }
     }
   });
+
+  // Watch for changes to sync with team
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+        updatePendingDecision(value);
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch, updatePendingDecision]);
+
+  // Sync state from other team members
+  useEffect(() => {
+    if (gameState.pendingDecision && JSON.stringify(gameState.pendingDecision) !== JSON.stringify(form.getValues())) {
+        form.reset(gameState.pendingDecision);
+    }
+  }, [gameState.pendingDecision]);
 
   useEffect(() => {
     async function fetchReport() {
@@ -74,8 +91,8 @@ export default function SetupScreen() {
     fetchReport();
   }, [gameState.scenarioMode]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    setFundSettings(values);
+  function onAllApproved() {
+    setFundSettings(form.getValues());
   }
 
   const handleSuggest = () => {
@@ -158,7 +175,7 @@ export default function SetupScreen() {
           {renderTabTrigger("communicatie", "Communicatie")}
         </TabsList>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form>
             <TabsContent value="financieel">
               <Card>
                 <CardHeader>
@@ -335,7 +352,7 @@ export default function SetupScreen() {
                     </FormItem>
                   )}/>
                   <div className="flex justify-end mt-4">
-                    <Button onClick={() => setActiveTab('risico')}>Volgende Stap</Button>
+                    <Button type="button" onClick={() => setActiveTab('risico')}>Volgende Stap</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -403,7 +420,7 @@ export default function SetupScreen() {
                             </FormItem>
                         )}/>
                          <div className="flex justify-end mt-4">
-                            <Button onClick={() => setActiveTab('communicatie')}>Volgende Stap</Button>
+                            <Button type="button" onClick={() => setActiveTab('communicatie')}>Volgende Stap</Button>
                         </div>
                     </div>
                 </CardContent>
@@ -504,11 +521,8 @@ export default function SetupScreen() {
                                 <FormMessage />
                             </FormItem>
                         )}/>
-                        <div className="flex justify-end pt-8">
-                          <Button type="submit">
-                            Instellingen Afronden en Starten
-                          </Button>
-                        </div>
+                        
+                        <ConsensusControl onAllApproved={onAllApproved} disabled={!form.formState.isValid} />
                     </CardContent>
                  </Card>
             </TabsContent>
