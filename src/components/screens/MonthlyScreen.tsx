@@ -15,7 +15,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight } from 'lucide-react';
+import { History, ArrowRight, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '../ui/tooltip';
 
 
 export default function MonthlyScreen() {
@@ -162,7 +163,7 @@ export default function MonthlyScreen() {
                 currentRound: currentRound,
                 previousFundStateSummary: previousFundStateSummary,
                 pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
-                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%`,
+                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
                 communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`
             };
@@ -231,6 +232,10 @@ export default function MonthlyScreen() {
     // Get the decision made in this round from history
     const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
 
+    // Calculate split returns based on settings
+    const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
+    const excessRatio = 1 - protectionRatio;
+
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
             <div className="space-y-6 animate-in fade-in duration-500">
@@ -250,20 +255,36 @@ export default function MonthlyScreen() {
                     </CardHeader>
                     <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6 text-sm">
                         <div className="space-y-4">
-                            <h4 className="font-semibold">Markt & Economie</h4>
-                            <div className="space-y-1">
+                            <h4 className="font-semibold flex items-center gap-2">
+                                Rendementen
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
+                                        <TooltipContent className="max-w-xs">
+                                            De verdeling is gebaseerd op uw instellingen in ronde 1 ({protectionRatio * 100}% bescherming, {excessRatio * 100}% overrendement).
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </h4>
+                            <div className="space-y-2">
                                 {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                                    <div key={asset} className="flex justify-between">
-                                        <span className="text-muted-foreground">Rendement {asset}</span>
-                                        <span className="font-medium">{(value * 100).toFixed(2)}%</span>
+                                    <div key={asset} className="p-2 border rounded-md bg-muted/20">
+                                        <div className="flex justify-between font-medium mb-1 border-b pb-1">
+                                            <span>{asset.charAt(0).toUpperCase() + asset.slice(1)}</span>
+                                            <span>{(value * 100).toFixed(2)}%</span>
+                                        </div>
+                                        <div className="flex justify-between text-[10px] text-muted-foreground">
+                                            <span>Bescherming ({(value * protectionRatio * 100).toFixed(2)}%)</span>
+                                            <span>Overrendement ({(value * excessRatio * 100).toFixed(2)}%)</span>
+                                        </div>
                                     </div>
                                 ))}
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Renteverandering</span>
+                                <div className="flex justify-between pt-2">
+                                    <span className="text-muted-foreground italic">Renteverandering</span>
                                     <span className="font-medium">{(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%</span>
                                 </div>
                             </div>
-                            <p className="text-muted-foreground pt-2">{scenario.marketConditions.generalMarketDevelopments}</p>
+                            <p className="text-muted-foreground pt-2 text-xs leading-relaxed">{scenario.marketConditions.generalMarketDevelopments}</p>
                         </div>
                         <div className="space-y-4">
                             <h4 className="font-semibold">Financiën & Populatie</h4>

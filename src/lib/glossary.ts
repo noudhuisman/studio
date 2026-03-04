@@ -22,5 +22,9 @@ export const GLOSSARY: Record<string, { title: string; definition: string }> = {
     Risicohouding: {
         title: 'Analyse Risicohouding',
         definition: 'Een onderzoek naar de mate waarin deelnemers bereid zijn beleggingsrisico te nemen in ruil voor de kans op een hoger pensioen. De uitkomst is cruciale input voor het vaststellen van het beleggingsbeleid.'
+    },
+    Rendementverdeling: {
+        title: 'Rendementverdeling',
+        definition: 'Bepaalt hoe het totale rendement wordt verdeeld:\n\n- Beschermingsrendement: Bedoeld om de pensioenuitkering te beschermen tegen renteschommelingen.\n- Overrendement: Het rendement bovenop de bescherming, vaak gebruikt voor indexatie (verhoging van pensioenen).'
     }
 };

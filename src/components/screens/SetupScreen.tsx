@@ -28,6 +28,7 @@ const formSchema = z.object({
     pensioenDoelstelling: z.enum(['voorzichtig', 'neutraal', 'ambitieus'], { required_error: "Kies een doelstelling." }),
     langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak voor langlevenrisico." }),
     schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak voor schommelingen." }),
+    beschermingsRendementPercentage: z.number().min(0).max(100),
   }),
   risicoBeleid: z.object({
     jongeren: z.enum(['zeer defensief', 'defensief', 'neutraal', 'offensief', 'zeer offensief'], { required_error: "Kies een risicoprofiel." }),
@@ -52,6 +53,12 @@ export default function SetupScreen() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      financieleOpzet: {
+        premie: 18,
+        beschermingsRendementPercentage: 50,
+      }
+    }
   });
 
   useEffect(() => {
@@ -79,6 +86,7 @@ export default function SetupScreen() {
         pensioenDoelstelling: 'neutraal',
         langlevenRisico: 'collectief',
         schommelingen: 'gespreid',
+        beschermingsRendementPercentage: 60,
       },
       risicoBeleid: {
         jongeren: 'offensief',
@@ -211,6 +219,36 @@ export default function SetupScreen() {
                       </FormItem>
                     )}
                   />
+                  
+                  <FormField
+                    control={form.control}
+                    name="financieleOpzet.beschermingsRendementPercentage"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <JargonBuster term={GLOSSARY.Rendementverdeling.title} definition={GLOSSARY.Rendementverdeling.definition}>
+                          <FormLabel className="text-base font-semibold">Verdeling Totaalrendement</FormLabel>
+                        </JargonBuster>
+                        <div className="flex items-center justify-between text-xs font-semibold mb-1">
+                            <span className="text-primary">Bescherming: {field.value}%</span>
+                            <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
+                        </div>
+                        <FormControl>
+                          <Slider
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={[field.value || 50]}
+                            onValueChange={(value) => field.onChange(value[0])}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Bepaal hoeveel van het rendement wordt gebruikt voor bescherming van de uitkering (stabiliteit) versus overrendement (potentieel voor indexatie).
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
                   <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
                      <FormItem className="space-y-3">
                       <JargonBuster term={GLOSSARY.Pensioendoelstelling.title} definition={GLOSSARY.Pensioendoelstelling.definition}>

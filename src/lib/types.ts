@@ -6,6 +6,7 @@ export type FinancieleOpzet = {
   pensioenDoelstelling: 'voorzichtig' | 'neutraal' | 'ambitieus';
   langlevenRisico: 'collectief' | 'individueel';
   schommelingen: 'gespreid' | 'individueel';
+  beschermingsRendementPercentage: number;
 };
 
 export type RisicoBeleid = {
