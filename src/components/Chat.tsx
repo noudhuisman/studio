@@ -11,6 +11,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, Send, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function Chat({ onClose }: { onClose?: () => void }) {
   const { gameState } = useGame();
@@ -28,7 +30,6 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
 
   const { data: messages } = useCollection(chatRef);
 
-  // Improved scroll logic: scroll to bottom when messages change
   useEffect(() => {
     if (scrollRef.current) {
       const scrollContainer = scrollRef.current.closest('[data-radix-scroll-area-viewport]');
@@ -43,16 +44,24 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageInput.trim() || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;
+    if (!messageInput.trim() || !gameState.user || !gameState.teamId || !gameState.gameSessionId || !db) return;
 
     const chatCol = collection(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId, 'chatMessages');
-    addDoc(chatCol, {
+    const msgData = {
       senderId: gameState.user.uid,
       senderName: gameState.user.displayName || 'Anoniem',
       content: messageInput.trim(),
       timestamp: serverTimestamp(),
       roundNumber: gameState.round,
       gameSessionTeamMembers: { [gameState.user.uid]: true }
+    };
+
+    addDoc(chatCol, msgData).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: chatCol.path,
+        operation: 'create',
+        requestResourceData: msgData
+      }));
     });
 
     setMessageInput('');

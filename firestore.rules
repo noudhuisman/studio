@@ -1,24 +1,10 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * PROTOTYPE RULES
-     * In deze simulatie-omgeving staan we alle lees- en schrijfacties toe 
-     * voor ingelogde gebruikers om soepele samenwerking te garanderen.
-     */
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
     match /{document=**} {
-      allow read, write: if isSignedIn();
+      allow read, write: if request.auth != null;
     }
 
-    // --- Collection Group Rules for Leaderboard ---
-    // Deze blijft specifiek voor publieke toegang tot afgeronde scores
     match /{path=**}/gameSessions/{sessionId} {
       allow list: if resource.data.status in ['Completed', 'GameOver'];
     }
