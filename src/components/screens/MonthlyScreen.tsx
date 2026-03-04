@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -20,6 +19,8 @@ import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landm
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
+import { JargonBuster } from '../ui/jargon';
+import { GLOSSARY } from '@/lib/glossary';
 
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
@@ -271,7 +272,9 @@ export default function MonthlyScreen() {
                         <CardHeader className="bg-primary/10">
                             <div className="flex items-center gap-2 text-primary">
                                 <Calculator className="h-5 w-5" />
-                                <CardTitle className="text-base font-bold">Verdeling Totaalrendement</CardTitle>
+                                <JargonBuster term={GLOSSARY.Rendementverdeling.title} definition={GLOSSARY.Rendementverdeling.definition}>
+                                    <CardTitle className="text-base font-bold">Verdeling Totaalrendement</CardTitle>
+                                </JargonBuster>
                             </div>
                         </CardHeader>
                         <CardContent className="pt-6 space-y-6">
@@ -288,11 +291,15 @@ export default function MonthlyScreen() {
                             </div>
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
-                                    <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
+                                    <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
+                                        <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
+                                    </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
                                 </div>
                                 <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
-                                    <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                    <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
+                                        <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                    </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
                                 </div>
                             </div>

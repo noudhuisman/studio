@@ -25,6 +25,14 @@ export const GLOSSARY: Record<string, { title: string; definition: string }> = {
     },
     Rendementverdeling: {
         title: 'Rendementverdeling',
-        definition: 'Bepaalt hoe het totale rendement wordt verdeeld:\n\n- Beschermingsrendement: Bedoeld om de pensioenuitkering te beschermen tegen renteschommelingen.\n- Overrendement: Het rendement bovenop de bescherming, vaak gebruikt voor indexatie (verhoging van pensioenen).'
+        definition: 'Bepaalt hoe het totale rendement wordt verdeeld tussen bescherming van de uitkering en het opbouwen van extra vermogen voor verhogingen.'
+    },
+    Beschermingsrendement: {
+        title: 'Beschermingsrendement',
+        definition: 'Dit deel van het rendement wordt gereserveerd om de pensioenuitkering te beschermen tegen schommelingen in de marktrente. Het zorgt voor een stabielere uitkering, ongeacht de economische wind.'
+    },
+    Overrendement: {
+        title: 'Overrendement',
+        definition: 'Dit is het rendement dat behaald wordt bovenop het beschermingsrendement. Dit gedeelte kan door het fonds worden gebruikt voor indexatie (het verhogen van de pensioenen) of om extra buffers op te bouwen.'
     }
 };

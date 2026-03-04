@@ -258,8 +258,12 @@ export default function SetupScreen() {
                           <FormLabel className="text-base font-semibold">Verdeling Totaalrendement</FormLabel>
                         </JargonBuster>
                         <div className="flex items-center justify-between text-xs font-semibold mb-1">
-                            <span className="text-primary">Bescherming: {field.value}%</span>
-                            <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
+                            <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
+                                <span className="text-primary">Bescherming: {field.value}%</span>
+                            </JargonBuster>
+                            <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
+                                <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
+                            </JargonBuster>
                         </div>
                         <FormControl>
                           <Slider
@@ -329,7 +333,7 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                    <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' anderen niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
+                                    <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' others niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
                                 </div>
                            </FormItem>
                         </RadioGroup>

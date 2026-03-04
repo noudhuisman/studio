@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useMemo } from 'react';
@@ -11,6 +10,8 @@ import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Calculator, TrendingUp, ShieldAlert } from 'lucide-react';
 import ConsensusControl from '../ConsensusControl';
+import { JargonBuster } from '../ui/jargon';
+import { GLOSSARY } from '@/lib/glossary';
 
 export default function YearClosingScreen() {
     const { gameState, addHistoryEvent, advanceRound, updatePendingDecision } = useGame();
@@ -66,7 +67,9 @@ export default function YearClosingScreen() {
 
                 <Alert className="border-accent/50 bg-accent/5">
                     <TrendingUp className="h-4 w-4 text-accent" />
-                    <AlertTitle>Overrendement vs. Bescherming</AlertTitle>
+                    <JargonBuster term="Overrendement vs. Bescherming" definition={`${GLOSSARY.Overrendement.definition}\n\n${GLOSSARY.Beschermingsrendement.definition}`}>
+                        <AlertTitle>Overrendement vs. Bescherming</AlertTitle>
+                    </JargonBuster>
                     <AlertDescription>
                         Uw initiële keuze voor {protectionRatio * 100}% bescherming heeft invloed op de stabiliteit. 
                         De overige {(1-protectionRatio)*100}% is gebruikt voor de opbouw van indexatieruimte.
