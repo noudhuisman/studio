@@ -1,12 +1,13 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
 import { AlertTriangle } from 'lucide-react';
 import { Checkbox } from '../ui/checkbox';
+import ConsensusControl from '../ConsensusControl';
 
 const crisisDecisionOptions = [
     {
@@ -33,78 +34,69 @@ const crisisDecisionOptions = [
 
 
 export default function CrisisScreen() {
-    const { addHistoryEvent, advanceRound } = useGame();
-    const [decisions, setDecisions] = useState<string[]>([]);
+    const { addHistoryEvent, advanceRound, updatePendingDecision, gameState } = useGame();
+    const currentDecisions = (gameState.pendingDecision as string[]) || [];
 
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
-        setDecisions(prev => {
-            if (checked) {
-                return [...prev, optionTitle];
-            } else {
-                return prev.filter(item => item !== optionTitle);
-            }
-        });
+        const newDecisions = checked
+            ? [...currentDecisions, optionTitle]
+            : currentDecisions.filter(item => item !== optionTitle);
+        updatePendingDecision(newDecisions);
     };
 
     const handleConfirm = () => {
-        if (decisions.length === 0) return;
+        if (currentDecisions.length === 0) return;
         addHistoryEvent({
             title: `Crisisbesluit: Invasie Groenland`,
-            description: decisions.join('; '),
+            description: currentDecisions.join('; '),
             type: 'decision'
         });
         advanceRound();
     }
 
     return (
-        <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+        <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto py-12">
             <div className="w-full max-w-3xl space-y-6">
-                <Card className="border-destructive border-2 animate-urgent-glow">
-                    <CardHeader>
+                <Card className="border-destructive border-2 animate-urgent-glow shadow-xl">
+                    <CardHeader className="bg-destructive/5">
                         <div className="flex items-start gap-4">
                             <AlertTriangle className="h-12 w-12 text-destructive mt-1 animate-pulse" />
                             <div>
                                 <CardTitle className="text-xl font-bold text-destructive">WERELDNIEUWS: CRISIS!</CardTitle>
-                                <CardDescription>Trump valt Groenland binnen. De beurzen reageren extreem negatief en er heerst grote onrust onder deelnemers.</CardDescription>
+                                <CardDescription className="text-foreground font-medium">Trump valt Groenland binnen. De beurzen reageren extreem negatief en er heerst grote onrust onder deelnemers.</CardDescription>
                             </div>
                         </div>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">De financiële markten zijn in chaos. Aandelen kelderen wereldwijd. Deelnemers en werkgevers zijn in paniek en bellen massaal naar het fonds. De media richt zijn pijlen op de pensioensector. Als bestuur moet u per direct een ad-hocbesluit nemen over de communicatiestrategie.</p>
+                    <CardContent className="pt-6">
+                        <p className="text-muted-foreground leading-relaxed">De financiële markten zijn in chaos. Aandelen kelderen wereldwijd. Deelnemers en werkgevers zijn in paniek en bellen massaal naar het fonds. De media richt zijn pijlen op de pensioensector. Als bestuur moet u per direct een ad-hocbesluit nemen over de communicatiestrategie.</p>
                     </CardContent>
                 </Card>
 
                 <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Uw Ad-Hoc Besluit</h3>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base font-semibold">Crisiscommunicatie Actieplan</CardTitle>
+                    <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3 px-1">Uw Gezamenlijke Ad-Hoc Besluit</h3>
+                    <Card className="shadow-lg border-2 border-primary/10">
+                        <CardHeader className="bg-muted/30 border-b">
+                            <CardTitle className="text-base font-bold">Crisiscommunicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak (meerdere opties mogelijk).</CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            <div className="space-y-3">
-                                {crisisDecisionOptions.map((option, index) => (
-                                    <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
-                                        <Checkbox
-                                            id={`option-${index}`}
-                                            onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
-                                            checked={decisions.includes(option.title)}
-                                        />
-                                        <div className="flex flex-col gap-1.5">
-                                            <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
-                                            <p className="text-sm text-muted-foreground">{option.description}</p>
-                                        </div>
+                        <CardContent className="pt-6 space-y-3">
+                            {crisisDecisionOptions.map((option, index) => (
+                                <div key={index} className="flex items-start space-x-3 rounded-md border-2 p-4 transition-all hover:bg-accent/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary shadow-sm">
+                                    <Checkbox
+                                        id={`option-${index}`}
+                                        onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
+                                        checked={currentDecisions.includes(option.title)}
+                                    />
+                                    <div className="flex flex-col gap-1.5 min-w-0">
+                                        <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer text-sm">{option.title}</Label>
+                                        <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                            ))}
+                            
+                            <ConsensusControl onAllApproved={handleConfirm} disabled={currentDecisions.length === 0} />
                         </CardContent>
                     </Card>
-                </div>
-
-                <div className="flex justify-end">
-                    <Button onClick={handleConfirm} disabled={decisions.length === 0}>
-                        Ad-hoc Besluit Vastleggen & Doorgaan
-                    </Button>
                 </div>
             </div>
         </div>

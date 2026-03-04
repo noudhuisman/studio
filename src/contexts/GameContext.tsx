@@ -7,7 +7,7 @@ import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
 import { useFirestore, useUser, useAuth } from '@/firebase';
-import { doc, onSnapshot, updateDoc, setDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { notifyTeamOfNewRoundAction } from '@/app/actions';
 
 interface GameContextType {
@@ -28,7 +28,6 @@ interface GameContextType {
   setUser: (user: User | null) => void;
   setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
-  // Session Sync
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
 }
@@ -42,7 +41,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const auth = useAuth();
   const lastNotifiedRound = useRef<number>(0);
 
-  // Sync user from Firebase Provider
   useEffect(() => {
     if (firebaseUser) {
         setGameState(prev => ({ ...prev, user: firebaseUser }));
@@ -51,7 +49,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [firebaseUser]);
 
-  // Initial hydration from localStorage
   useEffect(() => {
     const savedTeamId = localStorage.getItem('pm_teamId');
     const savedTeamName = localStorage.getItem('pm_teamName');
@@ -69,11 +66,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  // Sync with Firestore GameSession
   useEffect(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
 
-    // Persist current session info to survive reloads
     localStorage.setItem('pm_teamId', gameState.teamId);
     if (gameState.teamName) localStorage.setItem('pm_teamName', gameState.teamName);
     if (gameState.scenarioMode) localStorage.setItem('pm_scenarioMode', gameState.scenarioMode);
@@ -88,11 +83,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           round: data.currentRoundNumber || prev.round,
           pendingDecision: data.pendingDecision || null,
           approvals: data.approvals || {},
+          fundSettings: data.fundSettings || prev.fundSettings,
+          status: data.status || prev.status
         }));
       }
     });
 
-    // Also sync team members/profiles
     const teamRef = doc(db, 'teams', gameState.teamId);
     const unsubscribeTeam = onSnapshot(teamRef, (snapshot) => {
         if (snapshot.exists()) {
@@ -111,7 +107,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  // Notify on new round
   useEffect(() => {
     if (gameState.round > 1 && gameState.round <= MAX_ROUNDS && gameState.round !== lastNotifiedRound.current) {
         const emails = Object.values(gameState.memberProfiles || {}).map(p => p.email);
@@ -148,7 +143,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
         pendingDecision: decision,
-        approvals: {} // Reset approvals on change
+        approvals: {} 
     });
   };
 
@@ -240,7 +235,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    const isLastAction = gameState.round === MAX_ROUNDS; // Ronde 14 afgerond
+    const isLastAction = gameState.round === MAX_ROUNDS; 
     const nextRound = isLastAction ? 15 : gameState.round + 1;
     
     const updateData: any = { 
@@ -324,7 +319,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
   const resetGame = () => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) {
-        // Just clear local state if no session active
         localStorage.removeItem('pm_teamId');
         localStorage.removeItem('pm_teamName');
         localStorage.removeItem('pm_scenarioMode');
@@ -335,7 +329,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, { currentRoundNumber: 0, approvals: {}, pendingDecision: null, status: 'Lobby' });
     
-    // Clear localStorage
     localStorage.removeItem('pm_teamId');
     localStorage.removeItem('pm_teamName');
     localStorage.removeItem('pm_scenarioMode');

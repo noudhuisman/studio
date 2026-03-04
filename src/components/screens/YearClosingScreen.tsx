@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useMemo } from 'react';
@@ -9,27 +10,30 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Calculator, TrendingUp, ShieldAlert } from 'lucide-react';
+import ConsensusControl from '../ConsensusControl';
 
 export default function YearClosingScreen() {
-    const { gameState, addHistoryEvent, advanceRound } = useGame();
-    const [indexationChoice, setIndexationChoice] = useState<string>("");
+    const { gameState, addHistoryEvent, advanceRound, updatePendingDecision } = useGame();
 
     // Calculate indexation space based on financial status and settings
     const lastReport = gameState.monthlyReports[gameState.monthlyReports.length - 1];
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     
-    // Simplified logic: indexation space is higher if overrendement is high and assets > 4500
     const indexationSpace = useMemo(() => {
         if (!lastReport) return 0;
         const baseSpace = (lastReport.financialMetrics.totalPensionAssets - 4400) / 100;
-        const setupBonus = (1 - protectionRatio) * 2; // More overrendement = more potential for high indexation
+        const setupBonus = (1 - protectionRatio) * 2; 
         return Math.max(0, Math.min(4, baseSpace + setupBonus));
     }, [lastReport, protectionRatio]);
+
+    const handleChoiceChange = (val: string) => {
+        updatePendingDecision(val);
+    };
 
     const handleConfirm = () => {
         addHistoryEvent({
             title: `Jaarafsluiting: Indexatiebesluit`,
-            description: `Besluit: ${indexationChoice}. Beschikbare ruimte was ${indexationSpace.toFixed(2)}%.`,
+            description: `Besluit: ${gameState.pendingDecision}. Beschikbare ruimte was ${indexationSpace.toFixed(2)}%.`,
             type: 'decision'
         });
         advanceRound();
@@ -74,8 +78,8 @@ export default function YearClosingScreen() {
                         <CardTitle className="text-lg">Indexatiebesluit</CardTitle>
                         <CardDescription>Hoeveel indexatie (verhoging van pensioenen) kent u toe aan de deelnemers?</CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <RadioGroup onValueChange={setIndexationChoice} className="space-y-3">
+                    <CardContent className="space-y-6">
+                        <RadioGroup onValueChange={handleChoiceChange} value={gameState.pendingDecision || ""} className="space-y-3">
                             <div className="flex items-start space-x-3 rounded-md border p-4 hover:bg-muted/50 transition-colors">
                                 <RadioGroupItem value="Geen indexatie" id="idx-none" />
                                 <div className="grid gap-1.5 leading-none">
@@ -105,14 +109,13 @@ export default function YearClosingScreen() {
                                 <span>Er is momenteel onvoldoende ruimte voor indexatie.</span>
                             </div>
                         )}
+
+                        <ConsensusControl 
+                            onAllApproved={handleConfirm} 
+                            disabled={!gameState.pendingDecision} 
+                        />
                     </CardContent>
                 </Card>
-
-                <div className="flex justify-end pt-4">
-                    <Button onClick={handleConfirm} disabled={!indexationChoice} size="lg">
-                        Jaar Afsluiten & Resultaat Bekijken
-                    </Button>
-                </div>
             </div>
         </GameLayout>
     );

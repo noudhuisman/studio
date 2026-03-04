@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -21,17 +22,17 @@ import { ThumbsDown, ThumbsUp, ShieldAlert } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import ConsensusControl from "../ConsensusControl";
 
 
 const formSchema = z.object({
   answer: z.string().min(1, "Een antwoord is vereist."),
 });
 
-// Type assertion for the imported JSON
 const answerMap: Record<string, string[]> = predefinedAnswers;
 
 export default function RegulatoryScreen() {
-  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal } = useGame();
+  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
@@ -47,13 +48,32 @@ export default function RegulatoryScreen() {
 
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
 
+  // Sync with team
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+        if (value.answer !== gameState.pendingDecision) {
+            updatePendingDecision(value.answer);
+        }
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch, updatePendingDecision, gameState.pendingDecision]);
+
+  useEffect(() => {
+    if (gameState.pendingDecision && typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== form.getValues('answer')) {
+        form.setValue('answer', gameState.pendingDecision);
+        if (predefinedAnswerOptions) {
+            setSelectedAnswers(gameState.pendingDecision.split('; '));
+        }
+    }
+  }, [gameState.pendingDecision, form, predefinedAnswerOptions]);
+
   const handleCheckboxChange = (option: string, checked: boolean) => {
     const newSelectedAnswers = checked
         ? [...selectedAnswers, option]
         : selectedAnswers.filter(item => item !== option);
     setSelectedAnswers(newSelectedAnswers);
     form.setValue('answer', newSelectedAnswers.join('; '));
-    form.trigger('answer'); // Manually trigger validation
+    form.trigger('answer');
   }
 
   const resetLocalState = () => {
@@ -101,7 +121,7 @@ export default function RegulatoryScreen() {
   }
 
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function handleConsensusReached() {
     if (!question) return;
 
     const context = buildGameContext();
@@ -111,7 +131,7 @@ export default function RegulatoryScreen() {
     }
 
     setIsEvaluating(true);
-    const result = await evaluateAnswerAction(question.body, context, question.question, values.answer);
+    const result = await evaluateAnswerAction(question.body, context, question.question, form.getValues('answer'));
     setIsEvaluating(false);
 
     if (result.success && result.data) {
@@ -131,22 +151,28 @@ export default function RegulatoryScreen() {
   if (evaluation) {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-2xl text-center">
+             <Card className="w-full max-w-2xl text-center shadow-2xl">
                 <CardHeader className="items-center">
                      <div className={`p-4 rounded-full mb-4 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
                         {evaluation.isSatisfactory ? <ThumbsUp size={48} /> : <ThumbsDown size={48} />}
                     </div>
                     <CardTitle className="font-semibold text-2xl">Beoordeling van de Toezichthouder</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 text-left">
-                        <AlertTitle>{evaluation.isSatisfactory ? "Antwoord is Voldoende" : "Antwoord is Onvoldoende"}</AlertTitle>
-                        <AlertDescription>
+                <CardContent className="space-y-6 text-left">
+                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2">
+                        <AlertTitle className="font-bold">{evaluation.isSatisfactory ? "Antwoord is Voldoende" : "Antwoord is Onvoldoende"}</AlertTitle>
+                        <AlertDescription className="mt-2 text-base leading-relaxed">
                             {evaluation.evaluationResult}
                         </AlertDescription>
                     </Alert>
-                    {!evaluation.isSatisfactory && <p className="text-sm text-destructive font-semibold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} aanwijzingen.</p>}
-                    <Button onClick={handleClose}>Terug naar het spel</Button>
+                    {!evaluation.isSatisfactory && (
+                        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                            <p className="text-sm text-destructive font-bold">U heeft nu {gameState.regulatoryStrikes} van de {3} aanwijzingen.</p>
+                        </div>
+                    )}
+                    <div className="flex justify-center pt-4">
+                        <Button size="lg" onClick={handleClose}>Terug naar het spel</Button>
+                    </div>
                 </CardContent>
              </Card>
         </div>
@@ -156,30 +182,30 @@ export default function RegulatoryScreen() {
   if (question) {
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-3xl flex flex-col max-h-[90vh]">
-                <CardHeader className="shrink-0">
+             <Card className="w-full max-w-3xl flex flex-col max-h-[90vh] shadow-2xl border-2 border-primary/20">
+                <CardHeader className="shrink-0 bg-primary/5 border-b">
                     <div className="flex items-start gap-4">
                         <ShieldAlert className="h-12 w-12 text-primary mt-1" />
                         <div>
                             <CardTitle className="text-xl font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
-                            <CardDescription className="text-base pt-2">{question.question}</CardDescription>
+                            <CardDescription className="text-base pt-2 font-medium text-foreground">{question.question}</CardDescription>
                         </div>
                     </div>
                 </CardHeader>
                 <Form {...form}>
-                    <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow min-h-0">
-                        <CardContent className="flex-grow overflow-y-auto pt-6">
+                    <form className="flex flex-col flex-grow min-h-0">
+                        <CardContent className="flex-grow overflow-y-auto pt-6 pb-0">
                            <FormField
                                 control={form.control}
                                 name="answer"
                                 render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="font-semibold">Uw Antwoord als Bestuur</FormLabel>
+                                    <FormLabel className="font-bold text-base">Uw Gezamenlijke Antwoord</FormLabel>
                                     <FormControl>
                                         {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
                                         <div className="space-y-3">
                                             {predefinedAnswerOptions.map((option, index) => (
-                                                <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-3 hover:bg-accent/50 transition-colors">
+                                                <FormItem key={index} className="flex items-start space-x-3 rounded-md border p-4 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                                     <FormControl>
                                                         <Checkbox
                                                             id={`option-${index}`}
@@ -187,14 +213,14 @@ export default function RegulatoryScreen() {
                                                             checked={selectedAnswers.includes(option)}
                                                         />
                                                     </FormControl>
-                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm cursor-pointer">{option}</FormLabel>
+                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-sm cursor-pointer leading-relaxed">{option}</FormLabel>
                                                 </FormItem>
                                             ))}
                                         </div>
                                         ) : (
                                             <Textarea
                                                 placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                rows={6}
+                                                className="min-h-[200px] text-base"
                                                 {...field}
                                             />
                                         )}
@@ -204,13 +230,11 @@ export default function RegulatoryScreen() {
                                 )}
                             />
                         </CardContent>
-                        <div className="p-6 border-t shrink-0">
-                            <div className="flex justify-end">
-                                 <Button type="submit" disabled={isEvaluating || !form.formState.isValid}>
-                                    {isEvaluating && <Loader className="mr-2 h-4 w-4" />}
-                                    Verstuur Antwoord
-                                </Button>
-                            </div>
+                        <div className="p-6 border-t bg-muted/10 shrink-0 mt-6">
+                            <ConsensusControl 
+                                onAllApproved={handleConsensusReached} 
+                                disabled={isEvaluating || !form.formState.isValid} 
+                            />
                         </div>
                     </form>
                 </Form>
