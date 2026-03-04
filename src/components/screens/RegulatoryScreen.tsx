@@ -36,48 +36,51 @@ export default function RegulatoryScreen() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
-  const isResettingLocal = useRef(false);
+  const isUpdatingFromSync = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { answer: "" },
+    defaultValues: { answer: gameState.pendingDecision || "" },
   });
 
   const question = gameState.activeRegulatoryQuestion;
   const evaluation = gameState.lastRegulatoryEvaluation;
-
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
 
-  // Sync with team
+  // 1. Sync FROM server to local form
   useEffect(() => {
-    const subscription = form.watch((value) => {
-        if (!isResettingLocal.current && value.answer !== gameState.pendingDecision) {
-            updatePendingDecision(value.answer);
-        }
-    });
-    return () => subscription.unsubscribe();
-  }, [form.watch, updatePendingDecision, gameState.pendingDecision]);
-
-  useEffect(() => {
-    if (gameState.pendingDecision && typeof gameState.pendingDecision === 'string') {
-        if (gameState.pendingDecision !== form.getValues('answer')) {
-            isResettingLocal.current = true;
+    if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
+        const currentVal = form.getValues('answer');
+        if (gameState.pendingDecision !== currentVal) {
+            isUpdatingFromSync.current = true;
             form.setValue('answer', gameState.pendingDecision);
             if (predefinedAnswerOptions) {
-                setSelectedAnswers(gameState.pendingDecision.split('; '));
+                setSelectedAnswers(gameState.pendingDecision ? gameState.pendingDecision.split('; ') : []);
             }
-            setTimeout(() => { isResettingLocal.current = false; }, 50);
+            setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
         }
     }
   }, [gameState.pendingDecision, form, predefinedAnswerOptions]);
 
+  // 2. Sync TO server from local changes (for free text)
+  const handleTextareaChange = (val: string) => {
+    form.setValue('answer', val);
+    if (!isUpdatingFromSync.current) {
+        updatePendingDecision(val);
+    }
+  };
+
   const handleCheckboxChange = (option: string, checked: boolean) => {
+    if (isUpdatingFromSync.current) return;
+
     const newSelectedAnswers = checked
         ? [...selectedAnswers, option]
         : selectedAnswers.filter(item => item !== option);
+    
     setSelectedAnswers(newSelectedAnswers);
-    form.setValue('answer', newSelectedAnswers.join('; '));
-    form.trigger('answer');
+    const answerString = newSelectedAnswers.join('; ');
+    form.setValue('answer', answerString);
+    updatePendingDecision(answerString);
   }
 
   const resetLocalState = () => {
@@ -233,6 +236,7 @@ export default function RegulatoryScreen() {
                                                 placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
                                                 className="flex-grow min-h-[300px] text-sm resize-none"
                                                 {...field}
+                                                onChange={(e) => handleTextareaChange(e.target.value)}
                                             />
                                         )}
                                     </FormControl>

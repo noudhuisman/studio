@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -51,7 +52,7 @@ export default function SetupScreen() {
   const [activeTab, setActiveTab] = useState("financieel");
   const [showIntro, setShowIntro] = useState(true);
   const { toast } = useToast();
-  const isResettingForm = useRef(false);
+  const isUpdatingFromSync = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -64,29 +65,34 @@ export default function SetupScreen() {
     }
   });
 
-  // Watch for changes to sync with team
-  useEffect(() => {
-    const subscription = form.watch((value) => {
-        if (!isResettingForm.current) {
-            updatePendingDecision(value);
-        }
-    });
-    return () => subscription.unsubscribe();
-  }, [form.watch, updatePendingDecision]);
-
-  // Sync state from other team members
+  // 1. Sync FROM server to local form (only if different)
   useEffect(() => {
     if (gameState.pendingDecision) {
         const currentValsStr = JSON.stringify(form.getValues());
         const remoteValsStr = JSON.stringify(gameState.pendingDecision);
         
         if (currentValsStr !== remoteValsStr) {
-            isResettingForm.current = true;
+            isUpdatingFromSync.current = true;
             form.reset(gameState.pendingDecision);
-            setTimeout(() => { isResettingForm.current = false; }, 50);
+            setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
         }
     }
   }, [gameState.pendingDecision, form]);
+
+  // 2. Sync TO server when form values change locally
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+        if (!isUpdatingFromSync.current) {
+            // We use JSON.stringify to avoid unnecessary database hits
+            const currentGlobal = JSON.stringify(gameState.pendingDecision);
+            const currentLocal = JSON.stringify(value);
+            if (currentGlobal !== currentLocal) {
+                updatePendingDecision(value);
+            }
+        }
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch, updatePendingDecision, gameState.pendingDecision]);
 
   useEffect(() => {
     async function fetchReport() {
@@ -126,8 +132,11 @@ export default function SetupScreen() {
         personalisatie: 'basis' as const,
       },
     };
+    isUpdatingFromSync.current = true;
     form.reset(suggested);
     updatePendingDecision(suggested);
+    setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
+    
     toast({
       title: "Voorstel geladen",
       description: "Een gebalanceerd voorstel is voor u ingevuld. U kunt dit nog naar wens aanpassen."

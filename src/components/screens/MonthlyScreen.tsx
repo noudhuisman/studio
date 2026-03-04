@@ -352,13 +352,13 @@ export default function MonthlyScreen() {
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
                                     <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
-                                        <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
+                                        <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({(protectionRatio * 100).toFixed(0)}%)</span>
                                     </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
                                 </div>
                                 <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
                                     <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
-                                        <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                        <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({(excessRatio * 100).toFixed(0)}%)</span>
                                     </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
                                 </div>
