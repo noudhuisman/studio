@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -10,9 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut } from 'lucide-react';
+import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut, Wrench } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScenarioMode } from '@/lib/types';
+import Link from 'next/link';
 
 export default function TeamScreen() {
   const { gameState, setTeam, setGameSession, resetGame, logout } = useGame();
@@ -200,10 +200,18 @@ export default function TeamScreen() {
           <Users className="h-5 w-5 text-primary" />
           <span className="font-bold text-lg">Pensioenfonds Sim</span>
         </div>
-        <Button variant="ghost" size="sm" onClick={handleLogout}>
-          <LogOut className="h-4 w-4 mr-2" />
-          Uitloggen
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/admin">
+              <Wrench className="h-4 w-4 mr-2" />
+              Editor
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleLogout}>
+            <LogOut className="h-4 w-4 mr-2" />
+            Uitloggen
+          </Button>
+        </div>
       </header>
 
       <div className="flex-1 flex items-center justify-center p-4 py-12">

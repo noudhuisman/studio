@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -11,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CookieLogo } from '@/components/CookieLogo';
+import { Wrench } from 'lucide-react';
+import Link from 'next/link';
 
 export default function AuthScreen() {
   const { setUser } = useGame();
@@ -47,7 +48,15 @@ export default function AuthScreen() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-svh bg-background p-4">
+    <div className="flex items-center justify-center min-h-svh bg-background p-4 relative">
+      <div className="absolute top-4 right-4">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/admin">
+            <Wrench className="h-4 w-4 mr-2" />
+            Editor
+          </Link>
+        </Button>
+      </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
