@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -56,6 +55,7 @@ export default function SetupScreen() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    mode: "onChange",
     defaultValues: gameState.pendingDecision || {
       financieleOpzet: {
         premie: 18,
@@ -322,7 +322,7 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                    <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
+                                    <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bei een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -534,7 +534,10 @@ export default function SetupScreen() {
                             </FormItem>
                         )}/>
                         
-                        <ConsensusControl onAllApproved={onAllApproved} disabled={!form.formState.isValid} />
+                        <ConsensusControl 
+                            onAllApproved={onAllApproved} 
+                            disabled={!form.formState.isValid} 
+                        />
                     </CardContent>
                  </Card>
             </TabsContent>

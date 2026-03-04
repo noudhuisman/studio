@@ -28,9 +28,16 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
 
   const { data: messages } = useCollection(chatRef);
 
+  // Improved scroll logic: scroll to bottom when messages change
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+      const scrollContainer = scrollRef.current.closest('[data-radix-scroll-area-viewport]');
+      if (scrollContainer) {
+        scrollContainer.scrollTo({
+          top: scrollContainer.scrollHeight,
+          behavior: 'smooth'
+        });
+      }
     }
   }, [messages]);
 
@@ -45,15 +52,15 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
       content: messageInput.trim(),
       timestamp: serverTimestamp(),
       roundNumber: gameState.round,
-      gameSessionTeamMembers: { [gameState.user.uid]: true } // Match rules requirement
+      gameSessionTeamMembers: { [gameState.user.uid]: true }
     });
 
     setMessageInput('');
   };
 
   return (
-    <Card className="flex flex-col h-full border-l rounded-none shadow-xl bg-background">
-      <CardHeader className="p-4 border-b flex flex-row items-center justify-between shrink-0">
+    <Card className="flex flex-col h-full border-l rounded-none shadow-xl bg-background overflow-hidden">
+      <CardHeader className="p-4 border-b flex flex-row items-center justify-between shrink-0 bg-card">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-5 w-5 text-primary" />
           <CardTitle className="text-base">Team Chat</CardTitle>
@@ -64,15 +71,18 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
           </Button>
         )}
       </CardHeader>
-      <CardContent className="flex-1 overflow-hidden p-0 flex flex-col">
-        <ScrollArea className="flex-1 p-4">
-          <div className="space-y-4">
+      <CardContent className="flex-1 overflow-hidden p-0 flex flex-col relative">
+        <ScrollArea className="flex-1">
+          <div className="p-4 space-y-4">
             {messages?.map((msg, idx) => {
               const isMe = msg.senderId === gameState.user?.uid;
+              const isSenderChair = msg.senderId === gameState.chairpersonId;
               return (
                 <div key={idx} className={cn("flex flex-col gap-1", isMe ? "items-end" : "items-start")}>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{msg.senderName}</span>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                      {msg.senderName} {isSenderChair && "(VZ)"}
+                    </span>
                     <span className="text-[10px] text-muted-foreground">
                        {msg.timestamp?.toDate ? format(msg.timestamp.toDate(), 'HH:mm') : '...'}
                     </span>
@@ -87,7 +97,7 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
                 </div>
               );
             })}
-            <div ref={scrollRef} />
+            <div ref={scrollRef} className="h-px" />
           </div>
         </ScrollArea>
         <form onSubmit={handleSendMessage} className="p-4 border-t flex gap-2 shrink-0 bg-muted/30">
@@ -96,6 +106,7 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
             onChange={(e) => setMessageInput(e.target.value)}
             placeholder="Typ een bericht..."
             className="rounded-full bg-background"
+            autoComplete="off"
           />
           <Button type="submit" size="icon" className="rounded-full shrink-0" disabled={!messageInput.trim()}>
             <Send className="h-4 w-4" />

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -106,7 +105,7 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 {isChairperson ? (
                     <div className="space-y-1">
                         <p className="text-center text-xs font-medium text-amber-600">
-                            Als voorzitter heeft u de regie. Klik hierboven om het besluit definitief te maken.
+                            Als voorzitter (VZ) heeft u de regie. Klik hierboven om het besluit definitief te maken.
                         </p>
                         {disabled && (
                             <p className="text-center text-[10px] text-destructive font-semibold">
@@ -116,7 +115,7 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                     </div>
                 ) : (
                     <p className="text-center text-xs font-medium text-muted-foreground animate-pulse">
-                        Wacht op de voorzitter om deze ronde af te sluiten...
+                        Wacht op de voorzitter (VZ) om deze ronde af te sluiten...
                     </p>
                 )}
             </div>
