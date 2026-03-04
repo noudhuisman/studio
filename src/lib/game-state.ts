@@ -15,5 +15,6 @@ export const INITIAL_GAME_STATE: GameState = {
   roundScores: [],
 };
 
-export const MAX_ROUNDS = 13;
+export const MAX_ROUNDS = 14; // Setup (1) + 12 Months (2-13) + Year Closing (14)
 export const MAX_STRIKES = 3;
+export const DEFAULT_ROUND_DURATION_MINS = 5;

@@ -3,16 +3,16 @@
 import React from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home, MessageSquare } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound } = useGame();
+  const { gameState, setViewingRound, resetGame } = useGame();
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
@@ -24,7 +24,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     score: <Star className="w-4 h-4 text-amber-500" />
   };
 
-    // Calculate domain-specific sentiment
     const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
         const events = gameState.history.filter(e => e.regulator === name);
         let reputation = 100;
@@ -47,7 +46,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         if (round >= 2 && round <= gameState.round) {
             setViewingRound(round);
         } else if (round === 1) {
-            // Setup round is round 1
             setViewingRound(null);
         }
     };
@@ -146,6 +144,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             <span className="group-data-[collapsible=icon]:hidden">Autoriteiten</span>
                         </div>
                         <div className="group-data-[collapsible=icon]:hidden flex items-center gap-1.5">
+                             <TooltipProvider>
                              <Tooltip>
                                 <TooltipTrigger asChild><dnbSentiment.Icon className={`h-5 w-5 ${dnbSentiment.color}`} /></TooltipTrigger>
                                 <TooltipContent side="right">DNB Status (Strikes: {dnbSentiment.strikes})</TooltipContent>
@@ -154,6 +153,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                                 <TooltipTrigger asChild><afmSentiment.Icon className={`h-5 w-5 ${afmSentiment.color}`} /></TooltipTrigger>
                                 <TooltipContent side="right">AFM Status (Strikes: {afmSentiment.strikes})</TooltipContent>
                             </Tooltip>
+                            </TooltipProvider>
                         </div>
                     </Link>
                 </SidebarMenuButton>
@@ -167,10 +167,10 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Terug naar start">
+                <SidebarMenuButton asChild tooltip="Terug naar beginscherm" onClick={resetGame}>
                     <Link href="/">
                         <Home />
-                        <span className="group-data-[collapsible=icon]:hidden">Home (Spel)</span>
+                        <span className="group-data-[collapsible=icon]:hidden">Terug naar beginscherm</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -186,11 +186,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <p className="text-sm text-muted-foreground line-clamp-1">{subtitle}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 md:hidden">
-              <div className="text-right">
+          <div className="flex items-center gap-3">
+             <div className="md:hidden text-right">
                   <p className="text-xs font-semibold text-muted-foreground">Ronde</p>
                   <p className="font-bold text-base">{gameState.viewingRound ?? gameState.round}</p>
               </div>
+              <Button variant="ghost" size="icon" className="text-muted-foreground" title="Team Chat">
+                <MessageSquare className="h-5 w-5" />
+              </Button>
           </div>
         </header>
         <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">

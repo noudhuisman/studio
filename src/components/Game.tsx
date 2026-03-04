@@ -8,6 +8,7 @@ import FinalScreen from './screens/FinalScreen';
 import GameOverScreen from './screens/GameOverScreen';
 import RegulatoryScreen from './screens/RegulatoryScreen';
 import CrisisScreen from './screens/CrisisScreen';
+import YearClosingScreen from './screens/YearClosingScreen';
 
 export default function Game() {
   const { gameState } = useGame();
@@ -30,9 +31,12 @@ export default function Game() {
       return <MonthlyScreen />;
     }
     if (gameState.round === 14) {
-      return <FinalScreen />;
+      return <YearClosingScreen />;
     }
     if (gameState.round === 15) {
+      return <FinalScreen />;
+    }
+    if (gameState.round === 16) {
       return <GameOverScreen />;
     }
     return <StartScreen />;
