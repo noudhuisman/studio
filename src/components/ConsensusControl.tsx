@@ -54,7 +54,11 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
             </div>
 
             <Button 
-                onClick={toggleApproval}
+                type="button"
+                onClick={(e) => {
+                    e.preventDefault();
+                    toggleApproval();
+                }}
                 disabled={disabled}
                 variant={myApproval ? "default" : "outline"}
                 className={cn(
