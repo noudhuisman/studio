@@ -1,16 +1,15 @@
-
 "use client";
 
 import React, { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useFirestore } from '@/firebase';
-import { collection, doc, setDoc, query, where, getDocs } from 'firebase/firestore';
+import { collection, doc, setDoc, query, where, getDocs, updateDoc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Users, PlusCircle, LogIn } from 'lucide-react';
+import { Users, PlusCircle, LogIn, Loader2 } from 'lucide-react';
 
 export default function TeamScreen() {
   const { gameState, setTeam, setGameSession } = useGame();
@@ -21,18 +20,27 @@ export default function TeamScreen() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleCreateTeam = async () => {
-    if (!teamNameInput || !gameState.user) return;
+    if (!teamNameInput || !gameState.user || !db) return;
     setIsLoading(true);
     try {
-      const teamId = Math.random().toString(36).substring(7);
+      const teamId = Math.random().toString(36).substring(7).toUpperCase();
       const teamRef = doc(db, 'teams', teamId);
-      await setDoc(teamRef, {
+      
+      const teamData = {
         id: teamId,
         name: teamNameInput,
         ownerId: gameState.user.uid,
         invitedUserEmails: [],
-        members: { [gameState.user.uid]: true }
-      });
+        members: { [gameState.user.uid]: true },
+        memberProfiles: {
+          [gameState.user.uid]: {
+            displayName: gameState.user.displayName || 'Anoniem',
+            email: gameState.user.email
+          }
+        }
+      };
+
+      await setDoc(teamRef, teamData);
       
       const sessionId = 'session-' + Date.now();
       const sessionRef = doc(db, 'teams', teamId, 'gameSessions', sessionId);
@@ -44,9 +52,21 @@ export default function TeamScreen() {
         teamMembers: { [gameState.user.uid]: true }
       });
 
+      // Update user document
+      const userRef = doc(db, 'users', gameState.user.uid);
+      await setDoc(userRef, {
+        id: gameState.user.uid,
+        email: gameState.user.email,
+        displayName: gameState.user.displayName,
+        teamId: teamId
+      }, { merge: true });
+
       setTeam(teamId, teamNameInput);
       setGameSession(sessionId);
+      
+      toast({ title: "Team aangemaakt!", description: `Team ID: ${teamId}` });
     } catch (error: any) {
+      console.error(error);
       toast({ variant: "destructive", title: "Fout bij aanmaken team", description: error.message });
     } finally {
       setIsLoading(false);
@@ -54,27 +74,61 @@ export default function TeamScreen() {
   };
 
   const handleJoinTeam = async () => {
-    if (!joinTeamId || !gameState.user) return;
+    const cleanId = joinTeamId.trim().toUpperCase();
+    if (!cleanId || !gameState.user || !db) return;
     setIsLoading(true);
     try {
-      const teamRef = doc(db, 'teams', joinTeamId);
-      // In a real app we'd check if the user is invited or if it's open
-      // For this MVP, we'll just allow joining if ID is known
-      await setDoc(teamRef, { members: { [gameState.user.uid]: true } }, { merge: true });
+      const teamRef = doc(db, 'teams', cleanId);
+      const teamSnap = await getDoc(teamRef);
+
+      if (!teamSnap.exists()) {
+        throw new Error("Team niet gevonden. Controleer de code.");
+      }
+
+      const teamData = teamSnap.data();
+
+      // Join team
+      await setDoc(teamRef, { 
+        members: { [gameState.user.uid]: true },
+        memberProfiles: {
+          [gameState.user.uid]: {
+            displayName: gameState.user.displayName || 'Anoniem',
+            email: gameState.user.email
+          }
+        }
+      }, { merge: true });
       
+      // Update user document
+      const userRef = doc(db, 'users', gameState.user.uid);
+      await setDoc(userRef, {
+        id: gameState.user.uid,
+        email: gameState.user.email,
+        displayName: gameState.user.displayName,
+        teamId: cleanId
+      }, { merge: true });
+
       // Get the latest session
-      const sessionsRef = collection(db, 'teams', joinTeamId, 'gameSessions');
+      const sessionsRef = collection(db, 'teams', cleanId, 'gameSessions');
       const q = query(sessionsRef, where('status', '!=', 'Completed'));
       const snapshot = await getDocs(q);
       
       if (!snapshot.empty) {
         const sessionData = snapshot.docs[0].data();
-        setTeam(joinTeamId, 'Mijn Team'); // We could fetch actual name
+        
+        // Also add user to the active session members for rules
+        const sessionRef = doc(db, 'teams', cleanId, 'gameSessions', sessionData.id);
+        await setDoc(sessionRef, {
+            teamMembers: { [gameState.user.uid]: true }
+        }, { merge: true });
+
+        setTeam(cleanId, teamData.name);
         setGameSession(sessionData.id);
+        toast({ title: "Succesvol deelgenomen!", description: `Welkom bij team ${teamData.name}` });
       } else {
         toast({ title: "Geen actieve sessie gevonden", description: "Vraag de teamleider om een sessie te starten." });
       }
     } catch (error: any) {
+      console.error(error);
       toast({ variant: "destructive", title: "Fout bij deelnemen team", description: error.message });
     } finally {
       setIsLoading(false);
@@ -84,7 +138,7 @@ export default function TeamScreen() {
   return (
     <div className="flex items-center justify-center min-h-svh bg-background p-4">
       <div className="w-full max-w-2xl grid md:grid-cols-2 gap-6">
-        <Card>
+        <Card className="border-primary/20">
           <CardHeader>
             <Users className="h-8 w-8 text-primary mb-2" />
             <CardTitle>Nieuw Team</CardTitle>
@@ -93,10 +147,17 @@ export default function TeamScreen() {
           <CardContent className="space-y-4">
             <div className="space-y-1">
               <Label htmlFor="teamName">Teamnaam</Label>
-              <Input id="teamName" value={teamNameInput} onChange={(e) => setTeamNameInput(e.target.value)} placeholder="Bijv. De Koekenbakkers" />
+              <Input 
+                id="teamName" 
+                value={teamNameInput} 
+                onChange={(e) => setTeamNameInput(e.target.value)} 
+                placeholder="Bijv. De Koekenbakkers" 
+                disabled={isLoading}
+              />
             </div>
             <Button className="w-full" onClick={handleCreateTeam} disabled={isLoading || !teamNameInput}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Team Aanmaken
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />} 
+              Team Aanmaken
             </Button>
           </CardContent>
         </Card>
@@ -105,14 +166,22 @@ export default function TeamScreen() {
           <CardHeader>
             <LogIn className="h-8 w-8 text-secondary-foreground mb-2" />
             <CardTitle>Deelnemen</CardTitle>
-            <CardDescription>Word lid van een bestaand team via een team-ID.</CardDescription>
+            <CardDescription>Word lid van een bestaand team via een team-code.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1">
-              <Label htmlFor="joinTeamId">Team ID</Label>
-              <Input id="joinTeamId" value={joinTeamId} onChange={(e) => setJoinTeamId(e.target.value)} placeholder="Voer ID in..." />
+              <Label htmlFor="joinTeamId">Team Code</Label>
+              <Input 
+                id="joinTeamId" 
+                value={joinTeamId} 
+                onChange={(e) => setJoinTeamId(e.target.value)} 
+                placeholder="Voer code in (bijv. ABC12)" 
+                className="uppercase font-mono"
+                disabled={isLoading}
+              />
             </div>
             <Button variant="secondary" className="w-full" onClick={handleJoinTeam} disabled={isLoading || !joinTeamId}>
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
               Deelnemen aan Team
             </Button>
           </CardContent>

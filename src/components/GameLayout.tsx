@@ -1,10 +1,9 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home, MessageSquare, Timer, Users, Copy } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -13,12 +12,23 @@ import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, resetGame } = useGame();
+  const { gameState, setViewingRound } = useGame();
   const { toast } = useToast();
+  const db = useFirestore();
   const [showChat, setShowChat] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+
+  // Get team details for members list
+  const teamRef = useMemoFirebase(() => {
+    if (!db || !gameState.teamId) return null;
+    return doc(db, 'teams', gameState.teamId);
+  }, [db, gameState.teamId]);
+
+  const { data: teamData } = useDoc(teamRef);
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
@@ -44,7 +54,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const copyTeamId = () => {
     if (gameState.teamId) {
       navigator.clipboard.writeText(gameState.teamId);
-      toast({ title: "Team ID gekopieerd!", description: "Deel deze code met je teamgenoten." });
+      toast({ title: "Team Code gekopieerd!", description: "Deel deze code met je teamgenoten." });
     }
   };
 
@@ -55,7 +65,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     decision: <Hand className="w-4 h-4 text-primary" />,
     event: <Drama className="w-4 h-4 text-secondary-foreground" />,
     regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />,
-    score: <Star className="w-4 h-4 text-amber-500" />
+    score: <Star className="h-4 w-4 text-amber-500" />
   };
 
     const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
@@ -119,10 +129,23 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel>Team: {gameState.teamName}</SidebarGroupLabel>
-            <SidebarGroupContent>
+            <SidebarGroupContent className="space-y-4">
               <div className="px-2 py-1 flex items-center justify-between bg-sidebar-accent/30 rounded text-xs text-sidebar-foreground">
-                <span className="truncate mr-2">ID: {gameState.teamId}</span>
+                <span className="truncate mr-2 font-mono">Code: {gameState.teamId}</span>
                 <Button variant="ghost" size="icon" className="h-4 w-4" onClick={copyTeamId}><Copy className="h-3 w-3" /></Button>
+              </div>
+              
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase px-2">Leden</p>
+                <div className="space-y-1">
+                  {teamData?.memberProfiles && Object.entries(teamData.memberProfiles).map(([uid, profile]: [string, any]) => (
+                    <div key={uid} className="flex items-center gap-2 px-2 py-1 text-xs text-sidebar-foreground/80">
+                      <UserCircle className="h-3 w-3 opacity-50" />
+                      <span className="truncate">{profile.displayName}</span>
+                      {uid === gameState.user?.uid && <span className="text-[8px] bg-primary/20 text-primary px-1 rounded">JIJ</span>}
+                    </div>
+                  ))}
+                </div>
               </div>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -159,6 +182,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             {eventIcons[event.type]}
                             <h4 className="font-semibold text-sm leading-tight">
                               {event.title}
+                              {event.score !== undefined && (
+                                <span className={cn(
+                                    "ml-1 text-[10px]",
+                                    event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
+                                )}>
+                                    ({event.score > 0 ? '+':''}{event.score})
+                                </span>
+                              )}
                             </h4>
                         </div>
                     </div>
@@ -183,7 +214,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Home" onClick={() => setViewingRound(null)}>
-                    <Link href="/"><Home /><span>Home</span></Link>
+                    <Link href="/"><Home /><span>Startscherm</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
