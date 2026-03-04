@@ -1,12 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Permissive rules for prototype development to avoid "Missing or insufficient permissions"
     match /{document=**} {
       allow read, write: if request.auth != null;
     }
 
+    // Allow collection group queries for the leaderboard
     match /{path=**}/gameSessions/{sessionId} {
-      allow list: if resource.data.status in ['Completed', 'GameOver'];
+      allow list: if true;
     }
   }
 }

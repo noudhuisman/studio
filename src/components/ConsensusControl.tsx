@@ -24,10 +24,10 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
     const handleAction = (e: React.FormEvent) => {
         e.preventDefault();
         if (isChairperson) {
-            // Chairperson's approval triggers the move to the next round
+            // Chairperson's action is the final step
             onAllApproved();
         } else {
-            // Others just toggle their consult status
+            // Others toggle their personal approval status
             toggleApproval();
         }
     };
@@ -37,7 +37,9 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
             <div className="space-y-3">
                 <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Status Teamleden ({approvedCount}/{members.length})</span>
+                    <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                        Status Akkoord ({approvedCount}/{members.length})
+                    </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {members.map(([uid, profile]) => {
@@ -105,17 +107,17 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 {isChairperson ? (
                     <div className="space-y-1">
                         <p className="text-center text-xs font-medium text-amber-600">
-                            Als voorzitter (VZ) heeft u de regie. Klik hierboven om het besluit definitief te maken.
+                            U bent de voorzitter (VZ). Klik hierboven om het besluit definitief te maken voor het hele team.
                         </p>
                         {disabled && (
                             <p className="text-center text-[10px] text-destructive font-semibold">
-                                Let op: Niet alle verplichte velden zijn ingevuld op de tabbladen.
+                                Let op: Niet alle verplichte keuzes zijn nog gemaakt.
                             </p>
                         )}
                     </div>
                 ) : (
                     <p className="text-center text-xs font-medium text-muted-foreground animate-pulse">
-                        Wacht op de voorzitter (VZ) om deze ronde af te sluiten...
+                        Zodra u akkoord bent, wachten we op de voorzitter (VZ) om de ronde af te sluiten...
                     </p>
                 )}
             </div>
