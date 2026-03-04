@@ -1,18 +1,52 @@
+
 "use client"
 
-import React from 'react';
-import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
+import React, { useState, useEffect } from 'react';
+import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home, MessageSquare } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, Info, History, Home, MessageSquare, Timer, Users, Copy } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
 import { CookieLogo } from './CookieLogo';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
+import Chat from './Chat';
+import { useToast } from '@/hooks/use-toast';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState, setViewingRound, resetGame } = useGame();
+  const { toast } = useToast();
+  const [showChat, setShowChat] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+
+  useEffect(() => {
+    if (gameState.round >= 2 && gameState.round <= 14) {
+      const timer = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [gameState.round]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const copyTeamId = () => {
+    if (gameState.teamId) {
+      navigator.clipboard.writeText(gameState.teamId);
+      toast({ title: "Team ID gekopieerd!", description: "Deel deze code met je teamgenoten." });
+    }
+  };
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
@@ -71,20 +105,28 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-sidebar-foreground">
                     Ronde {gameState.viewingRound ?? gameState.round} / {MAX_ROUNDS}
-                    {gameState.viewingRound && <span className="ml-2 text-[10px] text-amber-500 font-bold uppercase tracking-widest">(Review)</span>}
                 </p>
                 {gameState.viewingRound && (
-                    <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => setViewingRound(null)} title="Terug naar actieve ronde">
+                    <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => setViewingRound(null)}>
                         <History className="h-3 w-3" />
                     </Button>
                 )}
               </div>
               <p className="text-sm font-semibold text-sidebar-foreground">Score: <span className="font-bold">{gameState.totalScore}</span></p>
             </div>
-            <div className="hidden group-data-[collapsible=icon]:block text-center p-2 text-sidebar-foreground">
-                <p className="font-bold text-sm">{gameState.viewingRound ?? gameState.round}</p>
-            </div>
           </div>
+          <SidebarSeparator />
+          
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Team: {gameState.teamName}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <div className="px-2 py-1 flex items-center justify-between bg-sidebar-accent/30 rounded text-xs text-sidebar-foreground">
+                <span className="truncate mr-2">ID: {gameState.teamId}</span>
+                <Button variant="ghost" size="icon" className="h-4 w-4" onClick={copyTeamId}><Copy className="h-3 w-3" /></Button>
+              </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
           <SidebarSeparator />
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
@@ -117,14 +159,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             {eventIcons[event.type]}
                             <h4 className="font-semibold text-sm leading-tight">
                               {event.title}
-                              {event.score !== undefined && (
-                                <span className={cn(
-                                  "ml-1 text-[10px] font-bold",
-                                  event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
-                                )}>
-                                  ({event.score > 0 ? '+' : ''}{event.score})
-                                </span>
-                              )}
                             </h4>
                         </div>
                     </div>
@@ -133,70 +167,74 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             </div>
           </div>
         </SidebarContent>
-        <SidebarFooter className="shrink-0">
+        <SidebarFooter>
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Toezichthouders">
                     <Link href="/supervision" className="w-full flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                            <Landmark />
-                            <span className="group-data-[collapsible=icon]:hidden">Autoriteiten</span>
-                        </div>
-                        <div className="group-data-[collapsible=icon]:hidden flex items-center gap-1.5">
-                             <Tooltip>
-                                <TooltipTrigger asChild><dnbSentiment.Icon className={`h-5 w-5 ${dnbSentiment.color}`} /></TooltipTrigger>
-                                <TooltipContent side="right">DNB Status (Strikes: {dnbSentiment.strikes})</TooltipContent>
-                            </Tooltip>
-                             <Tooltip>
-                                <TooltipTrigger asChild><afmSentiment.Icon className={`h-5 w-5 ${afmSentiment.color}`} /></TooltipTrigger>
-                                <TooltipContent side="right">AFM Status (Strikes: {afmSentiment.strikes})</TooltipContent>
-                            </Tooltip>
+                        <div className="flex items-center gap-2"><Landmark /><span>Autoriteiten</span></div>
+                        <div className="flex items-center gap-1">
+                             <afmSentiment.Icon className={`h-4 w-4 ${afmSentiment.color}`} />
+                             <dnbSentiment.Icon className={`h-4 w-4 ${dnbSentiment.color}`} />
                         </div>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Over het spel">
-                    <Link href="/about">
-                        <Info />
-                        <span className="group-data-[collapsible=icon]:hidden">Over het Spel</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Terug naar beginscherm" onClick={resetGame}>
-                    <Link href="/">
-                        <Home />
-                        <span className="group-data-[collapsible=icon]:hidden">Terug naar beginscherm</span>
-                    </Link>
+                <SidebarMenuButton asChild tooltip="Home" onClick={() => setViewingRound(null)}>
+                    <Link href="/"><Home /><span>Home</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="flex flex-col h-svh overflow-hidden">
-        <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10 shrink-0">
-          <div className="flex items-center gap-4">
-            <SidebarTrigger className="md:hidden" />
-            <div>
-                <h2 className="font-semibold text-base">{title}</h2>
-                <p className="text-sm text-muted-foreground line-clamp-1">{subtitle}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-             <div className="md:hidden text-right">
-                  <p className="text-xs font-semibold text-muted-foreground">Ronde</p>
-                  <p className="font-bold text-base">{gameState.viewingRound ?? gameState.round}</p>
+      <SidebarInset className="flex flex-row h-svh overflow-hidden relative">
+        <div className="flex-1 flex flex-col min-w-0">
+          <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10 shrink-0">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="md:hidden" />
+              <div>
+                  <h2 className="font-semibold text-base">{title}</h2>
+                  <p className="text-sm text-muted-foreground line-clamp-1">{subtitle}</p>
               </div>
-              <Button variant="ghost" size="icon" className="text-muted-foreground" title="Team Chat">
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border">
+                <Timer className={cn("h-4 w-4", timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
+                <span className={cn("font-mono text-sm font-bold", timeLeft < 60 && "text-destructive")}>
+                  {formatTime(timeLeft)}
+                </span>
+              </div>
+              <Button 
+                variant={showChat ? "default" : "ghost"} 
+                size="icon" 
+                className="relative" 
+                onClick={() => setShowChat(!showChat)}
+              >
                 <MessageSquare className="h-5 w-5" />
+                {!showChat && <div className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full" />}
               </Button>
+            </div>
+          </header>
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
+            {children}
           </div>
-        </header>
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
-          {children}
         </div>
+        
+        {/* Desktop Chat Sidebar */}
+        {showChat && (
+          <div className="hidden md:block w-80 border-l shrink-0 animate-in slide-in-from-right duration-300">
+            <Chat />
+          </div>
+        )}
+
+        {/* Mobile Chat Overlay */}
+        {showChat && (
+          <div className="md:hidden fixed inset-0 z-50 bg-background animate-in slide-in-from-bottom duration-300 flex flex-col">
+            <Chat onClose={() => setShowChat(false)} />
+          </div>
+        )}
       </SidebarInset>
     </SidebarProvider>
   );

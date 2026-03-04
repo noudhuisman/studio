@@ -41,9 +41,9 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     }).describe('Average expected annual pension per age cohort.'),
   }).describe("Key financial metrics for the pension fund."),
   participantBehavior: z.object({
-    generalSentiment: z.string().describe('General description of participant sentiment.'),
-    specificIncidents: z.array(z.string()).describe('List of specific incidents or trends in participant behavior.'),
-    communicationImpact: z.string().describe('Assessment of previous communication effectiveness.')
+    generalSentiment: z.string().describe('A rich, descriptive summary of current participant sentiment. Mention specific age groups if relevant.'),
+    specificIncidents: z.array(z.string()).describe('List of specific incidents, trends, or anecdotal feedback from participants.'),
+    communicationImpact: z.string().describe('Detailed assessment of how previous communication efforts were received by participants.')
   }).describe('Observations on participant behavior and communication effectiveness.'),
   eventDescription: z.string().describe('Concise textual summary of the most significant event of the current month.'),
   dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB regarding financial aspects.'),
@@ -68,7 +68,6 @@ const generateMonthlyScenarioPrompt = ai.definePrompt({
   output: { schema: GenerateMonthlyScenarioOutputSchema },
   prompt: `Je bent een AI-expert in pensioenfondsen en financiële markten, gespecialiseerd in de Nederlandse "Wet Toekomst Pensioenen" (WTP). Jouw taak is om een realistisch en dynamisch maandelijks scenario te genereren voor "Pensioenfonds voor de koekebakkers".
 
-Gebruik de volgende informatie:
 Huidige ronde: {{{currentRound}}}
 Samenvatting vorige maand: {{{previousFundStateSummary}}}
 Hoofdpensioendoelstelling: {{{pensionGoalSummary}}}
@@ -76,12 +75,13 @@ Financiële opzet: {{{financialSetupSummary}}}
 Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
-Genereer een gedetailleerd rapport met realistische waarden die passen bij de WTP en financiële trends.
-
-- **participantBehavior**: Evalueer het 'Besluit van de speler' uit de samenvatting.
-- **afmScore**: Beoordeel het besluit vanuit het perspectief van de AFM (Focus: Duidelijkheid, eerlijkheid, sentiment deelnemers). Score tussen -10 en +10.
-- **dnbScore**: Beoordeel het besluit vanuit het perspectief van de DNB (Focus: Financiële stabiliteit, risicobeheer, beleggingsresultaat). Score tussen -10 en +10.
-- **evaluation**: Een korte zin die de prestatie samenvat.
+**OPDRACHT VOOR DEELNEMERSGEDRAG:**
+Besteed extra veel aandacht aan 'participantBehavior'. Maak de beschrijvingen levendig en menselijk. 
+- Hoe voelen de koekebakkers zich deze maand? 
+- Zijn ze bezorgd door de beurs? 
+- Zijn ze boos over een gebrek aan post? 
+- Wat zeggen ze op hun interne 'koekebakkers-forum'?
+- Maak een duidelijk onderscheid tussen hoe jongeren en ouderen reageren.
 
 **REGELS VOOR TOEZICHTHOUDERS (DNB/AFM):**
 Genereer feedback/vragen UITERST ZELDEN (max 1 per ronde, vanaf ronde 4).

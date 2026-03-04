@@ -1,0 +1,108 @@
+
+"use client";
+
+import React, { useState, useRef, useEffect } from 'react';
+import { useGame } from '@/contexts/GameContext';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, addDoc, serverTimestamp, orderBy, query } from 'firebase/firestore';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { MessageSquare, Send, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+
+export default function Chat({ onClose }: { onClose?: () => void }) {
+  const { gameState } = useGame();
+  const db = useFirestore();
+  const [messageInput, setMessageInput] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const chatRef = useMemoFirebase(() => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return null;
+    return query(
+      collection(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId, 'chatMessages'),
+      orderBy('timestamp', 'asc')
+    );
+  }, [db, gameState.teamId, gameState.gameSessionId]);
+
+  const { data: messages, isLoading } = useCollection(chatRef);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!messageInput.trim() || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;
+
+    const chatCol = collection(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId, 'chatMessages');
+    addDoc(chatCol, {
+      senderId: gameState.user.uid,
+      senderName: gameState.user.displayName || 'Anoniem',
+      content: messageInput.trim(),
+      timestamp: serverTimestamp(),
+      roundNumber: gameState.round,
+      gameSessionTeamMembers: { [gameState.user.uid]: true } // For rules
+    });
+
+    setMessageInput('');
+  };
+
+  return (
+    <Card className="flex flex-col h-full border-l rounded-none shadow-xl bg-background">
+      <CardHeader className="p-4 border-b flex flex-row items-center justify-between shrink-0">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5 text-primary" />
+          <CardTitle className="text-base">Team Chat</CardTitle>
+        </div>
+        {onClose && (
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+      </CardHeader>
+      <CardContent className="flex-1 overflow-hidden p-0 flex flex-col">
+        <ScrollArea className="flex-1 p-4">
+          <div className="space-y-4">
+            {messages?.map((msg, idx) => {
+              const isMe = msg.senderId === gameState.user?.uid;
+              return (
+                <div key={idx} className={cn("flex flex-col gap-1", isMe ? "items-end" : "items-start")}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{msg.senderName}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                       {msg.timestamp?.toDate ? format(msg.timestamp.toDate(), 'HH:mm') : '...'}
+                    </span>
+                  </div>
+                  <div className={cn(
+                    "px-3 py-2 rounded-2xl text-sm max-w-[85%] shadow-sm",
+                    isMe ? "bg-primary text-primary-foreground rounded-tr-none" : "bg-muted rounded-tl-none"
+                  )}>
+                    {msg.content}
+                  </div>
+                  <span className="text-[8px] text-muted-foreground/50">Ronde {msg.roundNumber}</span>
+                </div>
+              );
+            })}
+            <div ref={scrollRef} />
+          </div>
+        </ScrollArea>
+        <form onSubmit={handleSendMessage} className="p-4 border-t flex gap-2 shrink-0 bg-muted/30">
+          <Input 
+            value={messageInput}
+            onChange={(e) => setMessageInput(e.target.value)}
+            placeholder="Typ een bericht..."
+            className="rounded-full bg-background"
+          />
+          <Button type="submit" size="icon" className="rounded-full shrink-0" disabled={!messageInput.trim()}>
+            <Send className="h-4 w-4" />
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

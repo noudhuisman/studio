@@ -15,9 +15,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-
+import { cn } from '@/lib/utils';
 
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound } = useGame();
@@ -52,14 +52,11 @@ export default function MonthlyScreen() {
         });
     };
 
-
     useEffect(() => {
-        // Only trigger scenario loading if we are NOT in review mode
-        // OR if the round we are reviewing has data (which it should)
         if (isReviewMode && roundData.hasData) {
             setScenario(roundData.report);
             setIsLoading(false);
-            setShowTransition(false); // Don't show transition in review mode
+            setShowTransition(false);
             return;
         }
 
@@ -69,7 +66,6 @@ export default function MonthlyScreen() {
             return;
         }
 
-        // Active Mode logic below
         setShowTransition(true); 
 
         if (roundData.hasData) {
@@ -87,7 +83,6 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Score the previous round based on the evaluation
             if (currentRound > 2 && newScenario.evaluation) {
                 if (newScenario.afmScore !== undefined) {
                     addRoundScore(currentRound - 1, newScenario.afmScore, newScenario.evaluation, 'AFM');
@@ -131,20 +126,16 @@ export default function MonthlyScreen() {
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
-
-                    // Dynamic adjustments for predefined
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
                         newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve communicatie zorgt voor onrust.";
                         newScenario.afmScore = (newScenario.afmScore || 0) - 2;
                     }
-
                     handleNewScenario(newScenario);
                     setIsLoading(false);
                 }, 1000);
                 return;
             }
 
-            // AI Mode
             const settings = gameState.fundSettings as FundSettings;
             const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
             const lastDecision = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
@@ -229,10 +220,7 @@ export default function MonthlyScreen() {
         )
     }
 
-    // Get the decision made in this round from history
     const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
-
-    // Calculate split returns based on settings
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
 
@@ -249,84 +237,121 @@ export default function MonthlyScreen() {
                     </Alert>
                 )}
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">Maandoverzicht</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6 text-sm">
-                        <div className="space-y-4">
-                            <h4 className="font-semibold flex items-center gap-2">
-                                Rendementen
-                                <Tooltip>
-                                    <TooltipTrigger><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
-                                    <TooltipContent className="max-w-xs">
-                                        De verdeling is gebaseerd op uw instellingen in ronde 1 ({protectionRatio * 100}% bescherming, {excessRatio * 100}% overrendement).
-                                    </TooltipContent>
-                                </Tooltip>
-                            </h4>
-                            <div className="space-y-2">
-                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                                    <div key={asset} className="p-2 border rounded-md bg-muted/20">
-                                        <div className="flex justify-between font-medium mb-1 border-b pb-1">
-                                            <span>{asset.charAt(0).toUpperCase() + asset.slice(1)}</span>
-                                            <span>{(value * 100).toFixed(2)}%</span>
-                                        </div>
-                                        <div className="flex justify-between text-[10px] text-muted-foreground">
-                                            <span>Bescherming ({(value * protectionRatio * 100).toFixed(2)}%)</span>
-                                            <span>Overrendement ({(value * excessRatio * 100).toFixed(2)}%)</span>
-                                        </div>
+                {/* PROMINENT PARTICIPANT BEHAVIOR SECTION */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <Card className="lg:col-span-2 border-primary/20 shadow-md">
+                        <CardHeader className="bg-primary/5 pb-4">
+                            <div className="flex items-center gap-2 text-primary">
+                                <Users className="h-5 w-5" />
+                                <CardTitle className="text-lg">Dashboard: Sentiment & Impact</CardTitle>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="pt-6 space-y-6">
+                            <div className="flex flex-col md:flex-row gap-6">
+                                <div className="flex-1 space-y-2">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <MessageCircle className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Algemeen Sentiment</span>
                                     </div>
-                                ))}
-                                <div className="flex justify-between pt-2">
-                                    <span className="text-muted-foreground italic">Renteverandering</span>
-                                    <span className="font-medium">{(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%</span>
+                                    <p className="text-sm font-medium leading-relaxed">
+                                        {scenario.participantBehavior.generalSentiment}
+                                    </p>
+                                </div>
+                                {scenario.participantBehavior.communicationImpact && (
+                                    <div className="flex-1 p-4 rounded-xl bg-accent/10 border border-accent/20">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <Zap className="h-4 w-4 text-accent-foreground" />
+                                            <span className="text-xs font-bold text-accent-foreground uppercase tracking-wider">Impact Vorige Keuzes</span>
+                                        </div>
+                                        <p className="text-sm italic text-accent-foreground leading-relaxed">
+                                            "{scenario.participantBehavior.communicationImpact}"
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                            
+                            <div className="pt-4 border-t">
+                                <div className="flex items-center gap-2 mb-3">
+                                    <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Specifieke Incidenten & Signalen</span>
+                                </div>
+                                <div className="grid md:grid-cols-2 gap-3">
+                                    {scenario.participantBehavior.specificIncidents.map((incident, i) => (
+                                        <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 text-sm">
+                                            <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                                            <span>{incident}</span>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                            <p className="text-muted-foreground pt-2 text-xs leading-relaxed">{scenario.marketConditions.generalMarketDevelopments}</p>
-                        </div>
-                        <div className="space-y-4">
-                            <h4 className="font-semibold">Financiën & Populatie</h4>
-                            <div className="space-y-1">
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Totaal pensioenvermogen</span>
-                                    <span className="font-medium">
-                                        €{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M
-                                    </span>
-                                </div>
-                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => (
-                                    <div key={cohort} className="flex justify-between">
-                                        <span className="text-muted-foreground">Verw. pensioen {cohort}</span>
-                                        <span className="font-medium">€{value.toLocaleString('nl-NL')}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
 
-                <div>
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Deelnemersgedrag</h3>
-                    <Card>
-                        <CardContent className="pt-6 space-y-4">
-                            {scenario.participantBehavior.communicationImpact && currentRound > 2 && (
-                                <div className="p-3 rounded-lg bg-accent/20">
-                                    <p className="text-xs font-semibold text-accent-foreground uppercase tracking-wider">Impact van uw vorige communicatie:</p>
-                                    <p className="text-accent-foreground text-sm font-medium">{scenario.participantBehavior.communicationImpact}</p>
-                                </div>
-                            )}
-                            <div>
-                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Algemeen Sentiment:</p>
-                                <p className="text-muted-foreground text-sm">{scenario.participantBehavior.generalSentiment}</p>
+                    <Card className="border-secondary/20 shadow-sm">
+                        <CardHeader className="bg-secondary/5 pb-4">
+                            <div className="flex items-center gap-2 text-secondary-foreground">
+                                <Landmark className="h-5 w-5" />
+                                <CardTitle className="text-lg">Key Metrics</CardTitle>
                             </div>
-                            <div>
-                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Specifieke Incidenten:</p>
-                                <ul className="list-disc pl-5 text-muted-foreground text-sm">
-                                {scenario.participantBehavior.specificIncidents.map((incident, i) => <li key={i}>{incident}</li>)}
-                                </ul>
+                        </CardHeader>
+                        <CardContent className="pt-6 space-y-4">
+                            <div className="space-y-1">
+                                <span className="text-[10px] font-bold text-muted-foreground uppercase">Vermogen</span>
+                                <p className="text-2xl font-bold text-primary">€{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                            </div>
+                            <div className="space-y-3 pt-2 border-t">
+                                <span className="text-[10px] font-bold text-muted-foreground uppercase">Verwacht Pensioen</span>
+                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => (
+                                    <div key={cohort} className="flex justify-between items-center text-sm">
+                                        <span className="text-muted-foreground">{cohort}</span>
+                                        <span className="font-semibold">€{value.toLocaleString('nl-NL')}</span>
+                                    </div>
+                                ))}
                             </div>
                         </CardContent>
                     </Card>
                 </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg">Marktontwikkelingen & Rendement</CardTitle>
+                        <CardDescription>{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6 text-sm">
+                        <div className="grid md:grid-cols-3 gap-4">
+                            {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                                <div key={asset} className="p-4 border rounded-xl bg-muted/20 relative overflow-hidden">
+                                    <div className={cn(
+                                        "absolute top-0 left-0 w-1 h-full",
+                                        value >= 0 ? "bg-primary" : "bg-destructive"
+                                    )} />
+                                    <div className="flex justify-between items-start mb-2">
+                                        <span className="font-bold text-muted-foreground uppercase text-[10px]">{asset}</span>
+                                        <span className={cn("font-bold text-base", value >= 0 ? "text-primary" : "text-destructive")}>
+                                            {(value * 100).toFixed(2)}%
+                                        </span>
+                                    </div>
+                                    <div className="space-y-1 text-[10px] text-muted-foreground border-t pt-2">
+                                        <div className="flex justify-between">
+                                            <span>Bescherming ({protectionRatio*100}%)</span>
+                                            <span className="font-medium text-foreground">{(value * protectionRatio * 100).toFixed(2)}%</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Overrendement ({excessRatio*100}%)</span>
+                                            <span className="font-medium text-foreground">{(value * excessRatio * 100).toFixed(2)}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex items-center gap-4 p-3 bg-muted/10 rounded-lg border border-dashed">
+                            <span className="text-xs font-semibold text-muted-foreground uppercase">Rentewijziging:</span>
+                            <span className={cn("font-mono font-bold", scenario.marketConditions.interestRateChange >= 0 ? "text-primary" : "text-destructive")}>
+                                {(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%
+                            </span>
+                        </div>
+                    </CardContent>
+                </Card>
 
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">

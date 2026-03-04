@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useGame } from '@/contexts/GameContext';
@@ -9,11 +10,24 @@ import GameOverScreen from './screens/GameOverScreen';
 import RegulatoryScreen from './screens/RegulatoryScreen';
 import CrisisScreen from './screens/CrisisScreen';
 import YearClosingScreen from './screens/YearClosingScreen';
+import AuthScreen from './screens/AuthScreen';
+import TeamScreen from './screens/TeamScreen';
 
 export default function Game() {
   const { gameState } = useGame();
 
   const renderScreen = () => {
+    // 1. Auth check
+    if (!gameState.user) {
+      return <AuthScreen />;
+    }
+
+    // 2. Team check
+    if (!gameState.teamId) {
+      return <TeamScreen />;
+    }
+
+    // 3. Gameplay flow
     if (gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) {
       return <RegulatoryScreen />;
     }
@@ -23,7 +37,6 @@ export default function Game() {
     if (gameState.round === 1) {
       return <SetupScreen />;
     }
-    // Hardcoded crisis round
     if (gameState.round === 7) {
         return <CrisisScreen />;
     }

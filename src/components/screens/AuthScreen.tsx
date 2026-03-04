@@ -1,0 +1,92 @@
+
+"use client";
+
+import React, { useState } from 'react';
+import { useGame } from '@/contexts/GameContext';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { CookieLogo } from '@/components/CookieLogo';
+
+export default function AuthScreen() {
+  const { setUser } = useGame();
+  const auth = useAuth();
+  const { toast } = useToast();
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      if (isLogin) {
+        const result = await signInWithEmailAndPassword(auth, email, password);
+        setUser(result.user);
+      } else {
+        const result = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(result.user, { displayName });
+        setUser(result.user);
+      }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Authenticatie Fout",
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-svh bg-background p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <CookieLogo className="h-16 w-16" />
+          </div>
+          <CardTitle className="text-2xl font-bold">
+            {isLogin ? 'Inloggen bij Pensioenfonds Sim' : 'Nieuw account aanmaken'}
+          </CardTitle>
+          <CardDescription>
+            {isLogin ? 'Log in om je team te beheren en te spelen.' : 'Maak een account aan om te starten.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAuth} className="space-y-4">
+            {!isLogin && (
+              <div className="space-y-1">
+                <Label htmlFor="displayName">Naam</Label>
+                <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label htmlFor="email">E-mailadres</Label>
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="password">Wachtwoord</Label>
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? 'Bezig...' : isLogin ? 'Inloggen' : 'Registreren'}
+            </Button>
+          </form>
+          <div className="mt-4 text-center">
+            <Button variant="link" onClick={() => setIsLogin(!isLogin)}>
+              {isLogin ? 'Nog geen account? Registreer hier' : 'Al een account? Log hier in'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

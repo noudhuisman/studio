@@ -1,9 +1,11 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
+import { User } from 'firebase/auth';
 
 interface GameContextType {
   gameState: GameState;
@@ -19,12 +21,27 @@ interface GameContextType {
   resetGame: () => void;
   setScenarioMode: (mode: ScenarioMode) => void;
   setViewingRound: (round: number | null) => void;
+  setUser: (user: User | null) => void;
+  setTeam: (teamId: string, teamName: string) => void;
+  setGameSession: (sessionId: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
+
+  const setUser = (user: User | null) => {
+    setGameState(prev => ({ ...prev, user }));
+  };
+
+  const setTeam = (teamId: string, teamName: string) => {
+    setGameState(prev => ({ ...prev, teamId, teamName }));
+  };
+
+  const setGameSession = (sessionId: string) => {
+    setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
+  };
 
   const setViewingRound = useCallback((round: number | null) => {
     setGameState(prev => ({ ...prev, viewingRound: round }));
@@ -43,15 +60,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
    const addRoundScore = useCallback((round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => {
     setGameState(prev => {
-        // Prevent duplicate scores for the same round/regulator combination
         if (prev.roundScores.some(rs => rs.round === round && rs.regulator === regulator)) return prev;
-
         const newScores = [...prev.roundScores, { round, score, text, regulator }];
-        
-        return {
-            ...prev,
-            roundScores: newScores,
-        }
+        return { ...prev, roundScores: newScores };
     });
   }, []);
 
@@ -102,7 +113,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const advanceRound = () => {
     setGameState(prev => {
         if (prev.round >= MAX_ROUNDS) {
-          return { ...prev, round: 14 }; // Final screen
+          return { ...prev, round: 14 }; 
         }
         return { ...prev, round: prev.round + 1, viewingRound: null };
     });
@@ -152,12 +163,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       };
 
       if (isGameOver) {
-        return {
-          ...newState,
-          round: 15, // Game over screen
-        };
+        return { ...newState, round: 15 };
       }
-
       return newState;
     });
   };
@@ -184,7 +191,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       closeRegulatoryModal,
       resetGame,
       setScenarioMode,
-      setViewingRound
+      setViewingRound,
+      setUser,
+      setTeam,
+      setGameSession
     }}>
       {children}
     </GameContext.Provider>

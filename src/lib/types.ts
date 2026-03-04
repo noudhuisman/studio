@@ -1,4 +1,6 @@
+
 import type { GenerateMonthlyScenarioOutput } from "@/ai/flows/generate-monthly-scenario";
+import { User } from "firebase/auth";
 
 export type FinancieleOpzet = {
   regeling: 'SPR' | 'FPR';
@@ -54,9 +56,18 @@ export type RoundScore = {
   regulator?: 'DNB' | 'AFM';
 };
 
+export type ChatMessage = {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  timestamp: string;
+  roundNumber: number;
+};
+
 export type GameState = {
-  round: number; // 0: start, 1: setup, 2-13: months, 14: end, 15: game over
-  viewingRound: number | null; // Null means active round, otherwise the round index being reviewed
+  round: number; 
+  viewingRound: number | null; 
   fundName: string;
   fundSettings: FundSettings | null;
   history: TimelineEvent[];
@@ -67,4 +78,9 @@ export type GameState = {
   totalScore: number;
   scenarioMode: ScenarioMode;
   roundScores: RoundScore[];
+  // Team properties
+  user: User | null;
+  teamId: string | null;
+  teamName: string | null;
+  gameSessionId: string | null;
 };
