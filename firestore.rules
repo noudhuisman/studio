@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset implements a robust team-based authorization model for the PensioenMeester game.
+     * It prioritizes "Authorization Independence" by using denormalized member maps to ensure 
+     * rules are performant and do not require expensive cross-document lookups (get() calls).
+     *
+     * DATA STRUCTURE
+     * - /users/{userId}: Private user profiles.
+     * - /teams/{teamId}: Team containers managing membership via a 'members' map.
+     * - /teams/.../gameSessions/{sessionId}: Specific game instances with 'teamMembers' map.
+     * - /teams/.../roundStates/{roundId}: Granular round data with 'gameSessionTeamMembers' map.
+     * - /teams/.../chatMessages/{chatId}: Team communications with 'gameSessionTeamMembers' map.
+     *
+     * KEY SECURITY DECISIONS
+     * 1. Ownership Model: Users own their profile data.
+     * 2. Shared Access: Teams and game data use a "Closed Collaborator" pattern. Access is 
+     *    granted if the user's UID exists as a key with value 'true' in the relevant members map.
+     * 3. Denormalization for Authorization: To avoid recursive lookups and 'get()' calls, 
+     *    the team membership list is copied down into sessions and round states.
+     * 4. Structural Segregation: Chat and game state are nested under teams to maintain a 
+     *    clear hierarchy of ownership.
+     */
+
+    // --- Global Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if a user is a member of a team using the denormalized 'members' map. */
+    function isTeamMember(data) {
+      return isSignedIn() && data.members[request.auth.uid] == true;
+    }
+
+    /** @description Checks if a user is a member of a session using the denormalized 'teamMembers' map. */
+    function isSessionMember(data) {
+      return isSignedIn() && data.teamMembers[request.auth.uid] == true;
+    }
+
+    /** @description Checks if a user is a member of a round/chat using the denormalized 'gameSessionTeamMembers' map. */
+    function isSubSessionMember(data) {
+      return isSignedIn() && data.gameSessionTeamMembers[request.auth.uid] == true;
+    }
+
+    /** @description Verifies document existence and ownership for updates/deletes. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for individual user profiles. Users can only manage their own data.
+     * @path /users/{userId}
+     * @allow (get) If the user is the owner of the profile.
+     * @deny (create) If the authenticated user's UID does not match the userId in the path.
+     * @principle Ownership: Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for Team management. Access is controlled via a denormalized 'members' map.
+     * @path /teams/{teamId}
+     * @allow (update) If the user is a member of the team.
+     * @deny (delete) If the user is not the designated ownerId of the team.
+     * @principle Shared Access: Uses a map of UIDs to authorize a specific group of users.
+     */
+    match /teams/{teamId} {
+      allow get: if isSignedIn() && isTeamMember(resource.data);
+      allow list: if isSignedIn(); 
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.id == teamId;
+      allow update: if isSignedIn() && resource != null && isTeamMember(resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && resource != null && resource.data.ownerId == request.auth.uid;
+    }
+
+    /**
+     * @description Rules for GameSessions. Inherits membership via 'teamMembers' field.
+     * @path /teams/{teamId}/gameSessions/{gameSessionId}
+     * @allow (create) If the user is an authenticated member of the parent team (logic enforced via client sending teamMembers map).
+     * @deny (get) If the user is not in the teamMembers map.
+     * @principle Authorization Independence: Validates access using fields on the document itself.
+     */
+    match /teams/{teamId}/gameSessions/{gameSessionId} {
+      allow get: if isSignedIn() && isSessionMember(resource.data);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.teamMembers[request.auth.uid] == true && request.resource.data.id == gameSessionId;
+      allow update: if isSignedIn() && resource != null && isSessionMember(resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && resource != null && isSessionMember(resource.data);
+    }
+
+    /**
+     * @description Rules for RoundStates. Captures round-specific details and decisions.
+     * @path /teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId}
+     * @allow (list) If the user is authenticated (query filters required).
+     * @deny (update) If the user is not in the gameSessionTeamMembers map.
+     * @principle Relational Integrity: Ensures document ID matches path and prevents ownership hijacking.
+     */
+    match /teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId} {
+      allow get: if isSignedIn() && isSubSessionMember(resource.data);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true && request.resource.data.id == roundStateId;
+      allow update: if isSignedIn() && resource != null && isSubSessionMember(resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && resource != null && isSubSessionMember(resource.data);
+    }
+
+    /**
+     * @description Rules for team chat messages during game rounds.
+     * @path /teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId}
+     * @allow (create) If the senderId matches the auth UID and the user is a team member.
+     * @deny (update) All updates are denied to preserve chat history integrity.
+     * @principle Auditable Logic: Restricts message creation to verified senders within the team.
+     */
+    match /teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId} {
+      allow get: if isSignedIn() && isSubSessionMember(resource.data);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true && request.resource.data.id == chatMessageId;
+      allow update: if false; 
+      allow delete: if isSignedIn() && resource != null && (resource.data.senderId == request.auth.uid || isSubSessionMember(resource.data));
+    }
+  }
+}

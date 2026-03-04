@@ -1,0 +1,360 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a player in the PensioenMeester game, identified by email for login and invitation purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user, used for authentication and team invitations. (Relationship: User 1:N Team - via invitedUserEmails)",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The publicly displayed name of the user within the game."
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Reference to the team the user currently belongs to. Null if the user is not part of a team. (Relationship: Team 1:N User)"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "displayName"
+      ]
+    },
+    "Team": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Team",
+      "type": "object",
+      "description": "Represents a group of users playing the PensioenMeester game together.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Team entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the team."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the User who created and manages the team. (Relationship: User 1:N Team)"
+        },
+        "invitedUserEmails": {
+          "type": "array",
+          "description": "A list of email addresses of users who have been invited to join this team but have not yet accepted. (Relationship: User 1:N Team - via invitedUserEmails)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerId",
+        "invitedUserEmails"
+      ]
+    },
+    "GameSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameSession",
+      "type": "object",
+      "description": "Represents a single playthrough of the PensioenMeester game by a specific team, encompassing all 13 rounds and overall game state.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameSession entity."
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Reference to the Team playing this game session. (Relationship: Team 1:N GameSession)"
+        },
+        "currentRoundNumber": {
+          "type": "number",
+          "description": "The current round number the game session is in (1 to 13)."
+        },
+        "roundDurationMinutes": {
+          "type": "number",
+          "description": "The duration in minutes allocated for each round in this specific game session."
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "Timestamp when this game session officially started.",
+          "format": "date-time"
+        },
+        "lastRoundStartTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the current round officially started, used for tracking time pressure.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the game session (e.g., 'Lobby', 'InProgress', 'Completed', 'SupervisorIntervention', 'GameOver')."
+        },
+        "finalScore": {
+          "type": "number",
+          "description": "The final score achieved by the team in this game session, available upon completion."
+        },
+        "socialPartnerMandate": {
+          "type": "string",
+          "description": "The mandate or opdracht received from social partners in Round 1, outlining the pension objective to be achieved."
+        },
+        "financialSetupDocument": {
+          "type": "string",
+          "description": "A JSON string representing the structured financial setup document, including choices about SPR/FPR, premium height, pension objectives, long-term risk management, and fluctuation handling. Established in Round 1."
+        },
+        "riskAttitudeInvestmentPolicyDocument": {
+          "type": "string",
+          "description": "A JSON string representing the structured risk attitude and investment policy document, detailing investment strategy per age cohort (mix, risk), based on participant risk survey insights. Established in Round 1."
+        },
+        "communicationPolicyDocument": {
+          "type": "string",
+          "description": "A JSON string representing the structured communication policy document, outlining choices like digital/post communication per age cohort, level of participant/employer guidance, and personalization. Established in Round 1."
+        }
+      },
+      "required": [
+        "id",
+        "teamId",
+        "currentRoundNumber",
+        "roundDurationMinutes",
+        "startedAt",
+        "lastRoundStartTimestamp",
+        "status",
+        "socialPartnerMandate",
+        "financialSetupDocument",
+        "riskAttitudeInvestmentPolicyDocument",
+        "communicationPolicyDocument"
+      ]
+    },
+    "RoundState": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoundState",
+      "type": "object",
+      "description": "Captures the specific data, reports, decisions, and interactions for a single round within a GameSession.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoundState entity."
+        },
+        "gameSessionId": {
+          "type": "string",
+          "description": "Reference to the GameSession this round state belongs to. (Relationship: GameSession 1:N RoundState)"
+        },
+        "roundNumber": {
+          "type": "number",
+          "description": "The number of the round (1-13) within the game session."
+        },
+        "roundStartTimestamp": {
+          "type": "string",
+          "description": "Timestamp when this specific round began.",
+          "format": "date-time"
+        },
+        "environmentalFactorsReport": {
+          "type": "string",
+          "description": "A JSON string representing the AI-generated monthly report detailing various environmental factors (e.g., population changes, investment returns, interest rates, market developments, participant behavior)."
+        },
+        "playerDecisions": {
+          "type": "string",
+          "description": "A JSON string representing the structured decisions made by the team for this round based on the environmental factors and game state."
+        },
+        "supervisoryQuestions": {
+          "type": "array",
+          "description": "A JSON string representing an array of structured questions posed by DNB or AFM during this round, including details like source and content.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supervisoryAnswers": {
+          "type": "array",
+          "description": "A JSON string representing an array of structured answers provided by the team to the supervisory questions in this round.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supervisoryFeedback": {
+          "type": "array",
+          "description": "A JSON string representing an array of structured feedback received from DNB or AFM regarding the team's answers for this round.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supervisoryWarningsIssued": {
+          "type": "number",
+          "description": "The number of warnings or unsatisfactory responses issued by supervisors to the team in this specific round."
+        }
+      },
+      "required": [
+        "id",
+        "gameSessionId",
+        "roundNumber",
+        "roundStartTimestamp",
+        "environmentalFactorsReport",
+        "playerDecisions",
+        "supervisoryQuestions",
+        "supervisoryAnswers",
+        "supervisoryFeedback",
+        "supervisoryWarningsIssued"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message sent by a user within a team's virtual chat during a specific game round.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "gameSessionId": {
+          "type": "string",
+          "description": "Reference to the GameSession where this message was sent. (Relationship: GameSession 1:N ChatMessage)"
+        },
+        "roundNumber": {
+          "type": "number",
+          "description": "The round number (1-13) in which this message was posted."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the User who sent this message. (Relationship: User 1:N ChatMessage)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the message was sent.",
+          "format": "date-time"
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content of the chat message."
+        }
+      },
+      "required": [
+        "id",
+        "gameSessionId",
+        "roundNumber",
+        "senderId",
+        "timestamp",
+        "content"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores individual user profiles. Access is restricted to the user themselves. Includes 'teamId' for current team membership and will be extended with 'memberOfTeams' to facilitate easy lookup of all teams a user belongs to.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching the Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}",
+        "definition": {
+          "entityName": "Team",
+          "schema": {
+            "$ref": "#/backend/entities/Team"
+          },
+          "description": "Represents a game team. Access control is managed via the 'ownerId' and a denormalized 'members' map, where each team member's UID is a key with a 'true' value. 'invitedUserEmails' stores emails for pending invitations. Includes denormalized 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/gameSessions/{gameSessionId}",
+        "definition": {
+          "entityName": "GameSession",
+          "schema": {
+            "$ref": "#/backend/entities/GameSession"
+          },
+          "description": "Represents a specific playthrough of the game by a team. Access is restricted to team members. Includes denormalized 'teamMembers' map (copied from the parent Team's 'members' map) for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the parent team."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId}",
+        "definition": {
+          "entityName": "RoundState",
+          "schema": {
+            "$ref": "#/backend/entities/RoundState"
+          },
+          "description": "Stores the state, decisions, and reports for a single round within a game session. Access is restricted to team members. Includes denormalized 'gameSessionTeamMembers' map (copied from the grandparent Team's 'members' map via GameSession) for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the grandparent team."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the parent game session."
+            },
+            {
+              "name": "roundStateId",
+              "description": "The unique identifier of the round state."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Contains chat messages exchanged by team members during a specific game round. Access is restricted to team members. Includes denormalized 'gameSessionTeamMembers' map (copied from the grandparent Team's 'members' map via GameSession) for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the grandparent team."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the parent game session."
+            },
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier of the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a secure, scalable, and debuggable PensioenMeester application, prioritizing Authorization Independence, Structural Segregation, and consistent Access Modeling. The core principle of Authorization Independence is achieved through strategic denormalization of authorization context.\n\nFor team-based access, the `Team` entity will contain a `members` map (`members: { [uid]: true }`), storing the UIDs of all accepted team members, including the `ownerId`. This allows for direct authorization checks on the `Team` document itself (e.g., `request.auth.uid in resource.data.members`).\n\nTo ensure Authorization Independence for subcollections like `GameSession`, `RoundState`, and `ChatMessage`, the `members` map from the `Team` document is progressively denormalized. The `GameSession` document copies this map as `teamMembers`. Subsequently, `RoundState` and `ChatMessage` documents, which are subcollections of `GameSession`, further denormalize this map as `gameSessionTeamMembers`. This means that security rules for `GameSession`, `RoundState`, and `ChatMessage` can perform authorization checks solely by looking at their own document's data (e.g., `request.auth.uid in resource.data.teamMembers` or `request.auth.uid in resource.data.gameSessionTeamMembers`) without needing to perform `get()` calls to parent documents. This approach prevents rule complexity, avoids breaking atomic operations, and significantly improves debuggability.\n\nStructural Segregation is maintained by ensuring all documents within a given collection share a homogeneous security posture. For example, all `GameSession` documents within a team's subcollection have the same access requirements (team members only), and similarly for `RoundState` and `ChatMessage` documents.\n\nAccess Modeling follows consistent patterns:\n*   **Private User Data:** `/users/{userId}` ensures that only the authenticated user can access their own profile.\n*   **Hierarchical Paths for User-Owned Data:** `/teams/{teamId}` is used for teams, where the `ownerId` and `members` map handle access. `GameSession` and its nested data (`RoundState`, `ChatMessage`) continue this hierarchy (`/teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId}` and `/teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId}`), which simplifies understanding data ownership and access context.\n\nQAPs (Queries Are Not Filters) are supported by this structure. For `list` operations:\n*   Users can easily query their own `User` data.\n*   For `Team` documents, users can list teams they are a member of by querying `teams` where `resource.data.members[request.auth.uid] == true`. They can also query for `teams` where their email is in `invitedUserEmails`.\n*   For `GameSession`, `RoundState`, and `ChatMessage` documents, collection group queries can be leveraged. A user can list all game sessions, round states, or chat messages across all teams they are a member of by performing a collection group query on `gameSessions`, `roundStates`, or `chatMessages` respectively, filtered by `teamMembers[request.auth.uid] == true` (for game sessions) or `gameSessionTeamMembers[request.auth.uid] == true` (for round states and chat messages). The denormalized authorization fields ensure these queries are efficient and secure without relying on post-query filtering by security rules.\n\nThis design ensures clear, explicit authorization intent, reduces the surface area for security vulnerabilities, and provides a highly scalable foundation for the PensioenMeester game."
+  }
+}
