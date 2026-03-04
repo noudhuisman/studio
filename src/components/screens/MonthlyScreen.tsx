@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 
@@ -221,8 +221,15 @@ export default function MonthlyScreen() {
     }
 
     const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
+    
+    // Financial calculations
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
+    
+    const returns = Object.values(scenario.marketConditions.investmentReturns);
+    const averageTotalReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
+    const totalProtectionReturn = averageTotalReturn * protectionRatio;
+    const totalExcessReturn = averageTotalReturn * excessRatio;
 
     return (
         <GameLayout title={`Ronde ${currentRound}: Maandrapportage`} subtitle={scenario.eventDescription}>
@@ -312,46 +319,87 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">Marktontwikkelingen & Rendement</CardTitle>
-                        <CardDescription>{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6 text-sm">
-                        <div className="grid md:grid-cols-3 gap-4">
-                            {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                                <div key={asset} className="p-4 border rounded-xl bg-muted/20 relative overflow-hidden">
-                                    <div className={cn(
-                                        "absolute top-0 left-0 w-1 h-full",
-                                        value >= 0 ? "bg-primary" : "bg-destructive"
-                                    )} />
-                                    <div className="flex justify-between items-start mb-2">
-                                        <span className="font-bold text-muted-foreground uppercase text-[10px]">{asset}</span>
-                                        <span className={cn("font-bold text-base", value >= 0 ? "text-primary" : "text-destructive")}>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <Card className="lg:col-span-2">
+                        <CardHeader className="bg-muted/30">
+                            <div className="flex items-center gap-2">
+                                <TrendingUp className="h-5 w-5 text-muted-foreground" />
+                                <CardTitle className="text-lg">Marktontwikkelingen & Rendement</CardTitle>
+                            </div>
+                            <CardDescription className="pt-1">{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pt-6">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                                    <div key={asset} className="p-3 border rounded-lg bg-muted/10">
+                                        <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
+                                        <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
                                             {(value * 100).toFixed(2)}%
                                         </span>
                                     </div>
-                                    <div className="space-y-1 text-[10px] text-muted-foreground border-t pt-2">
-                                        <div className="flex justify-between">
-                                            <span>Bescherming ({protectionRatio*100}%)</span>
-                                            <span className="font-medium text-foreground">{(value * protectionRatio * 100).toFixed(2)}%</span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span>Overrendement ({excessRatio*100}%)</span>
-                                            <span className="font-medium text-foreground">{(value * excessRatio * 100).toFixed(2)}%</span>
-                                        </div>
-                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-4 p-3 bg-muted/10 rounded-lg border border-dashed text-sm">
+                                <span className="text-xs font-semibold text-muted-foreground uppercase">Rentewijziging:</span>
+                                <span className={cn("font-mono font-bold", scenario.marketConditions.interestRateChange >= 0 ? "text-primary" : "text-destructive")}>
+                                    {(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%
+                                </span>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-primary/20 shadow-md">
+                        <CardHeader className="bg-primary/10">
+                            <div className="flex items-center gap-2 text-primary">
+                                <Calculator className="h-5 w-5" />
+                                <CardTitle className="text-base font-bold">Verdeling Totaalrendement</CardTitle>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="pt-6 space-y-6">
+                            <div className="space-y-1">
+                                <div className="flex justify-between items-end">
+                                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Gemiddeld Portefeuillerendement</span>
+                                    <span className={cn("text-xl font-bold", averageTotalReturn >= 0 ? "text-primary" : "text-destructive")}>
+                                        {(averageTotalReturn * 100).toFixed(2)}%
+                                    </span>
                                 </div>
-                            ))}
-                        </div>
-                        <div className="flex items-center gap-4 p-3 bg-muted/10 rounded-lg border border-dashed">
-                            <span className="text-xs font-semibold text-muted-foreground uppercase">Rentewijziging:</span>
-                            <span className={cn("font-mono font-bold", scenario.marketConditions.interestRateChange >= 0 ? "text-primary" : "text-destructive")}>
-                                {(scenario.marketConditions.interestRateChange * 100).toFixed(2)}%
-                            </span>
-                        </div>
-                    </CardContent>
-                </Card>
+                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                    <div className={cn("h-full", averageTotalReturn >= 0 ? "bg-primary" : "bg-destructive")} style={{ width: '100%' }} />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5 relative overflow-hidden group transition-all hover:bg-primary/10">
+                                    <div className="absolute top-0 right-0 p-2 opacity-20"><Landmark size={40} /></div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="text-[10px] font-bold text-primary uppercase">Beschermingsrendement ({protectionRatio*100}%)</span>
+                                        <Tooltip>
+                                            <TooltipTrigger><Info size={12} className="text-primary/50" /></TooltipTrigger>
+                                            <TooltipContent className="max-w-xs">Dit deel van het rendement wordt gebruikt om de pensioenuitkering te beschermen tegen renteschommelingen.</TooltipContent>
+                                        </Tooltip>
+                                    </div>
+                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>
+                                        {(totalProtectionReturn * 100).toFixed(2)}%
+                                    </p>
+                                </div>
+
+                                <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5 relative overflow-hidden group transition-all hover:bg-accent/10">
+                                    <div className="absolute top-0 right-0 p-2 opacity-20"><TrendingUp size={40} /></div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                        <Tooltip>
+                                            <TooltipTrigger><Info size={12} className="text-accent-foreground/50" /></TooltipTrigger>
+                                            <TooltipContent className="max-w-xs">Dit deel van het rendement bouwt de reserves op die later gebruikt kunnen worden voor indexatie (verhoging van pensioenen).</TooltipContent>
+                                        </Tooltip>
+                                    </div>
+                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>
+                                        {(totalExcessReturn * 100).toFixed(2)}%
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
 
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">

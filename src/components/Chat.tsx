@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -27,7 +26,7 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
     );
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  const { data: messages, isLoading } = useCollection(chatRef);
+  const { data: messages } = useCollection(chatRef);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -46,7 +45,7 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
       content: messageInput.trim(),
       timestamp: serverTimestamp(),
       roundNumber: gameState.round,
-      gameSessionTeamMembers: { [gameState.user.uid]: true } // For rules
+      gameSessionTeamMembers: { [gameState.user.uid]: true } // Match rules requirement
     });
 
     setMessageInput('');

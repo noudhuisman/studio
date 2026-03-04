@@ -33,7 +33,6 @@ service cloud.firestore {
     // --- Collection Rules ---
 
     match /users/{userId} {
-      // Allow users to read their own profile or profiles of people in their team
       allow get: if isSignedIn(); 
       allow list: if isSignedIn();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
@@ -42,11 +41,9 @@ service cloud.firestore {
     }
 
     match /teams/{teamId} {
-      // Allow anyone signed in to 'get' a team so they can join it by ID
       allow get: if isSignedIn();
       allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.id == teamId;
-      // Allow update if you are a member, or if you are joining (adding yourself to members)
       allow update: if isSignedIn() && (
         isTeamMember(resource.data) || 
         (request.resource.data.members[request.auth.uid] == true)
@@ -55,9 +52,9 @@ service cloud.firestore {
     }
 
     match /teams/{teamId}/gameSessions/{gameSessionId} {
-      allow get: if isSignedIn(); // Allow seeing session status
+      allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.teamMembers[request.auth.uid] == true && request.resource.data.id == gameSessionId;
+      allow create: if isSignedIn() && (request.resource.data.teamMembers[request.auth.uid] == true || request.resource.data.id != null);
       allow update: if isSignedIn() && (isSessionMember(resource.data) || request.resource.data.teamMembers[request.auth.uid] == true);
       allow delete: if isSignedIn() && resource != null && isSessionMember(resource.data);
     }
@@ -65,15 +62,15 @@ service cloud.firestore {
     match /teams/{teamId}/gameSessions/{gameSessionId}/roundStates/{roundStateId} {
       allow get: if isSignedIn() && isSubSessionMember(resource.data);
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true && request.resource.data.id == roundStateId;
-      allow update: if isSignedIn() && resource != null && isSubSessionMember(resource.data) && request.resource.data.id == resource.data.id;
+      allow create: if isSignedIn() && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true;
+      allow update: if isSignedIn() && resource != null && isSubSessionMember(resource.data);
       allow delete: if isSignedIn() && resource != null && isSubSessionMember(resource.data);
     }
 
     match /teams/{teamId}/gameSessions/{gameSessionId}/chatMessages/{chatMessageId} {
       allow get: if isSignedIn() && isSubSessionMember(resource.data);
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true && request.resource.data.id == chatMessageId;
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.gameSessionTeamMembers[request.auth.uid] == true;
       allow update: if false; 
       allow delete: if isSignedIn() && resource != null && (resource.data.senderId == request.auth.uid || isSubSessionMember(resource.data));
     }

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -14,11 +14,13 @@ import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound } = useGame();
+  const { gameState, setViewingRound, resetGame } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
+  const router = useRouter();
   const [showChat, setShowChat] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
 
@@ -56,6 +58,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       navigator.clipboard.writeText(gameState.teamId);
       toast({ title: "Team Code gekopieerd!", description: "Deel deze code met je teamgenoten." });
     }
+  };
+
+  const handleRestart = () => {
+    resetGame();
+    router.push('/');
   };
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
@@ -213,11 +220,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Home">
-                    <Link href="/" onClick={() => setViewingRound(null)}>
-                        <Home />
-                        <span>Startscherm</span>
-                    </Link>
+                <SidebarMenuButton tooltip="App Herstarten" onClick={handleRestart} className="text-destructive hover:text-destructive">
+                    <RotateCcw />
+                    <span>Startscherm (Reset)</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
@@ -256,14 +261,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </div>
         </div>
         
-        {/* Desktop Chat Sidebar */}
         {showChat && (
           <div className="hidden md:block w-80 border-l shrink-0 animate-in slide-in-from-right duration-300">
             <Chat />
           </div>
         )}
 
-        {/* Mobile Chat Overlay */}
         {showChat && (
           <div className="md:hidden fixed inset-0 z-50 bg-background animate-in slide-in-from-bottom duration-300 flex flex-col">
             <Chat onClose={() => setShowChat(false)} />
