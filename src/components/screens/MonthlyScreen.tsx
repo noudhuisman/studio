@@ -243,6 +243,64 @@ export default function MonthlyScreen() {
                     </Alert>
                 )}
 
+                {/* Section 1: Financials & Market (Now at the top) */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <Card className="lg:col-span-2">
+                        <CardHeader className="bg-muted/30">
+                            <div className="flex items-center gap-2">
+                                <TrendingUp className="h-5 w-5 text-muted-foreground" />
+                                <CardTitle className="text-lg">Marktontwikkelingen & Rendement</CardTitle>
+                            </div>
+                            <CardDescription className="pt-1">{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pt-6">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
+                                    <div key={asset} className="p-3 border rounded-lg bg-muted/10">
+                                        <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
+                                        <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
+                                            {(value * 100).toFixed(2)}%
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-primary/20 shadow-md">
+                        <CardHeader className="bg-primary/10">
+                            <div className="flex items-center gap-2 text-primary">
+                                <Calculator className="h-5 w-5" />
+                                <CardTitle className="text-base font-bold">Verdeling Totaalrendement</CardTitle>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="pt-6 space-y-6">
+                            <div className="space-y-1">
+                                <div className="flex justify-between items-end">
+                                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Gemiddeld Rendement</span>
+                                    <span className={cn("text-xl font-bold", averageTotalReturn >= 0 ? "text-primary" : "text-destructive")}>
+                                        {(averageTotalReturn * 100).toFixed(2)}%
+                                    </span>
+                                </div>
+                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                    <div className={cn("h-full", averageTotalReturn >= 0 ? "bg-primary" : "bg-destructive")} style={{ width: '100%' }} />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
+                                    <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
+                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
+                                </div>
+                                <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
+                                    <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
+                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Section 2: Sentiment & Metrics (Moved below financials) */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2 border-primary/20 shadow-md">
                         <CardHeader className="bg-primary/5 pb-4">
@@ -300,7 +358,7 @@ export default function MonthlyScreen() {
                                 <p className="text-2xl font-bold text-primary">€{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
                             </div>
                             <div className="space-y-3 pt-2 border-t">
-                                <span className="text-[10px] font-bold text-muted-foreground uppercase">Verwacht Pensioen</span>
+                                <span className="text-[10px] font-bold text-muted-foreground uppercase">Verwacht Pensioen (Gem.)</span>
                                 {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => (
                                     <div key={cohort} className="flex justify-between items-center text-sm">
                                         <span className="text-muted-foreground">{cohort}</span>
@@ -312,62 +370,7 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <Card className="lg:col-span-2">
-                        <CardHeader className="bg-muted/30">
-                            <div className="flex items-center gap-2">
-                                <TrendingUp className="h-5 w-5 text-muted-foreground" />
-                                <CardTitle className="text-lg">Marktontwikkelingen & Rendement</CardTitle>
-                            </div>
-                            <CardDescription className="pt-1">{scenario.marketConditions.generalMarketDevelopments}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-6">
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-                                {Object.entries(scenario.marketConditions.investmentReturns).map(([asset, value]) => (
-                                    <div key={asset} className="p-3 border rounded-lg bg-muted/10">
-                                        <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
-                                        <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
-                                            {(value * 100).toFixed(2)}%
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-primary/20 shadow-md">
-                        <CardHeader className="bg-primary/10">
-                            <div className="flex items-center gap-2 text-primary">
-                                <Calculator className="h-5 w-5" />
-                                <CardTitle className="text-base font-bold">Verdeling Totaalrendement</CardTitle>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="pt-6 space-y-6">
-                            <div className="space-y-1">
-                                <div className="flex justify-between items-end">
-                                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Gemiddeld Portefeuillerendement</span>
-                                    <span className={cn("text-xl font-bold", averageTotalReturn >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(averageTotalReturn * 100).toFixed(2)}%
-                                    </span>
-                                </div>
-                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                    <div className={cn("h-full", averageTotalReturn >= 0 ? "bg-primary" : "bg-destructive")} style={{ width: '100%' }} />
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-1 gap-4">
-                                <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
-                                    <span className="text-[10px] font-bold text-primary uppercase">Bescherming ({protectionRatio*100}%)</span>
-                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
-                                </div>
-                                <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
-                                    <span className="text-[10px] font-bold text-accent-foreground uppercase">Overrendement ({excessRatio*100}%)</span>
-                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-
+                {/* Section 3: Decision Card */}
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                         {isReviewMode ? "Vastgelegd Besluit" : "Uw Besluit als Bestuur"}
