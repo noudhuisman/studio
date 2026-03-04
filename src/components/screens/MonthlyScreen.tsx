@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -6,7 +7,7 @@ import { GameLayout } from '../GameLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Loader } from '../ui/loader';
 import { getMonthlyScenarioAction } from '@/app/actions';
-import { GenerateMonthlyScenarioInput, GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
+import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { FundSettings } from '@/lib/types';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
@@ -27,9 +28,11 @@ export default function MonthlyScreen() {
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [showTransition, setShowTransition] = useState(true);
+    const [showTransition, setShowTransition] = useState(false);
     const { toast } = useToast();
-    const isResettingDecision = useRef(false);
+    
+    // Track which rounds we have already shown the transition for to prevent re-triggering
+    const lastTransitionRoundRef = useRef<number | null>(null);
 
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
@@ -58,25 +61,35 @@ export default function MonthlyScreen() {
     };
 
     useEffect(() => {
-        if (isReviewMode && roundData.hasData) {
-            setScenario(roundData.report);
-            setIsLoading(false);
+        // 1. Review Mode Logic
+        if (isReviewMode) {
             setShowTransition(false);
+            if (roundData.hasData) {
+                setScenario(roundData.report);
+                setIsLoading(false);
+            } else {
+                setError("Gegevens voor deze ronde zijn niet beschikbaar.");
+                setIsLoading(false);
+            }
             return;
         }
 
-        if (isReviewMode && !roundData.hasData) {
-            setError("Gegevens voor deze ronde zijn niet beschikbaar.");
-            setIsLoading(false);
-            return;
-        }
-
-        setShowTransition(true); 
-
+        // 2. Scenario Data Management
         if (roundData.hasData) {
             setScenario(roundData.report);
             setIsLoading(false);
+            // If we have data and haven't "processed" this round yet, make sure transition is off
+            if (lastTransitionRoundRef.current !== currentRound) {
+                setShowTransition(false);
+                lastTransitionRoundRef.current = currentRound;
+            }
             return;
+        }
+
+        // 3. New Round Logic (Trigger transition only once)
+        if (!roundData.hasData && lastTransitionRoundRef.current !== currentRound) {
+            setShowTransition(true);
+            lastTransitionRoundRef.current = currentRound;
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
@@ -244,7 +257,7 @@ export default function MonthlyScreen() {
                     </Alert>
                 )}
 
-                {/* Section 1: Financials & Market (Now at the top) */}
+                {/* Section 1: Financials & Market */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2">
                         <CardHeader className="bg-muted/30">
@@ -307,7 +320,7 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                {/* Section 2: Sentiment & Metrics (Moved below financials) */}
+                {/* Section 2: Sentiment & Metrics */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2 border-primary/20 shadow-md">
                         <CardHeader className="bg-primary/5 pb-4">
