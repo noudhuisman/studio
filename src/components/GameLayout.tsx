@@ -213,8 +213,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Home" onClick={() => setViewingRound(null)}>
-                    <Link href="/"><Home /><span>Startscherm</span></Link>
+                <SidebarMenuButton asChild tooltip="Home">
+                    <Link href="/" onClick={() => setViewingRound(null)}>
+                        <Home />
+                        <span>Startscherm</span>
+                    </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
