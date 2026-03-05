@@ -185,48 +185,58 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </div>
           <SidebarSeparator />
           
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-2">
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-1">
             <SidebarGroupLabel className="flex items-center justify-between w-full h-6 px-2">
-                <span className="text-[10px] font-bold uppercase truncate">Bestuur: {gameState.teamName}</span>
+                <span className="text-[9px] font-bold uppercase truncate tracking-wider">Bestuur: {gameState.teamName}</span>
                 <div className="flex gap-1">
                     {!gameState.user?.isAnonymous && (
-                        <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setIsSettingsOpen(true)}><Settings className="h-3 w-3" /></Button>
+                        <Button variant="ghost" size="icon" className="h-4 w-4" onClick={() => setIsSettingsOpen(true)}><Settings className="h-2.5 w-2.5" /></Button>
                     )}
-                    <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-3 w-3" /></Button>
+                    <Button variant="ghost" size="icon" className="h-4 w-4" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-2.5 w-2.5" /></Button>
                 </div>
             </SidebarGroupLabel>
-            <SidebarGroupContent className="space-y-2">
-              <div className="px-2 py-0.5 flex items-center justify-between bg-sidebar-accent/20 rounded text-[9px] text-sidebar-foreground/70">
+            <SidebarGroupContent className="space-y-1">
+              <div className="px-2 py-0.5 flex items-center justify-between bg-sidebar-accent/20 rounded text-[8px] text-sidebar-foreground/70 mx-2">
                 <span className="truncate mr-1 font-mono">Code: {gameState.teamId}</span>
                 <Button variant="ghost" size="icon" className="h-3 w-3" onClick={copyTeamId}><Copy className="h-2 w-2" /></Button>
               </div>
               
-              <div className="flex flex-wrap gap-1 px-1">
-                  {gameState.memberProfiles && Object.entries(gameState.memberProfiles).slice(0, 4).map(([uid, profile]: [string, any]) => (
+              <div className="flex flex-wrap gap-1.5 px-3 py-1">
+                  {gameState.memberProfiles && Object.entries(gameState.memberProfiles).map(([uid, profile]: [string, any]) => (
                     <Tooltip key={uid}>
                         <TooltipTrigger asChild>
-                            <div className="relative">
-                                <UserCircle className={cn("h-4 w-4 opacity-40 transition-all", gameState.approvals[uid] && "text-green-500 opacity-100 scale-110")} />
-                                {uid === gameState.chairpersonId && <Crown className="h-2 w-2 text-amber-500 absolute -top-1 -right-1" />}
+                            <div className="relative cursor-help">
+                                <UserCircle className={cn(
+                                    "h-5 w-5 transition-all duration-300", 
+                                    gameState.approvals[uid] ? "text-primary opacity-100 scale-110" : "text-muted-foreground opacity-40"
+                                )} />
+                                {uid === gameState.chairpersonId && (
+                                    <div className="absolute -top-1.5 -right-1.5 bg-background rounded-full p-0.5 shadow-sm border border-amber-200">
+                                        <Crown className="h-2 w-2 text-amber-500" />
+                                    </div>
+                                )}
                             </div>
                         </TooltipTrigger>
-                        <TooltipContent side="bottom" className="text-[10px] py-1 px-2">{profile.displayName}</TooltipContent>
+                        <TooltipContent side="bottom" className="text-[10px] flex flex-col gap-0.5 py-1 px-2">
+                            <span className="font-bold">{profile.displayName}</span>
+                            <span className="text-[8px] opacity-70">{uid === gameState.chairpersonId ? "Voorzitter (VZ)" : "Bestuurslid"}</span>
+                            <span className={cn("text-[8px] font-medium", gameState.approvals[uid] ? "text-green-500" : "text-amber-500")}>
+                                {gameState.approvals[uid] ? "Akkoord gegeven" : "Nog niet akkoord"}
+                            </span>
+                        </TooltipContent>
                     </Tooltip>
                   ))}
-                  {Object.keys(gameState.memberProfiles || {}).length > 4 && (
-                      <span className="text-[9px] text-muted-foreground flex items-center">+{Object.keys(gameState.memberProfiles || {}).length - 4}</span>
-                  )}
               </div>
             </SidebarGroupContent>
           </SidebarGroup>
 
           <SidebarSeparator />
 
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-2">
-            <SidebarGroupLabel className="h-6 px-2 text-[10px] font-bold uppercase">Simulaties ({sortedSessions.length})</SidebarGroupLabel>
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-1">
+            <SidebarGroupLabel className="h-5 px-2 text-[9px] font-bold uppercase tracking-wider">Simulaties ({sortedSessions.length})</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
-                {sortedSessions.slice(0, 3).map((session) => (
+                {sortedSessions.slice(0, 2).map((session) => (
                   <SidebarMenuItem key={session.id}>
                     <SidebarMenuButton 
                       isActive={gameState.gameSessionId === session.id}
@@ -234,7 +244,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         setGameSession(session.id);
                         setViewingRound(null);
                       }}
-                      className="h-7 py-1 px-2"
+                      className="h-6 py-0.5 px-2"
                     >
                       <div className="flex items-center gap-2 w-full">
                         {session.status === 'Completed' ? (
@@ -244,7 +254,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         ) : (
                           <Play className="h-3 w-3 text-amber-500 shrink-0" />
                         )}
-                        <span className="text-[10px] font-semibold truncate leading-none">
+                        <span className="text-[9px] font-semibold truncate leading-none">
                             {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actief'}
                         </span>
                       </div>
