@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,7 +23,6 @@ import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import ConsensusControl from "../ConsensusControl";
-
 
 const formSchema = z.object({
   answer: z.string().min(1, "Een antwoord is vereist."),
@@ -50,7 +49,7 @@ export default function RegulatoryScreen() {
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
-  // 1. Sync FROM server to local form
+  // Sync shared state FROM server to local form
   useEffect(() => {
     if (isEvaluating) return;
 
@@ -66,20 +65,22 @@ export default function RegulatoryScreen() {
     }
   }, [gameState.pendingDecision, form, isEvaluating]);
 
-  // 2. Initial Reset when question changes
+  // Reset form when question changes
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
         const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
         form.reset({ answer: initialVal });
     }
-  }, [question, form]);
+  }, [question, form, gameState.pendingDecision]);
 
-  // 3. Helper for derived selection status
   const currentAnswerValue = form.watch('answer');
-  const selectedAnswers = (typeof currentAnswerValue === 'string' && currentAnswerValue) 
-    ? currentAnswerValue.split('; ') 
-    : [];
+  const selectedAnswers = useMemo(() => {
+    if (typeof currentAnswerValue === 'string' && currentAnswerValue) {
+        return currentAnswerValue.split('; ');
+    }
+    return [];
+  }, [currentAnswerValue]);
 
   const handleTextareaChange = (val: string) => {
     form.setValue('answer', val, { shouldValidate: true });
@@ -91,8 +92,7 @@ export default function RegulatoryScreen() {
   const handleCheckboxChange = (option: string, checked: boolean) => {
     if (isUpdatingFromSync.current || isEvaluating) return;
 
-    const currentVal = form.getValues('answer');
-    const currentSelection = (typeof currentVal === 'string' && currentVal) ? currentVal.split('; ') : [];
+    const currentSelection = (typeof currentAnswerValue === 'string' && currentAnswerValue) ? currentAnswerValue.split('; ') : [];
     
     const newSelection = checked
         ? [...currentSelection, option]
@@ -136,7 +136,6 @@ export default function RegulatoryScreen() {
     }
   }
 
-
   async function handleConsensusReached() {
     if (!question) return;
 
@@ -160,9 +159,9 @@ export default function RegulatoryScreen() {
             score: result.data.isSatisfactory ? 0 : -25
         });
         answerRegulatoryQuestion(result.data.isSatisfactory, result.data.evaluationResult);
-        setIsEvaluating(false); // Enable buttons again after evaluation is stored
+        setIsEvaluating(false);
     } else {
-        toast({variant: "destructive", title: "AI Fout", description: result.error});
+        toast({variant: "destructive", title: "AI Fout", description: result.error || "Kon antwoord niet beoordelen."});
         setIsEvaluating(false);
     }
   }

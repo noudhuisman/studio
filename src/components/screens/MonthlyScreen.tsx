@@ -23,7 +23,6 @@ import ConsensusControl from '../ConsensusControl';
 import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
 
-// Weights mapping for calculating weighted returns based on risk profile
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
@@ -40,29 +39,25 @@ export default function MonthlyScreen() {
     const [showTransition, setShowTransition] = useState(false);
     const { toast } = useToast();
     
-    // Track which rounds we have already shown the transition for to prevent re-triggering
     const lastTransitionRoundRef = useRef<number | null>(null);
-
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
 
     const roundData = useMemo(() => {
         const report = gameState.monthlyReports[currentRound - 2];
-        return {
-            hasData: !!report,
-            report,
-        };
+        return { hasData: !!report, report };
     }, [currentRound, gameState.monthlyReports]);
 
-    const pendingDecisionArray = Array.isArray(gameState.pendingDecision) ? (gameState.pendingDecision as string[]) : [];
+    const pendingDecisionArray = useMemo(() => {
+        if (Array.isArray(gameState.pendingDecision)) return gameState.pendingDecision as string[];
+        return [];
+    }, [gameState.pendingDecision]);
 
-    // Sync multi-selection or text with team
     const handleDecisionChange = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
-        const currentSelection = Array.isArray(gameState.pendingDecision) ? gameState.pendingDecision : [];
         const newSelection = checked 
-            ? [...currentSelection, optionTitle]
-            : currentSelection.filter(i => i !== optionTitle);
+            ? [...pendingDecisionArray, optionTitle]
+            : pendingDecisionArray.filter(i => i !== optionTitle);
         updatePendingDecision(newSelection);
     };
 
@@ -71,7 +66,6 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
-    // Ensure transition triggers on every round increment
     useEffect(() => {
         if (!isReviewMode && lastTransitionRoundRef.current !== gameState.round) {
             setShowTransition(true);
@@ -80,7 +74,6 @@ export default function MonthlyScreen() {
     }, [gameState.round, isReviewMode]);
 
     useEffect(() => {
-        // 1. Review Mode Logic
         if (isReviewMode) {
             setShowTransition(false);
             if (roundData.hasData) {
@@ -93,7 +86,6 @@ export default function MonthlyScreen() {
             return;
         }
 
-        // 2. Scenario Data Management
         if (roundData.hasData) {
             setScenario(roundData.report);
             setIsLoading(false);
@@ -176,7 +168,7 @@ export default function MonthlyScreen() {
 `;
             }
             
-            const input: GenerateMonthlyScenarioInput = {
+            const input = {
                 currentRound: currentRound,
                 previousFundStateSummary: previousFundStateSummary,
                 pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
@@ -189,7 +181,7 @@ export default function MonthlyScreen() {
             if (result.success && result.data) {
                 handleNewScenario(result.data);
             } else {
-                setError(result.error);
+                setError(result.error || "Onbekende fout bij laden scenario.");
                 toast({ variant: "destructive", title: "AI Fout", description: result.error });
             }
             setIsLoading(false);
@@ -305,7 +297,6 @@ export default function MonthlyScreen() {
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
 
-    // Calculate cohort-specific returns
     const cohortReturns = {
         Jongeren: calculateCohortReturn(gameState.fundSettings?.risicoBeleid.jongeren || 'neutraal'),
         Middengroep: calculateCohortReturn(gameState.fundSettings?.risicoBeleid.middelbare || 'neutraal'),
@@ -323,7 +314,6 @@ export default function MonthlyScreen() {
                     </Alert>
                 )}
 
-                {/* Section 1: Financials & Market */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2">
                         <CardHeader className="bg-muted/30">
@@ -406,7 +396,6 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                {/* Section 2: Sentiment & Metrics */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <Card className="lg:col-span-2 border-primary/20 shadow-md">
                         <CardHeader className="bg-primary/5 pb-4">
@@ -476,7 +465,6 @@ export default function MonthlyScreen() {
                     </Card>
                 </div>
 
-                {/* Section 3: Decision Card */}
                 <div>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                         {isReviewMode ? "Vastgelegd Besluit" : "Uw Besluit als Bestuur"}
