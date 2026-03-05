@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import ConsensusControl from "../ConsensusControl";
 import { cn } from "@/lib/utils";
