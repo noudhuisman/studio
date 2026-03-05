@@ -1,9 +1,10 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -12,8 +13,8 @@ import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
-import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { doc, updateDoc, arrayUnion, collection, query, orderBy } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
 import { Input } from './ui/input';
@@ -30,6 +31,20 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const [inviteEmail, setInviteEmail] = useState('');
   const [isInviting, setIsInviteOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // Fetch all sessions for this team
+  const sessionsRef = useMemoFirebase(() => {
+    if (!db || !gameState.teamId) return null;
+    return collection(db, 'teams', gameState.teamId, 'gameSessions');
+  }, [db, gameState.teamId]);
+  
+  const { data: teamSessions } = useCollection(sessionsRef);
+
+  const sortedSessions = React.useMemo(() => {
+    if (!teamSessions) return [];
+    // Sort by ID descending (proxy for time since we use session-timestamp)
+    return [...teamSessions].sort((a, b) => b.id.localeCompare(a.id));
+  }, [teamSessions]);
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
@@ -242,6 +257,47 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   ))}
                 </div>
               </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarSeparator />
+
+          {/* Simulations Switcher */}
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Simulaties</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {sortedSessions.map((session) => (
+                  <SidebarMenuItem key={session.id}>
+                    <SidebarMenuButton 
+                      isActive={gameState.gameSessionId === session.id}
+                      onClick={() => {
+                        setGameSession(session.id);
+                        setViewingRound(null); // Reset review mode when switching sessions
+                      }}
+                      className="h-auto py-2"
+                    >
+                      <div className="flex items-center gap-2 w-full">
+                        {session.status === 'Completed' ? (
+                          <Award className="h-4 w-4 text-primary shrink-0" />
+                        ) : session.status === 'GameOver' ? (
+                          <ShieldOff className="h-4 w-4 text-destructive shrink-0" />
+                        ) : (
+                          <Play className="h-4 w-4 text-amber-500 shrink-0" />
+                        )}
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="text-xs font-semibold truncate">
+                            {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actieve Sessie'}
+                          </span>
+                          <span className="text-[9px] text-muted-foreground truncate">
+                            ID: {session.id.split('-').pop()}
+                          </span>
+                        </div>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
 
