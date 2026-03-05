@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useMemo } from 'react';
@@ -40,7 +39,10 @@ export default function CrisisScreen() {
     const { addHistoryEvent, advanceRound, updatePendingDecision, gameState } = useGame();
     
     const currentDecisions = useMemo(() => {
-        return (gameState.pendingDecision as Record<string, string[]>) || {};
+        if (typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
+            return (gameState.pendingDecision as Record<string, string[]>);
+        }
+        return {};
     }, [gameState.pendingDecision]);
 
     const handleOptionToggle = (optionTitle: string, checked: boolean) => {
@@ -72,7 +74,7 @@ export default function CrisisScreen() {
         if (Object.keys(currentDecisions).length === 0) return;
         
         const desc = Object.entries(currentDecisions)
-            .map(([title, cohorts]) => `${title} (${cohorts.join(', ')})`)
+            .map(([title, cohorts]) => `${title} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
             .join('; ');
 
         addHistoryEvent({

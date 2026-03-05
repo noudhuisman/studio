@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -45,10 +44,17 @@ export default function RegulatoryScreen() {
   const isUpdatingFromSync = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
 
+  const initialFormValue = useMemo(() => {
+    if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
+        return gameState.pendingDecision;
+    }
+    return gameState.scenarioMode === 'Predefined' ? {} : "";
+  }, [gameState.pendingDecision, gameState.scenarioMode]);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { 
-        answer: gameState.pendingDecision || (gameState.scenarioMode === 'Predefined' ? {} : "") 
+        answer: initialFormValue 
     },
   });
 
@@ -93,7 +99,7 @@ export default function RegulatoryScreen() {
 
   const handleOptionToggle = (option: string, checked: boolean) => {
     if (isUpdatingFromSync.current || isEvaluating) return;
-    const current = (typeof currentAnswerValue === 'object' ? currentAnswerValue : {}) as Record<string, string[]>;
+    const current = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
     const next = { ...current };
     if (checked) {
         next[option] = [...COHORTS];
@@ -106,7 +112,7 @@ export default function RegulatoryScreen() {
 
   const handleCohortToggle = (option: string, cohort: string) => {
     if (isUpdatingFromSync.current || isEvaluating) return;
-    const current = (typeof currentAnswerValue === 'object' ? currentAnswerValue : {}) as Record<string, string[]>;
+    const current = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
     const existing = current[option] || [];
     const nextCohorts = existing.includes(cohort)
         ? existing.filter(c => c !== cohort)
@@ -166,12 +172,12 @@ export default function RegulatoryScreen() {
     setIsEvaluating(true);
     let answerText = "";
     if (gameState.scenarioMode === 'Predefined') {
-        const val = currentAnswerValue as Record<string, string[]>;
+        const val = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
         answerText = Object.entries(val)
-            .map(([opt, cohorts]) => `${opt} (${cohorts.join(', ')})`)
+            .map(([opt, cohorts]) => `${opt} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
             .join('; ');
     } else {
-        answerText = currentAnswerValue as string;
+        answerText = (currentAnswerValue as string) || "";
     }
     
     const result = await evaluateAnswerAction(question.body, context, question.question, answerText);
@@ -305,7 +311,7 @@ export default function RegulatoryScreen() {
                                             {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
                                             <div className="space-y-4 overflow-y-auto pr-2">
                                                 {predefinedAnswerOptions.map((option, index) => {
-                                                    const selectedValue = (currentAnswerValue || {}) as Record<string, string[]>;
+                                                    const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
                                                     const isSelected = !!selectedValue[option];
                                                     const selectedCohorts = selectedValue[option] || [];
 

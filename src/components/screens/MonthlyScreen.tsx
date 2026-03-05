@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -52,8 +51,8 @@ export default function MonthlyScreen() {
     }, [currentRound, gameState.monthlyReports]);
 
     const currentPredefinedDecision = useMemo(() => {
-        if (gameState.scenarioMode === 'Predefined') {
-            return (gameState.pendingDecision as Record<string, string[]>) || {};
+        if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
+            return (gameState.pendingDecision as Record<string, string[]>);
         }
         return {};
     }, [gameState.pendingDecision, gameState.scenarioMode]);
@@ -223,7 +222,7 @@ export default function MonthlyScreen() {
         let decisionText = "";
         if (gameState.scenarioMode === 'Predefined') {
             decisionText = Object.entries(currentPredefinedDecision)
-                .map(([title, cohorts]) => `${title} (${cohorts.join(', ')})`)
+                .map(([title, cohorts]) => `${title} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
                 .join('; ');
         } else {
             decisionText = (gameState.pendingDecision as string) || "";
