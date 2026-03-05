@@ -4,7 +4,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Info, Wrench, Trophy } from "lucide-react";
+import { Play, Info, Wrench, Trophy, Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
@@ -12,9 +12,16 @@ import Link from "next/link";
 
 export default function StartScreen() {
   const { startGame, gameState } = useGame();
-  // We set this to true by default so users skip the "Click to continue" splash
-  // and go straight to the "Wat u gaat doen" overview.
   const [showSetup, setShowSetup] = useState(true);
+  const [isStarting, setIsStarting] = useState(false);
+
+  const handleStart = () => {
+    setIsStarting(true);
+    // Add a slight delay to ensure user sees the button is working
+    setTimeout(() => {
+        startGame();
+    }, 100);
+  };
 
   if (!showSetup) {
     return (
@@ -80,8 +87,8 @@ export default function StartScreen() {
           </div>
 
           <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={startGame} className="px-12">
-              <Play className="mr-2" />
+            <Button size="lg" onClick={handleStart} className="px-12" disabled={isStarting}>
+              {isStarting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2" />}
               Start de Simulatie
             </Button>
             <Button size="lg" variant="outline" asChild>

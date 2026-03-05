@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useFirestore } from '@/firebase';
-import { collection, doc, setDoc, query, where, getDocs, getDoc, orderBy, limit, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, setDoc, query, where, getDocs, getDoc, limit, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,9 +51,17 @@ export default function TeamScreen() {
     await logout();
   };
 
+  const generateSessionId = () => {
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const timeStr = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    return `S-${dateStr}-${timeStr}`;
+  };
+
   const createNewSession = async (teamId: string, teamName: string, mode: ScenarioMode) => {
     if (!db || !gameState.user) return;
-    const sessionId = 'session-' + Date.now();
+    const sessionId = generateSessionId();
     const sessionRef = doc(db, 'teams', teamId, 'gameSessions', sessionId);
     await setDoc(sessionRef, {
       id: sessionId,
@@ -75,8 +83,7 @@ export default function TeamScreen() {
     setIsLoading(true);
     try {
       const sessionsRef = collection(db, 'teams', team.id, 'gameSessions');
-      // Fix: Removed orderBy to avoid mandatory composite index error. 
-      // We'll filter and sort in memory if multiple are returned.
+      // Look for active sessions
       const q = query(
         sessionsRef, 
         where('status', 'in', ['Lobby', 'InProgress']),
@@ -85,7 +92,7 @@ export default function TeamScreen() {
       const snapshot = await getDocs(q);
       
       const sessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      // Sort manually by createdAt DESC
+      // Sort manually by createdAt DESC to find the most recent active one
       const activeSession = sessions.sort((a: any, b: any) => {
         const dateA = a.createdAt?.toMillis?.() || 0;
         const dateB = b.createdAt?.toMillis?.() || 0;

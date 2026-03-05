@@ -419,7 +419,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const resetGame = useCallback(() => {
-    // Just exit the current session to allow creating a NEW one in TeamScreen
+    // Completely reset the session info to force team re-selection
     localStorage.removeItem('pm_sessionId');
     setGameState(prev => ({ 
         ...prev, 
@@ -432,7 +432,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         regulatoryStrikes: 0,
         activeRegulatoryQuestion: null,
         lastRegulatoryEvaluation: null,
-        viewingRound: null
+        viewingRound: null,
+        pendingDecision: null,
+        approvals: {}
     }));
   }, []);
 
