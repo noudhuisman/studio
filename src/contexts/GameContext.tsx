@@ -248,6 +248,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updateDoc(sessionRef, { 
         currentRoundNumber: 1, 
         status: 'InProgress',
+        teamName: gameState.teamName,
         totalScore: 100,
         regulatoryStrikes: 0,
         history: [],
@@ -258,7 +259,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.teamName]);
 
   const setFundSettings = useCallback((settings: FundSettings) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
@@ -299,6 +300,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (isLastAction) {
       updateData.status = 'Completed';
       updateData.finalScore = gameState.totalScore;
+      updateData.teamName = gameState.teamName;
       updateData.completedAt = serverTimestamp();
     }
 
@@ -308,7 +310,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore, gameState.teamName]);
   
   const openRegulatoryQuestion = useCallback((question: RegulatoryQuestion) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
@@ -343,6 +345,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (isGameOver) {
         updateData.status = 'GameOver';
         updateData.finalScore = gameState.totalScore + scoreChange;
+        updateData.teamName = gameState.teamName;
         updateData.completedAt = serverTimestamp();
         updateData.currentRoundNumber = 16;
     }
@@ -353,7 +356,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId, gameState.regulatoryStrikes, gameState.totalScore]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.regulatoryStrikes, gameState.totalScore, gameState.teamName]);
   
   const closeRegulatoryModal = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;

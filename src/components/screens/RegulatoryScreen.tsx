@@ -154,7 +154,7 @@ export default function RegulatoryScreen() {
     if (result.success && result.data) {
         addHistoryEvent({
             title: `Toezicht: Beantwoording ${question.body}`,
-            description: `Vraag: ${question.question}. Antwoord: ${answerText}. Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}.`,
+            description: `Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}. ${result.data.evaluationResult}`,
             type: 'regulatory',
             regulator: question.body,
             score: result.data.isSatisfactory ? 0 : -25

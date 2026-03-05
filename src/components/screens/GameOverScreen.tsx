@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useGame } from "@/contexts/GameContext";
@@ -8,6 +9,10 @@ import { MAX_STRIKES } from "@/lib/game-state";
 
 export default function GameOverScreen() {
     const { gameState, resetGame } = useGame();
+
+    // Look for the last regulatory assessment in history if the modal state was cleared
+    const lastRegEvent = [...gameState.history].reverse().find(e => e.type === 'regulatory');
+    const finalFeedback = lastRegEvent?.description || "Het bestuur heeft onvoldoende punten gescoord bij de toezichthouder.";
 
     return (
         <div className="flex items-center justify-center min-h-svh bg-background">
@@ -28,7 +33,7 @@ export default function GameOverScreen() {
                      <div className="text-left bg-muted/50 p-4 rounded-lg">
                         <h4 className="font-semibold">Laatste Beoordeling</h4>
                         <blockquote className="mt-2 pl-4 border-l-2 italic text-muted-foreground">
-                            "{gameState.lastRegulatoryEvaluation?.evaluationResult}"
+                            "{finalFeedback}"
                         </blockquote>
                      </div>
                     <p className="font-semibold">
