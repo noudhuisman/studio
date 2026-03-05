@@ -22,8 +22,10 @@ export default function Game() {
       return <AuthScreen />;
     }
 
-    // 2. Team check
-    if (!gameState.teamId) {
+    // 2. Team & Session check
+    // If we have no team or no active session ID, we must go back to the team picker
+    // to either pick a team or create/find an active session.
+    if (!gameState.teamId || !gameState.gameSessionId) {
       return <TeamScreen />;
     }
 

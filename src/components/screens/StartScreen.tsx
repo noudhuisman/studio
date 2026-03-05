@@ -16,8 +16,13 @@ export default function StartScreen() {
   const [isStarting, setIsStarting] = useState(false);
 
   const handleStart = () => {
+    // Only proceed if we have a valid session context
+    if (!gameState.gameSessionId) return;
+    
     setIsStarting(true);
     // Add a slight delay to ensure user sees the button is working
+    // The startGame call in GameContext will update Firestore, 
+    // which triggers the real-time listener to advance the UI.
     setTimeout(() => {
         startGame();
     }, 100);

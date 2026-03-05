@@ -419,7 +419,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const resetGame = useCallback(() => {
-    // Completely reset the session info to force team re-selection
+    // Clear the current session ID to force the Game component to return to TeamScreen.
+    // This allows the user to re-select the team and start a fresh session correctly.
     localStorage.removeItem('pm_sessionId');
     setGameState(prev => ({ 
         ...prev, 
