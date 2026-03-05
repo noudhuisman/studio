@@ -28,10 +28,18 @@ export default function Game() {
     }
 
     // 3. Gameplay flow
-    // Only show RegulatoryScreen if it's not locally hidden by the user
+    
+    // Priority: If the user is reviewing a past round, show the review view (MonthlyScreen handles isReviewMode)
+    // This ensures history is accessible even after the game is over.
+    if (gameState.viewingRound !== null) {
+      return <MonthlyScreen />;
+    }
+
+    // Normal flow: Regulatory interactions take precedence over standard screens
     if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }
+
     if (gameState.round === 0) {
       return <StartScreen />;
     }
@@ -53,6 +61,7 @@ export default function Game() {
     if (gameState.round === 16) {
       return <GameOverScreen />;
     }
+    
     return <StartScreen />;
   };
 
