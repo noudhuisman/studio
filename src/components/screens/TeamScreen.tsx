@@ -4,19 +4,19 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useFirestore } from '@/firebase';
-import { collection, doc, setDoc, query, where, getDocs, getDoc, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, setDoc, query, where, getDocs, getDoc, orderBy, limit, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut, Wrench } from 'lucide-react';
+import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut, Wrench, UserRound } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScenarioMode } from '@/lib/types';
 import Link from 'next/link';
 
 export default function TeamScreen() {
-  const { gameState, setTeam, setGameSession, resetGame, logout } = useGame();
+  const { gameState, setTeam, setGameSession, logout } = useGame();
   const db = useFirestore();
   const { toast } = useToast();
   const [teamNameInput, setTeamNameInput] = useState('');
@@ -25,6 +25,8 @@ export default function TeamScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [myTeams, setMyTeams] = useState<any[]>([]);
   const [isFetchingTeams, setIsFetchingTeams] = useState(true);
+
+  const isGuest = gameState.user?.isAnonymous;
 
   // Fetch teams the user is already a member of
   useEffect(() => {
@@ -73,22 +75,28 @@ export default function TeamScreen() {
     setIsLoading(true);
     try {
       const sessionsRef = collection(db, 'teams', team.id, 'gameSessions');
-      // Look for any session that is not finished
+      // Fix: Removed orderBy to avoid mandatory composite index error. 
+      // We'll filter and sort in memory if multiple are returned.
       const q = query(
         sessionsRef, 
         where('status', 'in', ['Lobby', 'InProgress']),
-        orderBy('createdAt', 'desc'),
-        limit(1)
+        limit(5) 
       );
       const snapshot = await getDocs(q);
       
-      if (!snapshot.empty) {
-        const sessionData = snapshot.docs[0].data();
+      const sessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Sort manually by createdAt DESC
+      const activeSession = sessions.sort((a: any, b: any) => {
+        const dateA = a.createdAt?.toMillis?.() || 0;
+        const dateB = b.createdAt?.toMillis?.() || 0;
+        return dateB - dateA;
+      })[0];
+      
+      if (activeSession) {
         setTeam(team.id, team.name, team.scenarioMode as ScenarioMode);
-        setGameSession(sessionData.id);
+        setGameSession(activeSession.id);
         toast({ title: `Welkom terug bij ${team.name}` });
       } else {
-        // No active session, start a fresh one automatically
         await createNewSession(team.id, team.name, team.scenarioMode as ScenarioMode);
         toast({ title: "Nieuwe simulatie gestart" });
       }
@@ -100,8 +108,11 @@ export default function TeamScreen() {
     }
   };
 
-  const handleCreateTeam = async () => {
-    if (!teamNameInput || !gameState.user || !db) return;
+  const handleCreateTeam = async (isSolo: boolean = false) => {
+    if (!gameState.user || !db) return;
+    const name = isSolo ? 'Mijn Privé Bestuur' : teamNameInput;
+    if (!name && !isSolo) return;
+
     setIsLoading(true);
     try {
       const teamId = Math.random().toString(36).substring(7).toUpperCase();
@@ -109,7 +120,7 @@ export default function TeamScreen() {
       
       const teamData = {
         id: teamId,
-        name: teamNameInput,
+        name: name,
         ownerId: gameState.user.uid,
         chairpersonId: gameState.user.uid, 
         scenarioMode: scenarioMode,
@@ -117,27 +128,27 @@ export default function TeamScreen() {
         members: { [gameState.user.uid]: true },
         memberProfiles: {
           [gameState.user.uid]: {
-            displayName: gameState.user.displayName || 'Anoniem',
-            email: gameState.user.email
+            displayName: gameState.user.displayName || (isGuest ? 'Gast-Bestuurder' : 'Anoniem'),
+            email: gameState.user.email || 'gast@pm.sim'
           }
         }
       };
 
       await setDoc(teamRef, teamData);
-      await createNewSession(teamId, teamNameInput, scenarioMode);
+      await createNewSession(teamId, name, scenarioMode);
 
       const userRef = doc(db, 'users', gameState.user.uid);
       await setDoc(userRef, {
         id: gameState.user.uid,
-        email: gameState.user.email,
-        displayName: gameState.user.displayName,
+        email: gameState.user.email || 'gast@pm.sim',
+        displayName: gameState.user.displayName || (isGuest ? 'Gast-Bestuurder' : 'Anoniem'),
         teamId: teamId
       }, { merge: true });
       
-      toast({ title: "Team aangemaakt!", description: `Team ID: ${teamId}` });
+      toast({ title: isSolo ? "Privé spel gestart!" : "Team aangemaakt!", description: isSolo ? "" : `Team ID: ${teamId}` });
     } catch (error: any) {
       console.error(error);
-      toast({ variant: "destructive", title: "Fout bij aanmaken team", description: error.message });
+      toast({ variant: "destructive", title: "Fout bij aanmaken", description: error.message });
     } finally {
       setIsLoading(false);
     }
@@ -160,8 +171,8 @@ export default function TeamScreen() {
         members: { [gameState.user.uid]: true },
         memberProfiles: {
           [gameState.user.uid]: {
-            displayName: gameState.user.displayName || 'Anoniem',
-            email: gameState.user.email
+            displayName: gameState.user.displayName || (isGuest ? 'Gast-Bestuurder' : 'Anoniem'),
+            email: gameState.user.email || 'gast@pm.sim'
           }
         }
       }, { merge: true });
@@ -169,22 +180,27 @@ export default function TeamScreen() {
       const userRef = doc(db, 'users', gameState.user.uid);
       await setDoc(userRef, {
         id: gameState.user.uid,
-        email: gameState.user.email,
-        displayName: gameState.user.displayName,
+        email: gameState.user.email || 'gast@pm.sim',
+        displayName: gameState.user.displayName || (isGuest ? 'Gast-Bestuurder' : 'Anoniem'),
         teamId: cleanId
       }, { merge: true });
 
       const sessionsRef = collection(db, 'teams', cleanId, 'gameSessions');
-      const q = query(sessionsRef, where('status', 'in', ['Lobby', 'InProgress']), limit(1));
+      const q = query(sessionsRef, where('status', 'in', ['Lobby', 'InProgress']), limit(5));
       const snapshot = await getDocs(q);
       
-      if (!snapshot.empty) {
-        const sessionData = snapshot.docs[0].data();
+      const sessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      const activeSession = sessions.sort((a: any, b: any) => {
+        const dateA = a.createdAt?.toMillis?.() || 0;
+        const dateB = b.createdAt?.toMillis?.() || 0;
+        return dateB - dateA;
+      })[0];
+      
+      if (activeSession) {
         setTeam(cleanId, teamData.name, teamData.scenarioMode as ScenarioMode);
-        setGameSession(sessionData.id);
+        setGameSession(activeSession.id);
         toast({ title: "Succesvol deelgenomen!", description: `Welkom bij team ${teamData.name}` });
       } else {
-        // Create new session if none is active
         await createNewSession(cleanId, teamData.name, teamData.scenarioMode as ScenarioMode);
         toast({ title: "Nieuwe simulatie gestart voor dit team" });
       }
@@ -204,12 +220,14 @@ export default function TeamScreen() {
           <span className="font-bold text-lg">Pensioenfonds Sim</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/admin">
-              <Wrench className="h-4 w-4 mr-2" />
-              Editor
-            </Link>
-          </Button>
+          {!isGuest && (
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/admin">
+                <Wrench className="h-4 w-4 mr-2" />
+                Editor
+              </Link>
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={handleLogout}>
             <LogOut className="h-4 w-4 mr-2" />
             Uitloggen
@@ -220,15 +238,33 @@ export default function TeamScreen() {
       <div className="flex-1 flex items-center justify-center p-4 py-12">
         <div className="w-full max-w-5xl space-y-8">
           <div className="text-center space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight">Kies uw team</h1>
-              <p className="text-muted-foreground">Ga verder met een bestaand team of start een nieuwe simulatie.</p>
+              <h1 className="text-3xl font-bold tracking-tight">Kies uw spelvorm</h1>
+              <p className="text-muted-foreground">Speel solo of werk samen in een teambestuur.</p>
           </div>
+
+          {isGuest && (
+            <div className="flex justify-center">
+              <Card className="w-full max-w-md border-primary border-2 bg-primary/5">
+                <CardHeader className="text-center pb-2">
+                  <UserRound className="h-10 w-10 text-primary mx-auto mb-2" />
+                  <CardTitle>Persoonlijke Simulatie</CardTitle>
+                  <CardDescription>U speelt nu als gast. Start direct een privé spel.</CardDescription>
+                </CardHeader>
+                <CardContent className="pt-4">
+                  <Button size="lg" className="w-full" onClick={() => handleCreateTeam(true)} disabled={isLoading}>
+                    {isLoading ? <Loader2 className="animate-spin mr-2" /> : <Play className="mr-2" />}
+                    Start Nu Solo
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {myTeams.length > 0 && (
               <div className="space-y-4">
                   <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground uppercase tracking-wider px-1">
                       <Briefcase className="h-4 w-4" />
-                      <span>Mijn Teams</span>
+                      <span>Mijn Simulaties</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {myTeams.map((team) => (
@@ -264,8 +300,8 @@ export default function TeamScreen() {
             <Card className="border-primary/20 shadow-lg">
               <CardHeader>
                 <Users className="h-8 w-8 text-primary mb-2" />
-                <CardTitle>Nieuw Team</CardTitle>
-                <CardDescription>Start a nieuwe simulatie met je eigen team.</CardDescription>
+                <CardTitle>Nieuw Teambestuur</CardTitle>
+                <CardDescription>Start een nieuwe simulatie met je eigen team.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
@@ -280,7 +316,7 @@ export default function TeamScreen() {
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="font-semibold">Kies de spelvariant voor je team</Label>
+                  <Label className="font-semibold">Kies de spelvariant</Label>
                   <RadioGroup
                     defaultValue={scenarioMode}
                     onValueChange={(value: ScenarioMode) => setScenarioMode(value)}
@@ -310,7 +346,7 @@ export default function TeamScreen() {
                   </RadioGroup>
                 </div>
 
-                <Button className="w-full" onClick={handleCreateTeam} disabled={isLoading || !teamNameInput}>
+                <Button className="w-full" onClick={() => handleCreateTeam(false)} disabled={isLoading || !teamNameInput}>
                   {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />} 
                   Team Aanmaken
                 </Button>
@@ -347,5 +383,3 @@ export default function TeamScreen() {
     </div>
   );
 }
-
-const serverTimestamp = () => new Date();

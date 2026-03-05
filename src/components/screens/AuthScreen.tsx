@@ -4,14 +4,14 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signInAnonymously } from 'firebase/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CookieLogo } from '@/components/CookieLogo';
-import { Wrench } from 'lucide-react';
+import { Wrench, UserRound } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AuthScreen() {
@@ -53,6 +53,23 @@ export default function AuthScreen() {
     }
   };
 
+  const handleGuestSignIn = async () => {
+    setIsLoading(true);
+    try {
+      const result = await signInAnonymously(auth);
+      setUser(result.user);
+      toast({ title: "Welkom als gast!", description: "U kunt nu anoniem een simulatie starten." });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Gast-toegang mislukt",
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (!mounted) {
     return null;
   }
@@ -79,7 +96,7 @@ export default function AuthScreen() {
             {isLogin ? 'Log in om je team te beheren en te spelen.' : 'Maak een account aan om te starten.'}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <form onSubmit={handleAuth} className="space-y-4">
             {!isLogin && (
               <div className="space-y-1">
@@ -99,8 +116,23 @@ export default function AuthScreen() {
               {isLoading ? 'Bezig...' : isLogin ? 'Inloggen' : 'Registreren'}
             </Button>
           </form>
-          <div className="mt-4 text-center">
-            <Button variant="link" onClick={() => setIsLogin(!isLogin)}>
+          
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Of</span>
+            </div>
+          </div>
+
+          <Button variant="outline" className="w-full" onClick={handleGuestSignIn} disabled={isLoading}>
+            <UserRound className="mr-2 h-4 w-4" />
+            Speel als Gast (Anoniem)
+          </Button>
+
+          <div className="text-center">
+            <Button variant="link" onClick={() => setIsLogin(!isLogin)} className="text-xs">
               {isLogin ? 'Nog geen account? Registreer hier' : 'Al een account? Log hier in'}
             </Button>
           </div>

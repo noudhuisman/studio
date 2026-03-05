@@ -42,8 +42,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   const sortedSessions = React.useMemo(() => {
     if (!teamSessions) return [];
-    // Sort by ID descending (proxy for time since we use session-timestamp)
-    return [...teamSessions].sort((a, b) => b.id.localeCompare(a.id));
+    return [...teamSessions].sort((a, b) => {
+        const dateA = a.createdAt?.toMillis?.() || 0;
+        const dateB = b.createdAt?.toMillis?.() || 0;
+        return dateB - dateA;
+    });
   }, [teamSessions]);
 
   useEffect(() => {
@@ -101,7 +104,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     router.push('/');
   }
 
-  const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
+  const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI' : 'Vast';
 
   const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
     const events = gameState.history.filter(e => e.regulator === name);
@@ -131,7 +134,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
 
-  // Helper to group rounds for the sidebar
   const groupedTimeline = React.useMemo(() => {
     const rounds: Record<number, any> = {};
     gameState.history.forEach(event => {
@@ -153,146 +155,98 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="p-4 shrink-0">
-          <div className="flex items-center gap-3">
+        <SidebarHeader className="p-2 shrink-0">
+          <div className="flex items-center gap-2">
              <div className="p-1 rounded-lg bg-sidebar-accent">
-                <CookieLogo className="h-10 w-10" />
+                <CookieLogo className="h-8 w-8" />
              </div>
-             <h1 className="font-semibold text-base text-sidebar-foreground group-data-[collapsible=icon]:hidden">Pensioenfonds Sim</h1>
+             <h1 className="font-bold text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">Pensioenfonds Sim</h1>
           </div>
         </SidebarHeader>
         <SidebarContent className="gap-0">
            <div className="p-2 shrink-0">
-            <div className="flex flex-col gap-1 p-2 group-data-[collapsible=icon]:hidden">
-              <div className="flex items-center gap-1.5">
-                  {gameState.scenarioMode === 'AI' ? <Bot className="h-3 w-3 text-sidebar-foreground/70" /> : <Play className="h-3 w-3 text-sidebar-foreground/70" />}
-                  <p className="text-xs font-medium text-sidebar-foreground/70">{scenarioModeText}</p>
+            <div className="flex flex-col gap-0.5 p-1 group-data-[collapsible=icon]:hidden">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold text-sidebar-foreground/60 uppercase">Ronde {gameState.viewingRound ?? gameState.round} / {MAX_ROUNDS}</p>
+                <div className="flex items-center gap-1">
+                    {gameState.scenarioMode === 'AI' ? <Bot className="h-3 w-3 opacity-50" /> : <Play className="h-3 w-3 opacity-50" />}
+                    <span className="text-[10px] font-medium opacity-50">{scenarioModeText}</span>
+                </div>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-sidebar-foreground">
-                    Ronde {gameState.viewingRound ?? gameState.round} / {MAX_ROUNDS}
-                </p>
+                <p className="text-sm font-bold text-sidebar-foreground">Score: {gameState.totalScore}</p>
                 {gameState.viewingRound && (
                     <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => setViewingRound(null)}>
                         <History className="h-3 w-3" />
                     </Button>
                 )}
               </div>
-              <p className="text-sm font-semibold text-sidebar-foreground">Score: <span className="font-bold">{gameState.totalScore}</span></p>
             </div>
           </div>
           <SidebarSeparator />
           
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-2">
-                    <span>Team: {gameState.teamName}</span>
-                    <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                        <DialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-6 w-6"><Settings className="h-3 w-3" /></Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>Team Instellingen</DialogTitle>
-                                <DialogDescription>Pas de instellingen voor {gameState.teamName} aan.</DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-6 py-4">
-                                <div className="space-y-2">
-                                    <Label>Voorzitter Aanpassen</Label>
-                                    <Select 
-                                        value={gameState.chairpersonId || ''} 
-                                        onValueChange={(val) => {
-                                            setChairperson(val);
-                                            toast({ title: "Voorzitter aangepast" });
-                                        }}
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Kies nieuwe voorzitter" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {Object.entries(gameState.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
-                                                <SelectItem key={uid} value={uid}>{profile.displayName}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-                        </DialogContent>
-                    </Dialog>
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-2">
+            <SidebarGroupLabel className="flex items-center justify-between w-full h-6 px-2">
+                <span className="text-[10px] font-bold uppercase truncate">Bestuur: {gameState.teamName}</span>
+                <div className="flex gap-1">
+                    {!gameState.user?.isAnonymous && (
+                        <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setIsSettingsOpen(true)}><Settings className="h-3 w-3" /></Button>
+                    )}
+                    <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-3 w-3" /></Button>
                 </div>
-                <Dialog open={isInviting} onOpenChange={setIsInviteOpen}>
-                    <DialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-6 w-6"><UserPlus className="h-3 w-3" /></Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Teamlid Uitnodigen</DialogTitle>
-                            <DialogDescription>Voer het e-mailadres in voor {gameState.teamName}.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4 py-4">
-                            <Input type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
-                        </div>
-                        <DialogFooter>
-                            <Button onClick={handleInvite} disabled={!inviteEmail}>Uitnodigen</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
             </SidebarGroupLabel>
-            <SidebarGroupContent className="space-y-4">
-              <div className="px-2 py-1 flex items-center justify-between bg-sidebar-accent/30 rounded text-xs text-sidebar-foreground">
-                <span className="truncate mr-2 font-mono">Code: {gameState.teamId}</span>
-                <Button variant="ghost" size="icon" className="h-4 w-4" onClick={copyTeamId}><Copy className="h-3 w-3" /></Button>
+            <SidebarGroupContent className="space-y-2">
+              <div className="px-2 py-0.5 flex items-center justify-between bg-sidebar-accent/20 rounded text-[9px] text-sidebar-foreground/70">
+                <span className="truncate mr-1 font-mono">Code: {gameState.teamId}</span>
+                <Button variant="ghost" size="icon" className="h-3 w-3" onClick={copyTeamId}><Copy className="h-2 w-2" /></Button>
               </div>
-              <div className="space-y-2">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase px-2">Leden</p>
-                <div className="space-y-1">
-                  {gameState.memberProfiles && Object.entries(gameState.memberProfiles).map(([uid, profile]: [string, any]) => (
-                    <div key={uid} className="flex items-center gap-2 px-2 py-1 text-xs text-sidebar-foreground/80">
-                      <div className="relative">
-                        <UserCircle className={cn("h-3 w-3 opacity-50", gameState.approvals[uid] && "text-green-500 opacity-100")} />
-                        {uid === gameState.chairpersonId && <Crown className="h-2 w-2 text-amber-500 absolute -top-1.5 -right-1" />}
-                      </div>
-                      <span className="truncate">{profile.displayName}</span>
-                    </div>
+              
+              <div className="flex flex-wrap gap-1 px-1">
+                  {gameState.memberProfiles && Object.entries(gameState.memberProfiles).slice(0, 4).map(([uid, profile]: [string, any]) => (
+                    <Tooltip key={uid}>
+                        <TooltipTrigger asChild>
+                            <div className="relative">
+                                <UserCircle className={cn("h-4 w-4 opacity-40 transition-all", gameState.approvals[uid] && "text-green-500 opacity-100 scale-110")} />
+                                {uid === gameState.chairpersonId && <Crown className="h-2 w-2 text-amber-500 absolute -top-1 -right-1" />}
+                            </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="text-[10px] py-1 px-2">{profile.displayName}</TooltipContent>
+                    </Tooltip>
                   ))}
-                </div>
+                  {Object.keys(gameState.memberProfiles || {}).length > 4 && (
+                      <span className="text-[9px] text-muted-foreground flex items-center">+{Object.keys(gameState.memberProfiles || {}).length - 4}</span>
+                  )}
               </div>
             </SidebarGroupContent>
           </SidebarGroup>
 
           <SidebarSeparator />
 
-          {/* Simulations Switcher */}
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Simulaties</SidebarGroupLabel>
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden py-2">
+            <SidebarGroupLabel className="h-6 px-2 text-[10px] font-bold uppercase">Simulaties ({sortedSessions.length})</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {sortedSessions.map((session) => (
+              <SidebarMenu className="gap-0.5">
+                {sortedSessions.slice(0, 3).map((session) => (
                   <SidebarMenuItem key={session.id}>
                     <SidebarMenuButton 
                       isActive={gameState.gameSessionId === session.id}
                       onClick={() => {
                         setGameSession(session.id);
-                        setViewingRound(null); // Reset review mode when switching sessions
+                        setViewingRound(null);
                       }}
-                      className="h-auto py-2"
+                      className="h-7 py-1 px-2"
                     >
                       <div className="flex items-center gap-2 w-full">
                         {session.status === 'Completed' ? (
-                          <Award className="h-4 w-4 text-primary shrink-0" />
+                          <Award className="h-3 w-3 text-primary shrink-0" />
                         ) : session.status === 'GameOver' ? (
-                          <ShieldOff className="h-4 w-4 text-destructive shrink-0" />
+                          <ShieldOff className="h-3 w-3 text-destructive shrink-0" />
                         ) : (
-                          <Play className="h-4 w-4 text-amber-500 shrink-0" />
+                          <Play className="h-3 w-3 text-amber-500 shrink-0" />
                         )}
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs font-semibold truncate">
-                            {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actieve Sessie'}
-                          </span>
-                          <span className="text-[9px] text-muted-foreground truncate">
-                            ID: {session.id.split('-').pop()}
-                          </span>
-                        </div>
+                        <span className="text-[10px] font-semibold truncate leading-none">
+                            {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actief'}
+                        </span>
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -303,57 +257,58 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
           <SidebarSeparator />
           
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
             {hasActiveRegulatory && gameState.localHideRegulatory && (
-                <div className="p-4 group-data-[collapsible=icon]:hidden">
-                    <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-pulse font-bold" onClick={() => setLocalHideRegulatory(false)}>
-                        <ShieldAlert className="h-4 w-4" /> Vraag Toezichthouder
+                <div className="p-2 group-data-[collapsible=icon]:hidden shrink-0">
+                    <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-pulse text-[10px] h-8 font-bold" onClick={() => setLocalHideRegulatory(false)}>
+                        <ShieldAlert className="h-3 w-3" /> Interventie
                     </Button>
                 </div>
             )}
 
-            <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
-                <h3 className="font-semibold text-sm text-sidebar-foreground">Geschiedenis</h3>
-                <Button asChild variant="ghost" size="icon" className="h-6 w-6">
-                    <Link href="/timeline"><Expand className="h-4 w-4" /></Link>
+            <div className="p-3 group-data-[collapsible=icon]:hidden flex justify-between items-center shrink-0">
+                <h3 className="font-bold text-[10px] uppercase text-sidebar-foreground/60 tracking-wider">Geschiedenis</h3>
+                <Button asChild variant="ghost" size="icon" className="h-5 w-5">
+                    <Link href="/timeline"><Expand className="h-3 w-3" /></Link>
                 </Button>
             </div>
             
-            <div className="relative px-6 pb-4 group-data-[collapsible=icon]:hidden">
-                <div className="absolute left-[0.7rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
+            <div className="relative px-4 pb-4 group-data-[collapsible=icon]:hidden flex-1 overflow-y-auto min-h-0">
+                <div className="absolute left-[0.6rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
                 {groupedTimeline.map((group, index) => (
                   <button 
                     key={index} 
                     className={cn(
-                        "relative pl-4 pb-6 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-1",
+                        "relative pl-4 pb-4 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-0.5",
                         gameState.viewingRound === group.round && "bg-sidebar-accent/30"
                     )}
                     onClick={() => handleEventClick(group.round)}
                   >
-                    <div className="absolute -left-1 top-1.5 flex items-center justify-center w-2 h-2">
+                    <div className="absolute -left-1.5 top-1 flex items-center justify-center w-3 h-3">
                         <div className={cn(
-                          "w-2 h-2 rounded-full ring-2 ring-sidebar",
+                          "w-1.5 h-1.5 rounded-full ring-2 ring-sidebar",
                           group.totalScore < 0 ? 'bg-destructive' : 'bg-primary',
                           gameState.viewingRound === group.round && "ring-amber-500 scale-125"
                         )}></div>
                     </div>
-                    <div className="flex flex-col gap-0.5">
-                        <p className="text-[10px] text-muted-foreground font-bold">RONDE {group.round}</p>
-                        <h4 className="font-semibold text-xs leading-tight line-clamp-1">
-                          {group.report?.title || "Geen scenario details"}
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="flex justify-between items-center w-full">
+                            <p className="text-[8px] text-muted-foreground font-bold">RONDE {group.round}</p>
+                            {group.totalScore !== 0 && (
+                                <span className={cn("text-[8px] font-bold", group.totalScore > 0 ? "text-primary" : "text-destructive")}>
+                                    {group.totalScore > 0 ? '+' : ''}{group.totalScore}
+                                </span>
+                            )}
+                        </div>
+                        <h4 className="font-bold text-[10px] leading-tight truncate">
+                          {group.report?.title || "Geen details"}
                         </h4>
-                        {group.decision && (
-                            <div className="space-y-1">
-                                <p className="text-[10px] text-muted-foreground italic line-clamp-1 pl-2 border-l">
-                                    {group.decision.description}
-                                </p>
-                                {group.approvers && group.approvers.length > 0 && (
-                                    <div className="flex flex-wrap gap-0.5 pl-2">
-                                        {group.approvers.map((name: string, i: number) => (
-                                            <span key={i} className="text-[7px] bg-primary/5 text-primary px-1 rounded truncate max-w-[60px]">{name}</span>
-                                        ))}
-                                    </div>
-                                )}
+                        {group.approvers && group.approvers.length > 0 && (
+                            <div className="flex flex-wrap gap-0.5 opacity-60">
+                                {group.approvers.slice(0, 3).map((name: string, i: number) => (
+                                    <span key={i} className="text-[7px] bg-primary/10 text-primary px-1 rounded truncate max-w-[45px]">{name}</span>
+                                ))}
+                                {group.approvers.length > 3 && <span className="text-[7px]">+{group.approvers.length - 3}</span>}
                             </div>
                         )}
                     </div>
@@ -362,30 +317,30 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             </div>
           </div>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="p-1">
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Toezichthouders">
-                    <Link href="/supervision" className="w-full flex justify-between items-center">
-                        <div className="flex items-center gap-2"><Landmark /><span>Toezichthouders</span></div>
+                <SidebarMenuButton asChild tooltip="Toezichthouders" className="h-8">
+                    <Link href="/supervision" className="w-full flex justify-between items-center px-2">
+                        <div className="flex items-center gap-2"><Landmark className="h-3.5 w-3.5" /><span className="text-xs">Toezicht</span></div>
                         <div className="flex items-center gap-1">
-                             <afmSentiment.Icon className={`h-4 w-4 ${afmSentiment.color}`} />
-                             <dnbSentiment.Icon className={`h-4 w-4 ${dnbSentiment.color}`} />
+                             <afmSentiment.Icon className={`h-3 w-3 ${afmSentiment.color}`} />
+                             <dnbSentiment.Icon className={`h-3 w-3 ${dnbSentiment.color}`} />
                         </div>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Mijn Teams" onClick={handleExitTeam}>
-                    <LayoutGrid />
-                    <span>Mijn Teams</span>
+                <SidebarMenuButton tooltip="Mijn Simulaties" onClick={handleExitTeam} className="h-8 px-2">
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    <span className="text-xs">Mijn Teams</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Uitloggen" onClick={handleLogoutAction} className="text-muted-foreground hover:text-foreground">
-                    <LogOut />
-                    <span>Uitloggen</span>
+                <SidebarMenuButton tooltip="Uitloggen" onClick={handleLogoutAction} className="h-8 px-2 text-muted-foreground hover:text-foreground">
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span className="text-xs">Uitloggen</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
@@ -393,24 +348,24 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       </Sidebar>
       <SidebarInset className="flex flex-row h-svh overflow-hidden relative">
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10 shrink-0">
-            <div className="flex items-center gap-4">
+          <header className="flex items-center justify-between p-3 border-b bg-card sticky top-0 z-10 shrink-0">
+            <div className="flex items-center gap-3">
               <SidebarTrigger className="md:hidden" />
               <div>
-                  <h2 className="font-semibold text-base">{title}</h2>
-                  <p className="text-sm text-muted-foreground line-clamp-1">{subtitle}</p>
+                  <h2 className="font-bold text-sm leading-tight">{title}</h2>
+                  <p className="text-[10px] text-muted-foreground line-clamp-1">{subtitle}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border">
-                <Timer className={cn("h-4 w-4", timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
-                <span className={cn("font-mono text-sm font-bold", timeLeft < 60 && "text-destructive")}>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full border">
+                <Timer className={cn("h-3.5 w-3.5", timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
+                <span className={cn("font-mono text-xs font-bold", timeLeft < 60 && "text-destructive")}>
                   {formatTime(timeLeft)}
                 </span>
               </div>
-              <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative" onClick={() => setShowChat(!showChat)}>
-                <MessageSquare className="h-5 w-5" />
-                {!showChat && <div className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full" />}
+              <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative h-8 w-8" onClick={() => setShowChat(!showChat)}>
+                <MessageSquare className="h-4 w-4" />
+                {!showChat && <div className="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full" />}
               </Button>
             </div>
           </header>
@@ -420,7 +375,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         </div>
         
         {showChat && (
-          <div className="hidden md:block w-80 border-l shrink-0 animate-in slide-in-from-right duration-300">
+          <div className="hidden md:block w-72 border-l shrink-0 animate-in slide-in-from-right duration-300">
             <Chat />
           </div>
         )}
@@ -431,6 +386,51 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </div>
         )}
       </SidebarInset>
+
+      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Team Instellingen</DialogTitle>
+                <DialogDescription>Pas de instellingen voor {gameState.teamName} aan.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+                <div className="space-y-2">
+                    <Label>Voorzitter Aanpassen</Label>
+                    <Select 
+                        value={gameState.chairpersonId || ''} 
+                        onValueChange={(val) => {
+                            setChairperson(val);
+                            toast({ title: "Voorzitter aangepast" });
+                        }}
+                    >
+                        <SelectTrigger>
+                            <SelectValue placeholder="Kies nieuwe voorzitter" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(gameState.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
+                                <SelectItem key={uid} value={uid}>{profile.displayName}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isInviting} onOpenChange={setIsInviteOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Teamlid Uitnodigen</DialogTitle>
+                <DialogDescription>Voer het e-mailadres in voor {gameState.teamName}.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <Input type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+            </div>
+            <DialogFooter>
+                <Button onClick={handleInvite} disabled={!inviteEmail}>Uitnodigen</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarProvider>
   );
 }
