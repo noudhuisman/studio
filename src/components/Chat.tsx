@@ -3,12 +3,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, addDoc, serverTimestamp, orderBy, query } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, orderBy, query, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, Send, X } from 'lucide-react';
+import { MessageSquare, Send, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -53,7 +53,7 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
       content: messageInput.trim(),
       timestamp: serverTimestamp(),
       roundNumber: gameState.round,
-      gameSessionTeamMembers: { [gameState.user.uid]: true }
+      likes: []
     };
 
     addDoc(chatCol, msgData).catch(async (e) => {
@@ -65,6 +65,24 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
     });
 
     setMessageInput('');
+  };
+
+  const handleToggleLike = (messageId: string, currentLikes: string[] = []) => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId || !gameState.user) return;
+    
+    const msgRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId, 'chatMessages', messageId);
+    const myUid = gameState.user.uid;
+    const isLiked = currentLikes.includes(myUid);
+
+    updateDoc(msgRef, {
+      likes: isLiked ? arrayRemove(myUid) : arrayUnion(myUid)
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: msgRef.path,
+        operation: 'update',
+        requestResourceData: { likes: isLiked ? 'removed' : 'added' }
+      }));
+    });
   };
 
   return (
@@ -86,6 +104,9 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
             {messages?.map((msg, idx) => {
               const isMe = msg.senderId === gameState.user?.uid;
               const isSenderChair = msg.senderId === gameState.chairpersonId;
+              const likes = msg.likes || [];
+              const hasLiked = gameState.user ? likes.includes(gameState.user.uid) : false;
+
               return (
                 <div key={idx} className={cn("flex flex-col gap-1", isMe ? "items-end" : "items-start")}>
                   <div className="flex items-center gap-2">
@@ -96,13 +117,27 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
                        {msg.timestamp?.toDate ? format(msg.timestamp.toDate(), 'HH:mm') : '...'}
                     </span>
                   </div>
-                  <div className={cn(
-                    "px-3 py-2 rounded-2xl text-sm max-w-[85%] shadow-sm",
-                    isMe ? "bg-primary text-primary-foreground rounded-tr-none" : "bg-muted rounded-tl-none"
-                  )}>
-                    {msg.content}
+                  <div className="relative group">
+                    <div className={cn(
+                      "px-3 py-2 rounded-2xl text-sm max-w-[240px] shadow-sm break-words",
+                      isMe ? "bg-primary text-primary-foreground rounded-tr-none" : "bg-muted rounded-tl-none"
+                    )}>
+                      {msg.content}
+                    </div>
+                    
+                    <button 
+                      onClick={() => handleToggleLike(msg.id, likes)}
+                      className={cn(
+                        "absolute -bottom-2 flex items-center gap-1 px-1.5 py-0.5 rounded-full border bg-background shadow-sm transition-all hover:scale-110",
+                        isMe ? "-left-4" : "-right-4",
+                        hasLiked ? "text-red-500 border-red-100" : "text-muted-foreground border-muted"
+                      )}
+                    >
+                      <Heart className={cn("h-3 w-3", hasLiked && "fill-current")} />
+                      {likes.length > 0 && <span className="text-[10px] font-bold">{likes.length}</span>}
+                    </button>
                   </div>
-                  <span className="text-[8px] text-muted-foreground/50">Ronde {msg.roundNumber}</span>
+                  <span className="text-[8px] text-muted-foreground/50 mt-1">Ronde {msg.roundNumber}</span>
                 </div>
               );
             })}
