@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -71,6 +71,14 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
+    // Ensure transition triggers on every round increment
+    useEffect(() => {
+        if (!isReviewMode && lastTransitionRoundRef.current !== gameState.round) {
+            setShowTransition(true);
+            lastTransitionRoundRef.current = gameState.round;
+        }
+    }, [gameState.round, isReviewMode]);
+
     useEffect(() => {
         // 1. Review Mode Logic
         if (isReviewMode) {
@@ -89,18 +97,7 @@ export default function MonthlyScreen() {
         if (roundData.hasData) {
             setScenario(roundData.report);
             setIsLoading(false);
-            // If we have data and haven't "processed" this round yet, make sure transition is off
-            if (lastTransitionRoundRef.current !== currentRound) {
-                setShowTransition(false);
-                lastTransitionRoundRef.current = currentRound;
-            }
             return;
-        }
-
-        // 3. New Round Logic (Trigger transition only once)
-        if (!roundData.hasData && lastTransitionRoundRef.current !== currentRound) {
-            setShowTransition(true);
-            lastTransitionRoundRef.current = currentRound;
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
@@ -230,7 +227,7 @@ export default function MonthlyScreen() {
         );
     };
 
-    if (isLoading) {
+    if (isLoading && !scenario) {
         return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="Situatie wordt geanalyseerd..." /></GameLayout>
     }
 
@@ -241,18 +238,60 @@ export default function MonthlyScreen() {
     if (!scenario) return null;
 
     if (showTransition && !isReviewMode) {
+        const prevRound = currentRound - 1;
+        const hasEvaluation = scenario.evaluation && prevRound >= 2;
+
         return (
-            <GameLayout title={`Ronde ${currentRound}: Aankondiging`} subtitle="Een nieuwe maand breekt aan...">
-                <div className="flex items-center justify-center py-12">
-                    <Card className="w-full max-w-2xl text-center animate-in fade-in zoom-in-95 duration-500">
-                        <CardHeader>
-                            <CardDescription>Ronde {currentRound}</CardDescription>
-                            <CardTitle className="text-2xl">{scenario.eventDescription}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <Button onClick={() => setShowTransition(false)}>Bekijk maandrapport</Button>
-                        </CardContent>
-                    </Card>
+            <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Even de balans opmaken...">
+                <div className="flex items-center justify-center py-8">
+                    <div className="w-full max-w-3xl space-y-6 animate-in fade-in zoom-in-95 duration-500">
+                        {hasEvaluation && (
+                            <Card className="border-primary/20 shadow-lg overflow-hidden">
+                                <CardHeader className="bg-primary/5 pb-4">
+                                    <div className="flex items-center gap-2 text-primary">
+                                        <Star className="h-5 w-5 fill-primary" />
+                                        <CardTitle className="text-lg">Evaluatie Ronde {prevRound}</CardTitle>
+                                    </div>
+                                    <CardDescription>Dit vonden de toezichthouders van uw besluiten van vorige maand.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pt-6 space-y-4">
+                                    <div className="flex items-start gap-4">
+                                        <Quote className="h-8 w-8 text-muted-foreground/20 shrink-0" />
+                                        <p className="text-sm font-medium leading-relaxed italic">"{scenario.evaluation}"</p>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4 pt-2">
+                                        <div className="p-3 rounded-lg border bg-muted/30">
+                                            <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">Impact AFM</span>
+                                            <span className={cn("text-lg font-bold", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
+                                            </span>
+                                        </div>
+                                        <div className="p-3 rounded-lg border bg-muted/30">
+                                            <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">Impact DNB</span>
+                                            <span className={cn("text-lg font-bold", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
+
+                        <Card className="border-accent/50 shadow-xl border-2">
+                            <CardHeader className="bg-accent/5 text-center py-8">
+                                <CardDescription className="text-accent-foreground font-bold uppercase tracking-widest mb-2">Ronde {currentRound}</CardDescription>
+                                <CardTitle className="text-3xl font-bold">{scenario.eventDescription}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-8 text-center space-y-6">
+                                <p className="text-muted-foreground leading-relaxed">
+                                    Er zijn nieuwe marktontwikkelingen en signalen van uw deelnemers binnengekomen voor deze maand.
+                                </p>
+                                <Button size="lg" onClick={() => setShowTransition(false)} className="px-12 h-14 text-lg font-bold">
+                                    Bekijk Maandrapport <ArrowRight className="ml-2 h-5 w-5" />
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             </GameLayout>
         )
