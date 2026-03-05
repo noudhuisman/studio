@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, Send, X, Heart } from 'lucide-react';
+import { MessageSquare, Send, X, ThumbsUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -130,10 +130,10 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
                       className={cn(
                         "absolute -bottom-2 flex items-center gap-1 px-1.5 py-0.5 rounded-full border bg-background shadow-sm transition-all hover:scale-110",
                         isMe ? "-left-4" : "-right-4",
-                        hasLiked ? "text-red-500 border-red-100" : "text-muted-foreground border-muted"
+                        hasLiked ? "text-primary border-primary/20 bg-primary/5" : "text-muted-foreground border-muted"
                       )}
                     >
-                      <Heart className={cn("h-3 w-3", hasLiked && "fill-current")} />
+                      <ThumbsUp className={cn("h-3 w-3", hasLiked && "fill-current")} />
                       {likes.length > 0 && <span className="text-[10px] font-bold">{likes.length}</span>}
                     </button>
                   </div>
