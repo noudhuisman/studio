@@ -121,10 +121,15 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     const rounds: Record<number, any> = {};
     gameState.history.forEach(event => {
         if (!rounds[event.round]) {
-            rounds[event.round] = { round: event.round, report: null, decision: null, totalScore: 0 };
+            rounds[event.round] = { round: event.round, report: null, decision: null, totalScore: 0, approvers: [] };
         }
         if (event.type === 'report') rounds[event.round].report = event;
-        if (event.type === 'decision') rounds[event.round].decision = event;
+        if (event.type === 'decision' || event.type === 'regulatory') {
+            rounds[event.round].decision = event;
+            if (event.approvers) {
+                rounds[event.round].approvers = event.approvers;
+            }
+        }
         if (event.score) rounds[event.round].totalScore += event.score;
     });
     return Object.values(rounds).reverse();
@@ -282,9 +287,18 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                           {group.report?.title || "Geen scenario details"}
                         </h4>
                         {group.decision && (
-                            <p className="text-[10px] text-muted-foreground italic line-clamp-1 pl-2 border-l">
-                                Besluit: {group.decision.description}
-                            </p>
+                            <div className="space-y-1">
+                                <p className="text-[10px] text-muted-foreground italic line-clamp-1 pl-2 border-l">
+                                    {group.decision.description}
+                                </p>
+                                {group.approvers && group.approvers.length > 0 && (
+                                    <div className="flex flex-wrap gap-0.5 pl-2">
+                                        {group.approvers.map((name: string, i: number) => (
+                                            <span key={i} className="text-[7px] bg-primary/5 text-primary px-1 rounded truncate max-w-[60px]">{name}</span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         )}
                     </div>
                   </button>
@@ -298,7 +312,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Toezichthouders">
                     <Link href="/supervision" className="w-full flex justify-between items-center">
-                        <div className="flex items-center gap-2"><Landmark /><span>Autoriteiten</span></div>
+                        <div className="flex items-center gap-2"><Landmark /><span>Toezichthouders</span></div>
                         <div className="flex items-center gap-1">
                              <afmSentiment.Icon className={`h-4 w-4 ${afmSentiment.color}`} />
                              <dnbSentiment.Icon className={`h-4 w-4 ${dnbSentiment.color}`} />
