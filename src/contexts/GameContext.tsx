@@ -33,6 +33,7 @@ interface GameContextType {
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
+  failRoundByTimeout: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -418,6 +419,53 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
+  const failRoundByTimeout = useCallback(() => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    const nextRound = gameState.round === 14 ? 15 : gameState.round + 1;
+    const newStrikes = gameState.regulatoryStrikes + 1;
+    const isGameOver = newStrikes >= MAX_STRIKES;
+    const scoreChange = -25;
+
+    const timeoutEvent: TimelineEvent = {
+        round: gameState.round,
+        title: `Interventie AFM: Besluiteloosheid`,
+        description: `De AFM heeft een officiële aanwijzing gegeven omdat het bestuur niet binnen de gestelde tijd tot een besluit kon komen. Dit wordt gezien als een ernstig gebrek aan beheersing.`,
+        type: 'regulatory',
+        regulator: 'AFM',
+        score: scoreChange
+    };
+
+    const updateData: any = {
+        currentRoundNumber: nextRound,
+        regulatoryStrikes: newStrikes,
+        totalScore: gameState.totalScore + scoreChange,
+        history: arrayUnion(timeoutEvent),
+        lastRegulatoryEvaluation: { 
+            isSatisfactory: false, 
+            evaluationResult: "De AFM grijpt in: het bestuur is niet in staat gebleken om tijdig tot een gezamenlijk besluit te komen. Dit schaadt het vertrouwen van de deelnemers." 
+        },
+        pendingDecision: null,
+        approvals: {}
+    };
+
+    if (isGameOver) {
+        updateData.status = 'GameOver';
+        updateData.finalScore = gameState.totalScore + scoreChange;
+        updateData.teamName = gameState.teamName;
+        updateData.completedAt = serverTimestamp();
+        updateData.currentRoundNumber = 16;
+    }
+
+    updateDoc(sessionRef, updateData).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.regulatoryStrikes, gameState.totalScore, gameState.teamName]);
+
   const resetGame = useCallback(() => {
     // Clear the current session ID to force the Game component to return to TeamScreen.
     // This allows the user to re-select the team and start a fresh session correctly.
@@ -474,7 +522,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setChairperson,
     updatePendingDecision,
     toggleApproval,
-    setLocalHideRegulatory
+    setLocalHideRegulatory,
+    failRoundByTimeout
   }), [
     gameState,
     startGame,
@@ -496,7 +545,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setChairperson,
     updatePendingDecision,
     toggleApproval,
-    setLocalHideRegulatory
+    setLocalHideRegulatory,
+    failRoundByTimeout
   ]);
 
   return (

@@ -22,7 +22,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession } = useGame();
+  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -50,7 +50,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    if (gameState.round >= 2 && gameState.round <= 14) {
+    if (gameState.round >= 2 && gameState.round <= 14 && !gameState.viewingRound) {
       setTimeLeft(300);
       const timer = setInterval(() => {
         setTimeLeft(prev => {
@@ -63,7 +63,21 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [gameState.round]);
+  }, [gameState.round, gameState.viewingRound]);
+
+  // Handle timeout logic (only the chairperson triggers it to avoid multiple strikes)
+  useEffect(() => {
+    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound) {
+        if (gameState.user?.uid === gameState.chairpersonId) {
+            failRoundByTimeout();
+            toast({
+                variant: "destructive",
+                title: "TIJD VERSTREKEN",
+                description: "De AFM heeft ingegrepen omdat het bestuur niet tijdig tot een besluit kon komen."
+            });
+        }
+    }
+  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, failRoundByTimeout, toast]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
