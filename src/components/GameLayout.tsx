@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -275,7 +274,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   <button 
                     key={index} 
                     className={cn(
-                        "relative pl-4 pb-6 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event",
+                        "relative pl-4 pb-6 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-1",
                         gameState.viewingRound === event.round && "bg-sidebar-accent/30"
                     )}
                     onClick={() => handleEventClick(event.round)}
@@ -288,10 +287,10 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                        <p className="text-xs text-muted-foreground">Ronde {event.round}</p>
+                        <p className="text-[10px] text-muted-foreground">Ronde {event.round}</p>
                         <div className="flex items-center gap-2">
                             {eventIcons[event.type]}
-                            <h4 className="font-semibold text-sm leading-tight">
+                            <h4 className="font-semibold text-xs leading-tight">
                               {event.title}
                               {event.score !== undefined && (
                                 <span className={cn(
@@ -304,6 +303,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             </h4>
                         </div>
                     </div>
+                    {event.approvers && event.approvers.length > 0 && (
+                        <p className="text-[9px] text-muted-foreground/70 italic line-clamp-1 pl-6">
+                            Akkoord: {event.approvers.join(', ')}
+                        </p>
+                    )}
                   </button>
                 ))}
             </div>

@@ -4,7 +4,7 @@ import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star } from 'lucide-react';
+import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote } from 'lucide-react';
 import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -35,6 +35,31 @@ export default function TimelinePage() {
             router.push('/');
         }
     };
+
+    const renderEventContent = (event: TimelineEvent) => (
+        <CardContent className="space-y-4">
+            <div className="p-3 rounded bg-muted/30 border-l-4 border-primary/20 relative">
+                <Quote className="absolute -top-2 -left-1 h-4 w-4 text-primary/10" />
+                <p className="text-sm font-medium leading-relaxed italic text-foreground/80">"{event.description}"</p>
+            </div>
+            
+            {event.approvers && event.approvers.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-border/50">
+                    <div className="flex items-center gap-1.5">
+                        <Users className="h-3 w-3 text-muted-foreground" />
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Vastgesteld door Bestuur:</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                        {event.approvers.map((name, i) => (
+                            <Badge key={i} variant="secondary" className="text-[9px] font-bold px-2 py-0 h-4 bg-primary/10 text-primary hover:bg-primary/15 border-none">
+                                {name}
+                            </Badge>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </CardContent>
+    );
 
     return (
         <div className="flex flex-col h-screen bg-muted/30 text-foreground">
@@ -78,9 +103,7 @@ export default function TimelinePage() {
                                         )}
                                     </CardTitle>
                                 </CardHeader>
-                                <CardContent>
-                                    <p className="text-sm text-muted-foreground">{event.description}</p>
-                                </CardContent>
+                                {renderEventContent(event)}
                             </Card>
                         </div>
                     ))}
@@ -94,10 +117,10 @@ export default function TimelinePage() {
                     {timelineEvents.map((event, index) => (
                         <Card 
                             key={index} 
-                            className="w-80 shrink-0 cursor-pointer transition-transform hover:scale-[1.05] active:scale-[0.95]"
+                            className="w-96 shrink-0 cursor-pointer transition-transform hover:scale-[1.05] active:scale-[0.95] flex flex-col"
                             onClick={() => handleEventClick(event.round)}
                         >
-                            <CardHeader>
+                            <CardHeader className="shrink-0">
                                 <div className="flex items-center justify-between">
                                     <Badge variant="secondary">Ronde {event.round}</Badge>
                                     {eventIcons[event.type]}
@@ -114,9 +137,7 @@ export default function TimelinePage() {
                                     )}
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent>
-                                <p className="text-sm text-muted-foreground">{event.description}</p>
-                            </CardContent>
+                            {renderEventContent(event)}
                         </Card>
                     ))}
                     </div>
