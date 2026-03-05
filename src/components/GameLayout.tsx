@@ -34,6 +34,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
+      // Reset timer to 5 minutes at the start of every round
+      setTimeLeft(300);
       const timer = setInterval(() => {
         setTimeLeft(prev => {
           if (prev <= 1) {

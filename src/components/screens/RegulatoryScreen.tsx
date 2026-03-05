@@ -51,26 +51,22 @@ export default function RegulatoryScreen() {
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
   // 1. Sync FROM server to local form
-  // We avoid syncing if we are currently evaluating or if the change is minor
   useEffect(() => {
     if (isEvaluating) return;
 
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
         const currentVal = form.getValues('answer');
-        // Only sync if the remote value is a string and DIFFERENT
         if (typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== currentVal) {
             isUpdatingFromSync.current = true;
             form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
             setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
         }
     } else if (gameState.pendingDecision === null && form.getValues('answer') !== "") {
-        // Handle explicit reset from server
         form.setValue('answer', "", { shouldValidate: true });
     }
   }, [gameState.pendingDecision, form, isEvaluating]);
 
   // 2. Initial Reset when question changes
-  // Crucial: we only reset if it's a DIFFERENT question text to prevent reset-loops
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
@@ -164,9 +160,10 @@ export default function RegulatoryScreen() {
             score: result.data.isSatisfactory ? 0 : -25
         });
         answerRegulatoryQuestion(result.data.isSatisfactory, result.data.evaluationResult);
+        setIsEvaluating(false); // Enable buttons again after evaluation is stored
     } else {
         toast({variant: "destructive", title: "AI Fout", description: result.error});
-        setIsEvaluating(false); // Reset only on error, success triggers a screen change
+        setIsEvaluating(false);
     }
   }
 
