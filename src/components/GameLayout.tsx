@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings, ShieldAlert } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, resetGame, logout, setChairperson } = useGame();
+  const { gameState, setViewingRound, resetGame, logout, setChairperson, setLocalHideRegulatory } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -120,6 +120,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             setViewingRound(null);
         }
     };
+
+    const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
 
   return (
     <SidebarProvider>
@@ -242,7 +244,22 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           </SidebarGroup>
 
           <SidebarSeparator />
+          
           <div className="flex-1 overflow-y-auto">
+            {hasActiveRegulatory && gameState.localHideRegulatory && (
+                <div className="p-4 group-data-[collapsible=icon]:hidden">
+                    <Button 
+                        variant="destructive" 
+                        size="sm" 
+                        className="w-full flex items-center justify-center gap-2 animate-pulse font-bold"
+                        onClick={() => setLocalHideRegulatory(false)}
+                    >
+                        <ShieldAlert className="h-4 w-4" />
+                        Vraag Toezichthouder
+                    </Button>
+                </div>
+            )}
+
             <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
                 <h3 className="font-semibold text-sm text-sidebar-foreground">Tijdlijn</h3>
                 <Button asChild variant="ghost" size="icon" className="h-6 w-6">

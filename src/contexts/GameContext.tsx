@@ -32,6 +32,7 @@ interface GameContextType {
   setChairperson: (userId: string) => void;
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
+  setLocalHideRegulatory: (hidden: boolean) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -56,20 +57,28 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       (snapshot) => {
         if (snapshot.exists()) {
           const data = snapshot.data();
-          setGameState(prev => ({
-            ...prev,
-            round: data.currentRoundNumber ?? prev.round,
-            pendingDecision: data.pendingDecision ?? null,
-            approvals: data.approvals || {},
-            fundSettings: data.fundSettings || prev.fundSettings,
-            status: data.status || prev.status,
-            history: data.history || [],
-            roundScores: data.roundScores || [],
-            totalScore: data.totalScore ?? prev.totalScore,
-            regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
-            activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
-            lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null
-          }));
+          setGameState(prev => {
+            // Reset local hide if a NEW question or evaluation arrives
+            const questionChanged = JSON.stringify(data.activeRegulatoryQuestion) !== JSON.stringify(prev.activeRegulatoryQuestion);
+            const evalChanged = JSON.stringify(data.lastRegulatoryEvaluation) !== JSON.stringify(prev.lastRegulatoryEvaluation);
+            const shouldResetHide = questionChanged || evalChanged;
+
+            return {
+              ...prev,
+              round: data.currentRoundNumber ?? prev.round,
+              pendingDecision: data.pendingDecision ?? null,
+              approvals: data.approvals || {},
+              fundSettings: data.fundSettings || prev.fundSettings,
+              status: data.status || prev.status,
+              history: data.history || [],
+              roundScores: data.roundScores || [],
+              totalScore: data.totalScore ?? prev.totalScore,
+              regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
+              activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
+              lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
+              localHideRegulatory: shouldResetHide ? false : prev.localHideRegulatory
+            };
+          });
         }
       },
       async (serverError) => {
@@ -391,6 +400,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [auth]);
 
+  const setLocalHideRegulatory = useCallback((hidden: boolean) => {
+    setGameState(prev => ({ ...prev, localHideRegulatory: hidden }));
+  }, []);
+
   const value = useMemo(() => ({
     gameState,
     startGame,
@@ -411,7 +424,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameSession,
     setChairperson,
     updatePendingDecision,
-    toggleApproval
+    toggleApproval,
+    setLocalHideRegulatory
   }), [
     gameState,
     startGame,
@@ -432,7 +446,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameSession,
     setChairperson,
     updatePendingDecision,
-    toggleApproval
+    toggleApproval,
+    setLocalHideRegulatory
   ]);
 
   return (

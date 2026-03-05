@@ -90,4 +90,6 @@ export type GameState = {
   pendingDecision: any;
   approvals: Record<string, boolean>;
   memberProfiles: Record<string, { displayName: string; email: string }>;
+  // Local (non-synced) UI state
+  localHideRegulatory: boolean;
 };

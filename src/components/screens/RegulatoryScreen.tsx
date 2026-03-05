@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -32,7 +32,7 @@ const formSchema = z.object({
 const answerMap: Record<string, string[]> = predefinedAnswers;
 
 export default function RegulatoryScreen() {
-  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent } = useGame();
+  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent, setLocalHideRegulatory } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
@@ -45,6 +45,7 @@ export default function RegulatoryScreen() {
   const question = gameState.activeRegulatoryQuestion;
   const evaluation = gameState.lastRegulatoryEvaluation;
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
+  const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
   // Derive selected answers directly from the form/gameState to avoid split state issues
   const currentAnswerValue = form.watch('answer') || "";
@@ -185,7 +186,12 @@ export default function RegulatoryScreen() {
                             <p className="text-sm text-destructive font-bold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} aanwijzingen.</p>
                         </div>
                     )}
-                    <div className="flex justify-center pt-4">
+                    <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
+                        {!isChairperson && (
+                            <Button variant="outline" onClick={() => setLocalHideRegulatory(true)}>
+                                <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
+                            </Button>
+                        )}
                         <Button size="lg" onClick={handleClose}>Terug naar het spel</Button>
                     </div>
                 </CardContent>
@@ -199,12 +205,19 @@ export default function RegulatoryScreen() {
          <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[85vh] shadow-2xl border-2 border-primary/20">
                 <CardHeader className="shrink-0 bg-primary/5 border-b py-4">
-                    <div className="flex items-start gap-4">
-                        <ShieldAlert className="h-10 w-10 text-primary mt-1 shrink-0" />
-                        <div>
-                            <CardTitle className="text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
-                            <CardDescription className="text-sm pt-1 font-medium text-foreground leading-snug">{question.question}</CardDescription>
+                    <div className="flex justify-between items-start gap-4">
+                        <div className="flex items-start gap-4">
+                            <ShieldAlert className="h-10 w-10 text-primary mt-1 shrink-0" />
+                            <div>
+                                <CardTitle className="text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
+                                <CardDescription className="text-sm pt-1 font-medium text-foreground leading-snug">{question.question}</CardDescription>
+                            </div>
                         </div>
+                        {!isChairperson && (
+                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0">
+                                <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
+                            </Button>
+                        )}
                     </div>
                 </CardHeader>
                 <Form {...form}>

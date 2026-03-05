@@ -1,3 +1,4 @@
+
 import { GameState } from './types';
 
 export const INITIAL_GAME_STATE: GameState = {
@@ -13,6 +14,15 @@ export const INITIAL_GAME_STATE: GameState = {
   totalScore: 100,
   scenarioMode: 'Predefined',
   roundScores: [],
+  user: null,
+  teamId: null,
+  teamName: null,
+  gameSessionId: null,
+  chairpersonId: null,
+  pendingDecision: null,
+  approvals: {},
+  memberProfiles: {},
+  localHideRegulatory: false,
 };
 
 export const MAX_ROUNDS = 14; // Setup (1) + 12 Months (2-13) + Year Closing (14)

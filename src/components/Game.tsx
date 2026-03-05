@@ -28,7 +28,8 @@ export default function Game() {
     }
 
     // 3. Gameplay flow
-    if (gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) {
+    // Only show RegulatoryScreen if it's not locally hidden by the user
+    if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }
     if (gameState.round === 0) {
