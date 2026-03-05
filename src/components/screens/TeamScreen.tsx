@@ -61,10 +61,18 @@ export default function TeamScreen() {
 
   const createNewSession = async (teamId: string, teamName: string, mode: ScenarioMode) => {
     if (!db || !gameState.user) return;
+    
+    // Determine the next number by counting existing sessions
+    const sessionsCol = collection(db, 'teams', teamId, 'gameSessions');
+    const sessionsSnap = await getDocs(sessionsCol);
+    const nextNumber = sessionsSnap.size + 1;
+
     const sessionId = generateSessionId();
     const sessionRef = doc(db, 'teams', teamId, 'gameSessions', sessionId);
+    
     await setDoc(sessionRef, {
       id: sessionId,
+      sessionNumber: nextNumber,
       teamId: teamId,
       teamName: teamName,
       currentRoundNumber: 0,

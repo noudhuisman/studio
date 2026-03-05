@@ -85,6 +85,10 @@
           "type": "string",
           "description": "Unique identifier for the GameSession entity."
         },
+        "sessionNumber": {
+          "type": "number",
+          "description": "The sequential number of the simulation within the team (1, 2, 3...)."
+        },
         "teamId": {
           "type": "string",
           "description": "Reference to the Team playing this game session."

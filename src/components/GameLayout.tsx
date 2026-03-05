@@ -236,31 +236,35 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             <SidebarGroupLabel className="h-5 px-2 text-[9px] font-bold uppercase tracking-wider">Simulaties ({sortedSessions.length})</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
-                {sortedSessions.slice(0, 2).map((session) => (
-                  <SidebarMenuItem key={session.id}>
-                    <SidebarMenuButton 
-                      isActive={gameState.gameSessionId === session.id}
-                      onClick={() => {
-                        setGameSession(session.id);
-                        setViewingRound(null);
-                      }}
-                      className="h-6 py-0.5 px-2"
-                    >
-                      <div className="flex items-center gap-2 w-full">
-                        {session.status === 'Completed' ? (
-                          <Award className="h-3 w-3 text-primary shrink-0" />
-                        ) : session.status === 'GameOver' ? (
-                          <ShieldOff className="h-3 w-3 text-destructive shrink-0" />
-                        ) : (
-                          <Play className="h-3 w-3 text-amber-500 shrink-0" />
-                        )}
-                        <span className="text-[9px] font-semibold truncate leading-none">
-                            {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actief'}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {sortedSessions.slice(0, 5).map((session, idx) => {
+                  // Fallback: If sessionNumber is missing, use index logic
+                  const simNumber = session.sessionNumber || (sortedSessions.length - idx);
+                  return (
+                    <SidebarMenuItem key={session.id}>
+                      <SidebarMenuButton 
+                        isActive={gameState.gameSessionId === session.id}
+                        onClick={() => {
+                          setGameSession(session.id);
+                          setViewingRound(null);
+                        }}
+                        className="h-6 py-0.5 px-2"
+                      >
+                        <div className="flex items-center gap-2 w-full">
+                          {session.status === 'Completed' ? (
+                            <Award className="h-3 w-3 text-primary shrink-0" />
+                          ) : session.status === 'GameOver' ? (
+                            <ShieldOff className="h-3 w-3 text-destructive shrink-0" />
+                          ) : (
+                            <Play className="h-3 w-3 text-amber-500 shrink-0" />
+                          )}
+                          <span className="text-[9px] font-semibold truncate leading-none">
+                              Simulatie {simNumber}: {session.status === 'Completed' ? 'Afgerond' : session.status === 'GameOver' ? 'Onder Toezicht' : 'Actief'}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
