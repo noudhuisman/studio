@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';
+import type {Metadata, Viewport} from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import { GameProvider } from '@/contexts/GameContext';
@@ -8,6 +8,13 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 export const metadata: Metadata = {
   title: 'Pensioenfonds Sim',
   description: 'Simuleer het bestuur van een pensioenfonds met de nieuwe Wet Toekomst Pensioenen.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
