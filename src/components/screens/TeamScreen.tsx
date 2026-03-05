@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -311,88 +310,90 @@ export default function TeamScreen() {
               </div>
           )}
 
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card className="border-primary/20 shadow-lg">
-              <CardHeader>
-                <Users className="h-8 w-8 text-primary mb-2" />
-                <CardTitle>Nieuw Teambestuur</CardTitle>
-                <CardDescription>Start een nieuwe simulatie met je eigen team.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="teamName">Teamnaam</Label>
-                  <Input 
-                    id="teamName" 
-                    value={teamNameInput} 
-                    onChange={(e) => setTeamNameInput(e.target.value)} 
-                    placeholder="Bijv. De Koekenbakkers" 
-                    disabled={isLoading}
-                  />
-                </div>
+          {!isGuest && (
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card className="border-primary/20 shadow-lg">
+                <CardHeader>
+                  <Users className="h-8 w-8 text-primary mb-2" />
+                  <CardTitle>Nieuw Teambestuur</CardTitle>
+                  <CardDescription>Start een nieuwe simulatie met je eigen team.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="teamName">Teamnaam</Label>
+                    <Input 
+                      id="teamName" 
+                      value={teamNameInput} 
+                      onChange={(e) => setTeamNameInput(e.target.value)} 
+                      placeholder="Bijv. De Koekenbakkers" 
+                      disabled={isLoading}
+                    />
+                  </div>
 
-                <div className="space-y-3">
-                  <Label className="font-semibold">Kies de spelvariant</Label>
-                  <RadioGroup
-                    defaultValue={scenarioMode}
-                    onValueChange={(value: ScenarioMode) => setScenarioMode(value)}
-                    className="grid grid-cols-1 gap-3"
-                  >
-                    <div>
-                      <RadioGroupItem value="AI" id="ai-mode" className="sr-only peer" />
-                      <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Bot className="h-4 w-4" />
-                          <span className="font-semibold text-sm">AI Gestimuleerd</span>
-                        </div>
-                        <span className="text-[10px] font-normal text-muted-foreground text-center">Dynamische scenario's en open vragen.</span>
-                      </Label>
-                    </div>
-                    
-                    <div>
-                      <RadioGroupItem value="Predefined" id="predefined-mode" className="sr-only peer" />
-                       <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Play className="h-4 w-4" />
-                          <span className="font-semibold text-sm">Vast Scenario</span>
-                        </div>
-                        <span className="text-[10px] font-normal text-muted-foreground text-center">Een voorspelbaar pad met keuzelijsten.</span>
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
+                  <div className="space-y-3">
+                    <Label className="font-semibold">Kies de spelvariant</Label>
+                    <RadioGroup
+                      defaultValue={scenarioMode}
+                      onValueChange={(value: ScenarioMode) => setScenarioMode(value)}
+                      className="grid grid-cols-1 gap-3"
+                    >
+                      <div>
+                        <RadioGroupItem value="AI" id="ai-mode" className="sr-only peer" />
+                        <Label htmlFor="ai-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Bot className="h-4 w-4" />
+                            <span className="font-semibold text-sm">AI Gestimuleerd</span>
+                          </div>
+                          <span className="text-[10px] font-normal text-muted-foreground text-center">Dynamische scenario's en open vragen.</span>
+                        </Label>
+                      </div>
+                      
+                      <div>
+                        <RadioGroupItem value="Predefined" id="predefined-mode" className="sr-only peer" />
+                        <Label htmlFor="predefined-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 h-full hover:bg-accent/80 hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-accent/10 [&:has([data-state=checked])]:border-primary cursor-pointer transition-all">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Play className="h-4 w-4" />
+                            <span className="font-semibold text-sm">Vast Scenario</span>
+                          </div>
+                          <span className="text-[10px] font-normal text-muted-foreground text-center">Een voorspelbaar pad met keuzelijsten.</span>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
 
-                <Button className="w-full" onClick={() => handleCreateTeam(false)} disabled={isLoading || !teamNameInput}>
-                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />} 
-                  Team Aanmaken
-                </Button>
-              </CardContent>
-            </Card>
+                  <Button className="w-full" onClick={() => handleCreateTeam(false)} disabled={isLoading || !teamNameInput}>
+                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />} 
+                    Team Aanmaken
+                  </Button>
+                </CardContent>
+              </Card>
 
-            <Card className="border-secondary/20 shadow-lg self-start">
-              <CardHeader>
-                <LogIn className="h-8 w-8 text-secondary-foreground mb-2" />
-                <CardTitle>Deelnemen</CardTitle>
-                <CardDescription>Word lid van een bestaand team via een team-code.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="joinTeamId">Team Code</Label>
-                  <Input 
-                    id="joinTeamId" 
-                    value={joinTeamId} 
-                    onChange={(e) => setJoinTeamId(e.target.value)} 
-                    placeholder="Voer code in (bijv. ABC12)" 
-                    className="uppercase font-mono"
-                    disabled={isLoading}
-                  />
-                </div>
-                <Button variant="secondary" className="w-full" onClick={handleJoinTeam} disabled={isLoading || !joinTeamId}>
-                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-                  Deelnemen aan Team
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+              <Card className="border-secondary/20 shadow-lg self-start">
+                <CardHeader>
+                  <LogIn className="h-8 w-8 text-secondary-foreground mb-2" />
+                  <CardTitle>Deelnemen</CardTitle>
+                  <CardDescription>Word lid van een bestaand team via een team-code.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="joinTeamId">Team Code</Label>
+                    <Input 
+                      id="joinTeamId" 
+                      value={joinTeamId} 
+                      onChange={(e) => setJoinTeamId(e.target.value)} 
+                      placeholder="Voer code in (bijv. ABC12)" 
+                      className="uppercase font-mono"
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <Button variant="secondary" className="w-full" onClick={handleJoinTeam} disabled={isLoading || !joinTeamId}>
+                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
+                    Deelnemen aan Team
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </div>
     </div>
