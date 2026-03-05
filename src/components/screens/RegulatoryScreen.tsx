@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -18,7 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -33,6 +32,7 @@ const answerMap: Record<string, string[]> = predefinedAnswers;
 export default function RegulatoryScreen() {
   const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent, setLocalHideRegulatory } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
@@ -65,10 +65,11 @@ export default function RegulatoryScreen() {
     }
   }, [gameState.pendingDecision, form, isEvaluating]);
 
-  // Reset form when question changes
+  // Reset form and intro when question changes
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
+        setShowIntro(true); // Show splash for new question
         const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
         form.reset({ answer: initialVal });
     }
@@ -208,6 +209,40 @@ export default function RegulatoryScreen() {
   }
 
   if (question) {
+    if (showIntro) {
+        return (
+            <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
+                <Card className="w-full max-w-3xl border-destructive border-2 shadow-2xl overflow-hidden">
+                    <CardHeader className="bg-destructive/5 text-center py-12">
+                        <div className="flex justify-center mb-6">
+                            <div className="p-6 rounded-full bg-destructive/10 animate-pulse">
+                                <Landmark className="h-16 w-16 text-destructive" />
+                            </div>
+                        </div>
+                        <CardDescription className="text-destructive font-bold uppercase tracking-[0.2em] mb-2">Toezicht: Interventie</CardDescription>
+                        <CardTitle className="text-4xl font-bold">Vraag van de {question.body}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-10 text-center space-y-8">
+                        <p className="text-muted-foreground text-lg leading-relaxed">
+                            De toezichthouder heeft signalen ontvangen en stelt een officiële vraag aan het bestuur van <strong>{gameState.fundName}</strong>. 
+                            Uw antwoord is bepalend voor uw reputatie en de stabiliteit van het fonds.
+                        </p>
+                        <div className="flex flex-col sm:flex-row justify-center gap-4">
+                            {!isChairperson && (
+                                <Button variant="ghost" onClick={() => setLocalHideRegulatory(true)}>
+                                    Even wachten
+                                </Button>
+                            )}
+                            <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-12 h-16 text-xl font-bold">
+                                Bekijk Vraag en Beantwoord <ArrowRight className="ml-2 h-6 w-6" />
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[85vh] shadow-2xl border-2 border-primary/20">

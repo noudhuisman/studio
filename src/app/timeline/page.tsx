@@ -114,6 +114,30 @@ export default function TimelinePage() {
                     </div>
                 )}
 
+                {group.regulatory.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                            <ShieldCheck className="h-3 w-3 text-primary" /> Toezicht Interactie
+                        </div>
+                        {group.regulatory.map((reg: any, i: number) => (
+                            <div key={i} className="space-y-1.5">
+                                <div className="text-[10px] leading-tight">
+                                    <span className="font-bold text-foreground">{reg.regulator}:</span> {reg.description}
+                                </div>
+                                {reg.approvers && reg.approvers.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                        {reg.approvers.map((name: string, j: number) => (
+                                            <Badge key={j} variant="secondary" className="text-[7px] h-3.5 px-1 bg-primary/5 text-primary/70 border-none">
+                                                {name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
                 {group.evaluations.length > 0 && (
                     <div className="space-y-2 pt-2 border-t">
                         <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
