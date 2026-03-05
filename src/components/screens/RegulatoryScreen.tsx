@@ -36,6 +36,7 @@ export default function RegulatoryScreen() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
+  const lastQuestionRef = useRef<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,40 +50,51 @@ export default function RegulatoryScreen() {
   const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
-  // Derive selected answers directly from the form/gameState to avoid split state issues
+  // 1. Sync FROM server to local form
+  // We avoid syncing if we are currently evaluating or if the change is minor
+  useEffect(() => {
+    if (isEvaluating) return;
+
+    if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
+        const currentVal = form.getValues('answer');
+        // Only sync if the remote value is a string and DIFFERENT
+        if (typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== currentVal) {
+            isUpdatingFromSync.current = true;
+            form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
+            setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
+        }
+    } else if (gameState.pendingDecision === null && form.getValues('answer') !== "") {
+        // Handle explicit reset from server
+        form.setValue('answer', "", { shouldValidate: true });
+    }
+  }, [gameState.pendingDecision, form, isEvaluating]);
+
+  // 2. Initial Reset when question changes
+  // Crucial: we only reset if it's a DIFFERENT question text to prevent reset-loops
+  useEffect(() => {
+    if (question && question.question !== lastQuestionRef.current) {
+        lastQuestionRef.current = question.question;
+        const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
+        form.reset({ answer: initialVal });
+    }
+  }, [question, form]);
+
+  // 3. Helper for derived selection status
   const currentAnswerValue = form.watch('answer');
   const selectedAnswers = (typeof currentAnswerValue === 'string' && currentAnswerValue) 
     ? currentAnswerValue.split('; ') 
     : [];
 
-  // 1. Sync FROM server to local form
-  useEffect(() => {
-    if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
-        const currentVal = form.getValues('answer');
-        // Only sync if the remote value is a string (regulatory answers are always strings)
-        if (typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== currentVal) {
-            isUpdatingFromSync.current = true;
-            form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
-            setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
-        }
-    } else if (gameState.pendingDecision === null && form.getValues('answer') !== "") {
-        // Handle reset
-        form.setValue('answer', "", { shouldValidate: true });
-    }
-  }, [gameState.pendingDecision, form]);
-
-  // 2. Sync TO server from local changes (for free text)
   const handleTextareaChange = (val: string) => {
     form.setValue('answer', val, { shouldValidate: true });
-    if (!isUpdatingFromSync.current) {
+    if (!isUpdatingFromSync.current && !isEvaluating) {
         updatePendingDecision(val);
     }
   };
 
   const handleCheckboxChange = (option: string, checked: boolean) => {
-    if (isUpdatingFromSync.current) return;
+    if (isUpdatingFromSync.current || isEvaluating) return;
 
-    // Use the latest value from the form to compute the next state
     const currentVal = form.getValues('answer');
     const currentSelection = (typeof currentVal === 'string' && currentVal) ? currentVal.split('; ') : [];
     
@@ -95,14 +107,6 @@ export default function RegulatoryScreen() {
     form.setValue('answer', answerString, { shouldValidate: true });
     updatePendingDecision(answerString);
   }
-
-  useEffect(() => {
-    if (question) {
-        const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
-        form.reset({ answer: initialVal });
-    }
-  }, [question, form]);
-
 
   function buildGameContext(): GameContext | null {
     if (!gameState.fundSettings) return null;
@@ -148,9 +152,9 @@ export default function RegulatoryScreen() {
 
     setIsEvaluating(true);
     const answerText = form.getValues('answer');
+    
     const result = await evaluateAnswerAction(question.body, context, question.question, answerText);
-    setIsEvaluating(false);
-
+    
     if (result.success && result.data) {
         addHistoryEvent({
             title: `Toezicht: Beantwoording ${question.body}`,
@@ -162,6 +166,7 @@ export default function RegulatoryScreen() {
         answerRegulatoryQuestion(result.data.isSatisfactory, result.data.evaluationResult);
     } else {
         toast({variant: "destructive", title: "AI Fout", description: result.error});
+        setIsEvaluating(false); // Reset only on error, success triggers a screen change
     }
   }
 
@@ -229,48 +234,56 @@ export default function RegulatoryScreen() {
                 <Form {...form}>
                     <form className="flex flex-col flex-grow overflow-hidden">
                         <CardContent className="flex-grow overflow-y-auto pt-4 pb-2">
-                           <FormField
-                                control={form.control}
-                                name="answer"
-                                render={({ field }) => (
-                                <FormItem className="h-full flex flex-col">
-                                    <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
-                                    <FormControl className="flex-grow">
-                                        {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                                        <div className="space-y-2 overflow-y-auto">
-                                            {predefinedAnswerOptions.map((option, index) => (
-                                                <FormItem key={index} className="flex items-start space-x-3 space-y-0 rounded-md border p-3 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                                    <FormControl>
-                                                        <Checkbox
-                                                            id={`option-${index}`}
-                                                            onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
-                                                            checked={selectedAnswers.includes(option)}
-                                                        />
-                                                    </FormControl>
-                                                    <FormLabel htmlFor={`option-${index}`} className="font-normal text-xs cursor-pointer leading-relaxed">{option}</FormLabel>
-                                                </FormItem>
-                                            ))}
-                                        </div>
-                                        ) : (
-                                            <Textarea
-                                                placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                className="flex-grow min-h-[300px] text-sm resize-none"
-                                                {...field}
-                                                onChange={(e) => handleTextareaChange(e.target.value)}
-                                            />
-                                        )}
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
+                           {isEvaluating ? (
+                               <div className="h-full flex flex-col items-center justify-center space-y-4">
+                                   <Loader text="Het antwoord wordt beoordeeld door de toezichthouder..." />
+                               </div>
+                           ) : (
+                               <FormField
+                                    control={form.control}
+                                    name="answer"
+                                    render={({ field }) => (
+                                    <FormItem className="h-full flex flex-col">
+                                        <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
+                                        <FormControl className="flex-grow">
+                                            {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
+                                            <div className="space-y-2 overflow-y-auto">
+                                                {predefinedAnswerOptions.map((option, index) => (
+                                                    <FormItem key={index} className="flex items-start space-x-3 space-y-0 rounded-md border p-3 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
+                                                        <FormControl>
+                                                            <Checkbox
+                                                                id={`option-${index}`}
+                                                                onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
+                                                                checked={selectedAnswers.includes(option)}
+                                                            />
+                                                        </FormControl>
+                                                        <FormLabel htmlFor={`option-${index}`} className="font-normal text-xs cursor-pointer leading-relaxed">{option}</FormLabel>
+                                                    </FormItem>
+                                                ))}
+                                            </div>
+                                            ) : (
+                                                <Textarea
+                                                    placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                                    className="flex-grow min-h-[300px] text-sm resize-none"
+                                                    {...field}
+                                                    onChange={(e) => handleTextareaChange(e.target.value)}
+                                                />
+                                            )}
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                           )}
                         </CardContent>
-                        <div className="px-6 py-4 border-t bg-muted/5 shrink-0">
-                            <ConsensusControl 
-                                onAllApproved={handleConsensusReached} 
-                                disabled={isEvaluating || !form.formState.isValid} 
-                            />
-                        </div>
+                        {!isEvaluating && (
+                            <div className="px-6 py-4 border-t bg-muted/5 shrink-0">
+                                <ConsensusControl 
+                                    onAllApproved={handleConsensusReached} 
+                                    disabled={isEvaluating || !form.formState.isValid} 
+                                />
+                            </div>
+                        )}
                     </form>
                 </Form>
              </Card>

@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings, ShieldAlert } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, resetGame, logout, setChairperson, setLocalHideRegulatory } = useGame();
+  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -75,8 +75,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     }
   };
 
-  const handleRestart = () => {
-    resetGame();
+  const handleExitTeam = () => {
+    setTeam("", ""); 
+    setGameSession("");
     router.push('/');
   };
 
@@ -321,9 +322,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="App Herstarten" onClick={handleRestart} className="text-destructive hover:text-destructive">
-                    <RotateCcw />
-                    <span>Herstart Spel</span>
+                <SidebarMenuButton tooltip="Mijn Teams" onClick={handleExitTeam}>
+                    <LayoutGrid />
+                    <span>Mijn Teams</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
