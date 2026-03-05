@@ -142,6 +142,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setTeam = useCallback((teamId: string, teamName: string, scenarioMode?: ScenarioMode) => {
+    if (!teamId) {
+        localStorage.removeItem('pm_teamId');
+        localStorage.removeItem('pm_teamName');
+        localStorage.removeItem('pm_scenarioMode');
+        setGameState(prev => ({ ...prev, teamId: null, teamName: null, gameSessionId: null }));
+        return;
+    }
     localStorage.setItem('pm_teamId', teamId);
     localStorage.setItem('pm_teamName', teamName);
     if (scenarioMode) localStorage.setItem('pm_scenarioMode', scenarioMode);
@@ -155,6 +162,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setGameSession = useCallback((sessionId: string) => {
+    if (!sessionId) {
+        localStorage.removeItem('pm_sessionId');
+        setGameState(prev => ({ ...prev, gameSessionId: null }));
+        return;
+    }
     localStorage.setItem('pm_sessionId', sessionId);
     setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
   }, []);
@@ -277,7 +289,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         regulatoryStrikes: 0,
         history: [],
         roundScores: [],
-        monthlyReports: []
+        monthlyReports: [],
+        startedAt: serverTimestamp()
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -406,25 +419,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const resetGame = useCallback(() => {
-    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
-    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
-    updateDoc(sessionRef, { 
-        currentRoundNumber: 0, 
-        approvals: {}, 
-        pendingDecision: null, 
+    // Just exit the current session to allow creating a NEW one in TeamScreen
+    localStorage.removeItem('pm_sessionId');
+    setGameState(prev => ({ 
+        ...prev, 
+        gameSessionId: null,
+        round: 0,
         status: 'Lobby',
         history: [],
-        roundScores: [],
         monthlyReports: [],
         totalScore: 100,
         regulatoryStrikes: 0,
         activeRegulatoryQuestion: null,
-        lastRegulatoryEvaluation: null
-    })
-      .catch(async (e) => {
-        errorEmitter.emit('permission-error', new FirestorePermissionError({ path: sessionRef.path, operation: 'update' }));
-      });
-  }, [db, gameState.teamId, gameState.gameSessionId]);
+        lastRegulatoryEvaluation: null,
+        viewingRound: null
+    }));
+  }, []);
 
   const logout = useCallback(async () => {
     try {

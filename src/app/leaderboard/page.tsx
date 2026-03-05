@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -6,11 +7,12 @@ import { collectionGroup, query, where, orderBy, getDocs, limit } from 'firebase
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Trophy, ShieldOff, Award, Loader2 } from 'lucide-react';
+import { ArrowLeft, Trophy, ShieldOff, Award, Loader2, AlertTriangle, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface ScoreEntry {
   id: string;
@@ -24,12 +26,12 @@ export default function LeaderboardPage() {
   const db = useFirestore();
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [indexError, setIndexError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchScores() {
       if (!db) return;
       try {
-        // Query all gameSessions with completed or gameover status across all teams
         const sessionsRef = collectionGroup(db, 'gameSessions');
         const q = query(
           sessionsRef,
@@ -45,8 +47,12 @@ export default function LeaderboardPage() {
         })) as ScoreEntry[];
         
         setScores(results);
-      } catch (error) {
+        setIndexError(null);
+      } catch (error: any) {
         console.error("Error fetching leaderboard:", error);
+        if (error.message?.includes('index')) {
+            setIndexError(error.message);
+        }
       } finally {
         setIsLoading(false);
       }
@@ -54,6 +60,8 @@ export default function LeaderboardPage() {
 
     fetchScores();
   }, [db]);
+
+  const indexUrl = indexError?.match(/https:\/\/console\.firebase\.google\.com[^\s]*/)?.[0];
 
   return (
     <div className="min-h-svh bg-background p-4 md:p-8">
@@ -71,6 +79,23 @@ export default function LeaderboardPage() {
           </Button>
         </header>
 
+        {indexError && (
+            <Alert variant="destructive" className="border-amber-500 bg-amber-50 text-amber-900 [&>svg]:text-amber-600">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle className="font-bold">Index Vereist</AlertTitle>
+                <AlertDescription className="space-y-3">
+                    <p>Firestore heeft een index nodig om deze lijst te kunnen tonen. Klik op de link hieronder om deze direct aan te maken in de Firebase Console:</p>
+                    {indexUrl && (
+                        <Button variant="outline" size="sm" asChild className="bg-white border-amber-200 hover:bg-amber-100 text-amber-900">
+                            <a href={indexUrl} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink className="mr-2 h-3 w-3" /> Maak Index Aan
+                            </a>
+                        </Button>
+                    )}
+                </AlertDescription>
+            </Alert>
+        )}
+
         <Card className="shadow-lg border-2">
           <CardHeader className="bg-muted/30">
             <div className="flex items-center gap-3">
@@ -87,7 +112,7 @@ export default function LeaderboardPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 <p className="text-sm text-muted-foreground">Scores worden verzameld...</p>
               </div>
-            ) : scores.length === 0 ? (
+            ) : !indexError && scores.length === 0 ? (
               <div className="p-12 text-center text-muted-foreground">
                 Er zijn nog geen afgeronde spellen gevonden. Wees de eerste!
               </div>

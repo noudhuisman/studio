@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useFirestore } from '@/firebase';
-import { collection, doc, setDoc, query, where, getDocs, getDoc } from 'firebase/firestore';
+import { collection, doc, setDoc, query, where, getDocs, getDoc, orderBy, limit } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,12 +49,37 @@ export default function TeamScreen() {
     await logout();
   };
 
+  const createNewSession = async (teamId: string, teamName: string, mode: ScenarioMode) => {
+    if (!db || !gameState.user) return;
+    const sessionId = 'session-' + Date.now();
+    const sessionRef = doc(db, 'teams', teamId, 'gameSessions', sessionId);
+    await setDoc(sessionRef, {
+      id: sessionId,
+      teamId: teamId,
+      teamName: teamName,
+      currentRoundNumber: 0,
+      status: 'Lobby',
+      totalScore: 100,
+      regulatoryStrikes: 0,
+      createdAt: serverTimestamp(),
+      teamMembers: { [gameState.user.uid]: true }
+    });
+    setTeam(teamId, teamName, mode);
+    setGameSession(sessionId);
+  };
+
   const handleSelectTeam = async (team: any) => {
     if (!db || !gameState.user) return;
     setIsLoading(true);
     try {
       const sessionsRef = collection(db, 'teams', team.id, 'gameSessions');
-      const q = query(sessionsRef, where('status', '!=', 'Completed'));
+      // Look for any session that is not finished
+      const q = query(
+        sessionsRef, 
+        where('status', 'in', ['Lobby', 'InProgress']),
+        orderBy('createdAt', 'desc'),
+        limit(1)
+      );
       const snapshot = await getDocs(q);
       
       if (!snapshot.empty) {
@@ -62,19 +88,12 @@ export default function TeamScreen() {
         setGameSession(sessionData.id);
         toast({ title: `Welkom terug bij ${team.name}` });
       } else {
-        const sessionId = 'session-' + Date.now();
-        const sessionRef = doc(db, 'teams', team.id, 'gameSessions', sessionId);
-        await setDoc(sessionRef, {
-          id: sessionId,
-          teamId: team.id,
-          currentRoundNumber: 0, // Start in lobby/overview
-          status: 'Lobby',
-          teamMembers: { [gameState.user.uid]: true }
-        });
-        setTeam(team.id, team.name, team.scenarioMode as ScenarioMode);
-        setGameSession(sessionId);
+        // No active session, start a fresh one automatically
+        await createNewSession(team.id, team.name, team.scenarioMode as ScenarioMode);
+        toast({ title: "Nieuwe simulatie gestart" });
       }
     } catch (error: any) {
+      console.error(error);
       toast({ variant: "destructive", title: "Fout bij laden team", description: error.message });
     } finally {
       setIsLoading(false);
@@ -92,7 +111,7 @@ export default function TeamScreen() {
         id: teamId,
         name: teamNameInput,
         ownerId: gameState.user.uid,
-        chairpersonId: gameState.user.uid, // Creator is first chairperson
+        chairpersonId: gameState.user.uid, 
         scenarioMode: scenarioMode,
         invitedUserEmails: [],
         members: { [gameState.user.uid]: true },
@@ -105,16 +124,7 @@ export default function TeamScreen() {
       };
 
       await setDoc(teamRef, teamData);
-      
-      const sessionId = 'session-' + Date.now();
-      const sessionRef = doc(db, 'teams', teamId, 'gameSessions', sessionId);
-      await setDoc(sessionRef, {
-        id: sessionId,
-        teamId: teamId,
-        currentRoundNumber: 0, // Start in lobby/overview
-        status: 'Lobby',
-        teamMembers: { [gameState.user.uid]: true }
-      });
+      await createNewSession(teamId, teamNameInput, scenarioMode);
 
       const userRef = doc(db, 'users', gameState.user.uid);
       await setDoc(userRef, {
@@ -123,11 +133,8 @@ export default function TeamScreen() {
         displayName: gameState.user.displayName,
         teamId: teamId
       }, { merge: true });
-
-      setTeam(teamId, teamNameInput, scenarioMode);
-      setGameSession(sessionId);
       
-      toast({ title: "Team aangemaakt!", description: `Team ID: ${teamId} (${scenarioMode === 'AI' ? 'AI Modus' : 'Vast Scenario'})` });
+      toast({ title: "Team aangemaakt!", description: `Team ID: ${teamId}` });
     } catch (error: any) {
       console.error(error);
       toast({ variant: "destructive", title: "Fout bij aanmaken team", description: error.message });
@@ -168,22 +175,18 @@ export default function TeamScreen() {
       }, { merge: true });
 
       const sessionsRef = collection(db, 'teams', cleanId, 'gameSessions');
-      const q = query(sessionsRef, where('status', '!=', 'Completed'));
+      const q = query(sessionsRef, where('status', 'in', ['Lobby', 'InProgress']), limit(1));
       const snapshot = await getDocs(q);
       
       if (!snapshot.empty) {
         const sessionData = snapshot.docs[0].data();
-        
-        const sessionRef = doc(db, 'teams', cleanId, 'gameSessions', sessionData.id);
-        await setDoc(sessionRef, {
-            teamMembers: { [gameState.user.uid]: true }
-        }, { merge: true });
-
         setTeam(cleanId, teamData.name, teamData.scenarioMode as ScenarioMode);
         setGameSession(sessionData.id);
         toast({ title: "Succesvol deelgenomen!", description: `Welkom bij team ${teamData.name}` });
       } else {
-        toast({ title: "Geen actieve sessie gevonden", description: "Vraag de teamleider om een sessie te starten." });
+        // Create new session if none is active
+        await createNewSession(cleanId, teamData.name, teamData.scenarioMode as ScenarioMode);
+        toast({ title: "Nieuwe simulatie gestart voor dit team" });
       }
     } catch (error: any) {
       console.error(error);
@@ -344,3 +347,5 @@ export default function TeamScreen() {
     </div>
   );
 }
+
+const serverTimestamp = () => new Date();
