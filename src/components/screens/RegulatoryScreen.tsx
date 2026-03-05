@@ -39,7 +39,9 @@ export default function RegulatoryScreen() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { answer: gameState.pendingDecision || "" },
+    defaultValues: { 
+        answer: typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "" 
+    },
   });
 
   const question = gameState.activeRegulatoryQuestion;
@@ -48,15 +50,17 @@ export default function RegulatoryScreen() {
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
   // Derive selected answers directly from the form/gameState to avoid split state issues
-  const currentAnswerValue = form.watch('answer') || "";
-  const selectedAnswers = currentAnswerValue ? currentAnswerValue.split('; ') : [];
+  const currentAnswerValue = form.watch('answer');
+  const selectedAnswers = (typeof currentAnswerValue === 'string' && currentAnswerValue) 
+    ? currentAnswerValue.split('; ') 
+    : [];
 
   // 1. Sync FROM server to local form
   useEffect(() => {
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
         const currentVal = form.getValues('answer');
-        // Only update if the value is actually different to avoid focus/loop issues
-        if (gameState.pendingDecision !== currentVal) {
+        // Only sync if the remote value is a string (regulatory answers are always strings)
+        if (typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== currentVal) {
             isUpdatingFromSync.current = true;
             form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
             setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
@@ -79,13 +83,13 @@ export default function RegulatoryScreen() {
     if (isUpdatingFromSync.current) return;
 
     // Use the latest value from the form to compute the next state
-    const currentSelection = form.getValues('answer') ? form.getValues('answer').split('; ') : [];
+    const currentVal = form.getValues('answer');
+    const currentSelection = (typeof currentVal === 'string' && currentVal) ? currentVal.split('; ') : [];
     
     const newSelection = checked
         ? [...currentSelection, option]
         : currentSelection.filter(item => item !== option);
     
-    // Sort or maintain order if needed, here we just join
     const answerString = newSelection.join('; ');
     
     form.setValue('answer', answerString, { shouldValidate: true });
@@ -94,7 +98,8 @@ export default function RegulatoryScreen() {
 
   useEffect(() => {
     if (question) {
-        form.reset({ answer: gameState.pendingDecision || "" });
+        const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
+        form.reset({ answer: initialVal });
     }
   }, [question, form]);
 
@@ -142,13 +147,14 @@ export default function RegulatoryScreen() {
     }
 
     setIsEvaluating(true);
-    const result = await evaluateAnswerAction(question.body, context, question.question, form.getValues('answer'));
+    const answerText = form.getValues('answer');
+    const result = await evaluateAnswerAction(question.body, context, question.question, answerText);
     setIsEvaluating(false);
 
     if (result.success && result.data) {
         addHistoryEvent({
             title: `Toezicht: Beantwoording ${question.body}`,
-            description: `Vraag: ${question.question}. Antwoord: ${form.getValues('answer')}. Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}.`,
+            description: `Vraag: ${question.question}. Antwoord: ${answerText}. Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}.`,
             type: 'regulatory',
             regulator: question.body,
             score: result.data.isSatisfactory ? 0 : -25
