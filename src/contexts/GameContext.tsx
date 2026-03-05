@@ -43,6 +43,24 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const db = useFirestore();
   const auth = useAuth();
 
+  // Load basic team/session info from localStorage on mount
+  useEffect(() => {
+    const savedTeamId = localStorage.getItem('pm_teamId');
+    const savedTeamName = localStorage.getItem('pm_teamName');
+    const savedScenarioMode = localStorage.getItem('pm_scenarioMode') as ScenarioMode;
+    const savedSessionId = localStorage.getItem('pm_sessionId');
+
+    if (savedTeamId && savedTeamName) {
+      setGameState(prev => ({
+        ...prev,
+        teamId: savedTeamId,
+        teamName: savedTeamName,
+        scenarioMode: savedScenarioMode || 'Predefined',
+        gameSessionId: savedSessionId
+      }));
+    }
+  }, []);
+
   useEffect(() => {
     setGameState(prev => ({ ...prev, user: firebaseUser }));
   }, [firebaseUser]);
@@ -71,6 +89,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               fundSettings: data.fundSettings || prev.fundSettings,
               status: data.status || prev.status,
               history: data.history || [],
+              monthlyReports: data.monthlyReports || [],
               roundScores: data.roundScores || [],
               totalScore: data.totalScore ?? prev.totalScore,
               regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
@@ -123,6 +142,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setTeam = useCallback((teamId: string, teamName: string, scenarioMode?: ScenarioMode) => {
+    localStorage.setItem('pm_teamId', teamId);
+    localStorage.setItem('pm_teamName', teamName);
+    if (scenarioMode) localStorage.setItem('pm_scenarioMode', scenarioMode);
+    
     setGameState(prev => ({ 
       ...prev, 
       teamId, 
@@ -132,6 +155,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setGameSession = useCallback((sessionId: string) => {
+    localStorage.setItem('pm_sessionId', sessionId);
     setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
   }, []);
 
@@ -252,7 +276,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         totalScore: 100,
         regulatoryStrikes: 0,
         history: [],
-        roundScores: []
+        roundScores: [],
+        monthlyReports: []
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -278,11 +303,18 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput) => {
-    setGameState(prev => ({
-      ...prev,
-      monthlyReports: [...prev.monthlyReports, { ...report, decision: null }]
-    }));
-  }, []);
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    updateDoc(sessionRef, {
+        monthlyReports: arrayUnion({ ...report, decision: null })
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update'
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const advanceRound = useCallback(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
@@ -383,6 +415,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         status: 'Lobby',
         history: [],
         roundScores: [],
+        monthlyReports: [],
         totalScore: 100,
         regulatoryStrikes: 0,
         activeRegulatoryQuestion: null,
