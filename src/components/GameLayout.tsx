@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, Home, MessageSquare, Timer, Users, Copy, UserCircle, RotateCcw, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -33,7 +33,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   useEffect(() => {
     if (gameState.round >= 2 && gameState.round <= 14) {
-      // Reset timer to 5 minutes at the start of every round
       setTimeLeft(300);
       const timer = setInterval(() => {
         setTimeLeft(prev => {
@@ -89,41 +88,47 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI Scenario' : 'Vast Scenario';
 
-  const eventIcons: Record<string, JSX.Element> = {
-    report: <FileText className="w-4 h-4 text-accent" />,
-    decision: <Hand className="w-4 h-4 text-primary" />,
-    event: <Drama className="w-4 h-4 text-secondary-foreground" />,
-    regulatory: <ShieldCheck className="w-4 h-4 text-destructive" />,
-    score: <Star className="h-4 w-4 text-amber-500" />
+  const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
+    const events = gameState.history.filter(e => e.regulator === name);
+    let reputation = 100;
+    const strikes = events.filter(e => e.type === 'regulatory' && e.description.includes('Onvoldoende')).length;
+    reputation -= strikes * 30;
+    events.filter(e => e.type === 'score').forEach(e => {
+        reputation += (e.score || 0);
+    });
+    reputation = Math.max(0, Math.min(100, reputation));
+
+    if (strikes >= 1 || reputation < 40) return { Icon: Frown, color: 'text-destructive', strikes };
+    if (reputation < 75) return { Icon: Meh, color: 'text-amber-500', strikes };
+    return { Icon: Smile, color: 'text-primary', strikes };
   };
 
-    const getRegulatorSentiment = (name: 'DNB' | 'AFM') => {
-        const events = gameState.history.filter(e => e.regulator === name);
-        let reputation = 100;
-        const strikes = events.filter(e => e.type === 'regulatory' && e.description.includes('Onvoldoende')).length;
-        reputation -= strikes * 30;
-        events.filter(e => e.type === 'score').forEach(e => {
-            reputation += (e.score || 0);
-        });
-        reputation = Math.max(0, Math.min(100, reputation));
+  const dnbSentiment = getRegulatorSentiment('DNB');
+  const afmSentiment = getRegulatorSentiment('AFM');
 
-        if (strikes >= 1 || reputation < 40) return { Icon: Frown, color: 'text-destructive', strikes };
-        if (reputation < 75) return { Icon: Meh, color: 'text-amber-500', strikes };
-        return { Icon: Smile, color: 'text-primary', strikes };
-    };
+  const handleEventClick = (round: number) => {
+    if (round >= 2 && round <= gameState.round) {
+        setViewingRound(round);
+    } else if (round === 1) {
+        setViewingRound(null);
+    }
+  };
 
-    const dnbSentiment = getRegulatorSentiment('DNB');
-    const afmSentiment = getRegulatorSentiment('AFM');
+  const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
 
-    const handleEventClick = (round: number) => {
-        if (round >= 2 && round <= gameState.round) {
-            setViewingRound(round);
-        } else if (round === 1) {
-            setViewingRound(null);
+  // Helper to group rounds for the sidebar
+  const groupedTimeline = React.useMemo(() => {
+    const rounds: Record<number, any> = {};
+    gameState.history.forEach(event => {
+        if (!rounds[event.round]) {
+            rounds[event.round] = { round: event.round, report: null, decision: null, totalScore: 0 };
         }
-    };
-
-    const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
+        if (event.type === 'report') rounds[event.round].report = event;
+        if (event.type === 'decision') rounds[event.round].decision = event;
+        if (event.score) rounds[event.round].totalScore += event.score;
+    });
+    return Object.values(rounds).reverse();
+  }, [gameState.history]);
 
   return (
     <SidebarProvider>
@@ -190,7 +195,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <p className="text-[10px] text-muted-foreground">De voorzitter bepaalt wanneer het team naar de volgende ronde gaat.</p>
                                 </div>
                             </div>
                         </DialogContent>
@@ -203,16 +207,13 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Teamlid Uitnodigen</DialogTitle>
-                            <DialogDescription>Voer het e-mailadres in van de persoon die je wilt uitnodigen voor team {gameState.teamName}.</DialogDescription>
+                            <DialogDescription>Voer het e-mailadres in voor {gameState.teamName}.</DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="email">E-mailadres</Label>
-                                <Input id="email" type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
-                            </div>
+                            <Input type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
                         </div>
                         <DialogFooter>
-                            <Button onClick={handleInvite} disabled={!inviteEmail}>Verstuur Uitnodiging</Button>
+                            <Button onClick={handleInvite} disabled={!inviteEmail}>Uitnodigen</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
@@ -222,7 +223,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <span className="truncate mr-2 font-mono">Code: {gameState.teamId}</span>
                 <Button variant="ghost" size="icon" className="h-4 w-4" onClick={copyTeamId}><Copy className="h-3 w-3" /></Button>
               </div>
-              
               <div className="space-y-2">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase px-2">Leden</p>
                 <div className="space-y-1">
@@ -230,14 +230,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     <div key={uid} className="flex items-center gap-2 px-2 py-1 text-xs text-sidebar-foreground/80">
                       <div className="relative">
                         <UserCircle className={cn("h-3 w-3 opacity-50", gameState.approvals[uid] && "text-green-500 opacity-100")} />
-                        {uid === gameState.chairpersonId && (
-                            <Crown className="h-2 w-2 text-amber-500 absolute -top-1.5 -right-1" />
-                        )}
+                        {uid === gameState.chairpersonId && <Crown className="h-2 w-2 text-amber-500 absolute -top-1.5 -right-1" />}
                       </div>
-                      <span className="truncate">
-                        {profile.displayName} {uid === gameState.chairpersonId && "(VZ)"}
-                      </span>
-                      {uid === gameState.user?.uid && <span className="text-[8px] bg-primary/20 text-primary px-1 rounded">JIJ</span>}
+                      <span className="truncate">{profile.displayName}</span>
                     </div>
                   ))}
                 </div>
@@ -250,64 +245,48 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <div className="flex-1 overflow-y-auto">
             {hasActiveRegulatory && gameState.localHideRegulatory && (
                 <div className="p-4 group-data-[collapsible=icon]:hidden">
-                    <Button 
-                        variant="destructive" 
-                        size="sm" 
-                        className="w-full flex items-center justify-center gap-2 animate-pulse font-bold"
-                        onClick={() => setLocalHideRegulatory(false)}
-                    >
-                        <ShieldAlert className="h-4 w-4" />
-                        Vraag Toezichthouder
+                    <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-pulse font-bold" onClick={() => setLocalHideRegulatory(false)}>
+                        <ShieldAlert className="h-4 w-4" /> Vraag Toezichthouder
                     </Button>
                 </div>
             )}
 
             <div className="p-4 group-data-[collapsible=icon]:hidden flex justify-between items-center">
-                <h3 className="font-semibold text-sm text-sidebar-foreground">Tijdlijn</h3>
+                <h3 className="font-semibold text-sm text-sidebar-foreground">Geschiedenis</h3>
                 <Button asChild variant="ghost" size="icon" className="h-6 w-6">
                     <Link href="/timeline"><Expand className="h-4 w-4" /></Link>
                 </Button>
             </div>
+            
             <div className="relative px-6 pb-4 group-data-[collapsible=icon]:hidden">
                 <div className="absolute left-[0.7rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
-                {[...gameState.history].reverse().map((event, index) => (
+                {groupedTimeline.map((group, index) => (
                   <button 
                     key={index} 
                     className={cn(
                         "relative pl-4 pb-6 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-1",
-                        gameState.viewingRound === event.round && "bg-sidebar-accent/30"
+                        gameState.viewingRound === group.round && "bg-sidebar-accent/30"
                     )}
-                    onClick={() => handleEventClick(event.round)}
+                    onClick={() => handleEventClick(group.round)}
                   >
                     <div className="absolute -left-1 top-1.5 flex items-center justify-center w-2 h-2">
                         <div className={cn(
                           "w-2 h-2 rounded-full ring-2 ring-sidebar",
-                          event.type === 'score' && event.score !== undefined && event.score < 0 ? 'bg-destructive' : 'bg-primary',
-                          gameState.viewingRound === event.round && "ring-amber-500 scale-125"
+                          group.totalScore < 0 ? 'bg-destructive' : 'bg-primary',
+                          gameState.viewingRound === group.round && "ring-amber-500 scale-125"
                         )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                        <p className="text-[10px] text-muted-foreground">Ronde {event.round}</p>
-                        <div className="flex items-center gap-2">
-                            {eventIcons[event.type]}
-                            <h4 className="font-semibold text-xs leading-tight">
-                              {event.title}
-                              {event.score !== undefined && (
-                                <span className={cn(
-                                    "ml-1 text-[10px]",
-                                    event.score > 0 ? "text-primary" : event.score < 0 ? "text-destructive" : "text-muted-foreground"
-                                )}>
-                                    ({event.score > 0 ? '+':''}{event.score})
-                                </span>
-                              )}
-                            </h4>
-                        </div>
+                        <p className="text-[10px] text-muted-foreground font-bold">RONDE {group.round}</p>
+                        <h4 className="font-semibold text-xs leading-tight line-clamp-1">
+                          {group.report?.title || "Geen scenario details"}
+                        </h4>
+                        {group.decision && (
+                            <p className="text-[10px] text-muted-foreground italic line-clamp-1 pl-2 border-l">
+                                Besluit: {group.decision.description}
+                            </p>
+                        )}
                     </div>
-                    {event.approvers && event.approvers.length > 0 && (
-                        <p className="text-[9px] text-muted-foreground/70 italic line-clamp-1 pl-6">
-                            Akkoord: {event.approvers.join(', ')}
-                        </p>
-                    )}
                   </button>
                 ))}
             </div>
@@ -359,12 +338,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   {formatTime(timeLeft)}
                 </span>
               </div>
-              <Button 
-                variant={showChat ? "default" : "ghost"} 
-                size="icon" 
-                className="relative" 
-                onClick={() => setShowChat(!showChat)}
-              >
+              <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative" onClick={() => setShowChat(!showChat)}>
                 <MessageSquare className="h-5 w-5" />
                 {!showChat && <div className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full" />}
               </Button>
