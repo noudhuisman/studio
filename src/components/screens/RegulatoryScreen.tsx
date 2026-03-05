@@ -18,14 +18,21 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import ConsensusControl from "../ConsensusControl";
+import { cn } from "@/lib/utils";
+
+const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
 const formSchema = z.object({
-  answer: z.string().min(1, "Een antwoord is vereist."),
+  answer: z.any().refine(val => {
+    if (typeof val === 'string') return val.length > 0;
+    if (typeof val === 'object' && val !== null) return Object.keys(val).length > 0;
+    return false;
+  }, "Een antwoord is vereist."),
 });
 
 const answerMap: Record<string, string[]> = predefinedAnswers;
@@ -41,7 +48,7 @@ export default function RegulatoryScreen() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { 
-        answer: typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "" 
+        answer: gameState.pendingDecision || (gameState.scenarioMode === 'Predefined' ? {} : "") 
     },
   });
 
@@ -55,14 +62,13 @@ export default function RegulatoryScreen() {
     if (isEvaluating) return;
 
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
-        const currentVal = form.getValues('answer');
-        if (typeof gameState.pendingDecision === 'string' && gameState.pendingDecision !== currentVal) {
+        const currentVal = JSON.stringify(form.getValues('answer'));
+        const remoteVal = JSON.stringify(gameState.pendingDecision);
+        if (remoteVal !== currentVal) {
             isUpdatingFromSync.current = true;
             form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
             setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
         }
-    } else if (gameState.pendingDecision === null && form.getValues('answer') !== "") {
-        form.setValue('answer', "", { shouldValidate: true });
     }
   }, [gameState.pendingDecision, form, isEvaluating]);
 
@@ -70,19 +76,13 @@ export default function RegulatoryScreen() {
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
-        setShowIntro(true); // Show splash for new question
-        const initialVal = typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : "";
+        setShowIntro(true);
+        const initialVal = gameState.scenarioMode === 'Predefined' ? {} : "";
         form.reset({ answer: initialVal });
     }
-  }, [question, form, gameState.pendingDecision]);
+  }, [question, form, gameState.scenarioMode]);
 
   const currentAnswerValue = form.watch('answer');
-  const selectedAnswers = useMemo(() => {
-    if (typeof currentAnswerValue === 'string' && currentAnswerValue) {
-        return currentAnswerValue.split('; ');
-    }
-    return [];
-  }, [currentAnswerValue]);
 
   const handleTextareaChange = (val: string) => {
     form.setValue('answer', val, { shouldValidate: true });
@@ -91,20 +91,36 @@ export default function RegulatoryScreen() {
     }
   };
 
-  const handleCheckboxChange = (option: string, checked: boolean) => {
+  const handleOptionToggle = (option: string, checked: boolean) => {
     if (isUpdatingFromSync.current || isEvaluating) return;
+    const current = (typeof currentAnswerValue === 'object' ? currentAnswerValue : {}) as Record<string, string[]>;
+    const next = { ...current };
+    if (checked) {
+        next[option] = [...COHORTS];
+    } else {
+        delete next[option];
+    }
+    form.setValue('answer', next, { shouldValidate: true });
+    updatePendingDecision(next);
+  };
 
-    const currentSelection = (typeof currentAnswerValue === 'string' && currentAnswerValue) ? currentAnswerValue.split('; ') : [];
+  const handleCohortToggle = (option: string, cohort: string) => {
+    if (isUpdatingFromSync.current || isEvaluating) return;
+    const current = (typeof currentAnswerValue === 'object' ? currentAnswerValue : {}) as Record<string, string[]>;
+    const existing = current[option] || [];
+    const nextCohorts = existing.includes(cohort)
+        ? existing.filter(c => c !== cohort)
+        : [...existing, cohort];
     
-    const newSelection = checked
-        ? [...currentSelection, option]
-        : currentSelection.filter(item => item !== option);
-    
-    const answerString = newSelection.join('; ');
-    
-    form.setValue('answer', answerString, { shouldValidate: true });
-    updatePendingDecision(answerString);
-  }
+    const next = { ...current };
+    if (nextCohorts.length === 0) {
+        delete next[option];
+    } else {
+        next[option] = nextCohorts;
+    }
+    form.setValue('answer', next, { shouldValidate: true });
+    updatePendingDecision(next);
+  };
 
   function buildGameContext(): GameContext | null {
     if (!gameState.fundSettings) return null;
@@ -148,7 +164,15 @@ export default function RegulatoryScreen() {
     }
 
     setIsEvaluating(true);
-    const answerText = form.getValues('answer');
+    let answerText = "";
+    if (gameState.scenarioMode === 'Predefined') {
+        const val = currentAnswerValue as Record<string, string[]>;
+        answerText = Object.entries(val)
+            .map(([opt, cohorts]) => `${opt} (${cohorts.join(', ')})`)
+            .join('; ');
+    } else {
+        answerText = currentAnswerValue as string;
+    }
     
     const result = await evaluateAnswerAction(question.body, context, question.question, answerText);
     
@@ -279,19 +303,54 @@ export default function RegulatoryScreen() {
                                         <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
                                         <FormControl className="flex-grow">
                                             {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
-                                            <div className="space-y-2 overflow-y-auto">
-                                                {predefinedAnswerOptions.map((option, index) => (
-                                                    <FormItem key={index} className="flex items-start space-x-3 space-y-0 rounded-md border p-3 hover:bg-accent/50 transition-colors cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                                        <FormControl>
-                                                            <Checkbox
-                                                                id={`option-${index}`}
-                                                                onCheckedChange={(checked) => handleCheckboxChange(option, !!checked)}
-                                                                checked={selectedAnswers.includes(option)}
-                                                            />
-                                                        </FormControl>
-                                                        <FormLabel htmlFor={`option-${index}`} className="font-normal text-xs cursor-pointer leading-relaxed">{option}</FormLabel>
-                                                    </FormItem>
-                                                ))}
+                                            <div className="space-y-4 overflow-y-auto pr-2">
+                                                {predefinedAnswerOptions.map((option, index) => {
+                                                    const selectedValue = (currentAnswerValue || {}) as Record<string, string[]>;
+                                                    const isSelected = !!selectedValue[option];
+                                                    const selectedCohorts = selectedValue[option] || [];
+
+                                                    return (
+                                                        <div 
+                                                            key={index} 
+                                                            className={cn(
+                                                                "flex flex-col rounded-md border-2 p-4 transition-all shadow-sm",
+                                                                isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
+                                                            )}
+                                                        >
+                                                            <div className="flex items-start space-x-3">
+                                                                <Checkbox
+                                                                    id={`option-${index}`}
+                                                                    onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
+                                                                    checked={isSelected}
+                                                                />
+                                                                <Label htmlFor={`option-${index}`} className="font-medium text-sm cursor-pointer leading-relaxed flex-1">
+                                                                    {option}
+                                                                </Label>
+                                                            </div>
+                                                            
+                                                            {isSelected && (
+                                                                <div className="mt-4 pt-4 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
+                                                                    <div className="flex flex-wrap gap-2">
+                                                                        {COHORTS.map(cohort => (
+                                                                            <Button
+                                                                                key={cohort}
+                                                                                type="button"
+                                                                                variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
+                                                                                size="sm"
+                                                                                className="h-7 text-[10px] px-3 font-bold"
+                                                                                onClick={() => handleCohortToggle(option, cohort)}
+                                                                            >
+                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-3 w-3" />}
+                                                                                {cohort}
+                                                                            </Button>
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
                                             ) : (
                                                 <Textarea

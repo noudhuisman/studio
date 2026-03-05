@@ -1,13 +1,15 @@
+
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { Checkbox } from '../ui/checkbox';
 import ConsensusControl from '../ConsensusControl';
+import { cn } from '@/lib/utils';
 
 const crisisDecisionOptions = [
     {
@@ -32,23 +34,50 @@ const crisisDecisionOptions = [
     }
 ];
 
+const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
 export default function CrisisScreen() {
     const { addHistoryEvent, advanceRound, updatePendingDecision, gameState } = useGame();
-    const currentDecisions = (gameState.pendingDecision as string[]) || [];
+    
+    const currentDecisions = useMemo(() => {
+        return (gameState.pendingDecision as Record<string, string[]>) || {};
+    }, [gameState.pendingDecision]);
 
-    const handleDecisionChange = (optionTitle: string, checked: boolean) => {
-        const newDecisions = checked
-            ? [...currentDecisions, optionTitle]
-            : currentDecisions.filter(item => item !== optionTitle);
-        updatePendingDecision(newDecisions);
+    const handleOptionToggle = (optionTitle: string, checked: boolean) => {
+        const next = { ...currentDecisions };
+        if (checked) {
+            next[optionTitle] = [...COHORTS];
+        } else {
+            delete next[optionTitle];
+        }
+        updatePendingDecision(next);
+    };
+
+    const handleCohortToggle = (optionTitle: string, cohort: string) => {
+        const existing = currentDecisions[optionTitle] || [];
+        const nextCohorts = existing.includes(cohort)
+            ? existing.filter(c => c !== cohort)
+            : [...existing, cohort];
+        
+        const next = { ...currentDecisions };
+        if (nextCohorts.length === 0) {
+            delete next[optionTitle];
+        } else {
+            next[optionTitle] = nextCohorts;
+        }
+        updatePendingDecision(next);
     };
 
     const handleConfirm = () => {
-        if (currentDecisions.length === 0) return;
+        if (Object.keys(currentDecisions).length === 0) return;
+        
+        const desc = Object.entries(currentDecisions)
+            .map(([title, cohorts]) => `${title} (${cohorts.join(', ')})`)
+            .join('; ');
+
         addHistoryEvent({
             title: `Crisisbesluit: Invasie Groenland`,
-            description: currentDecisions.join('; '),
+            description: desc,
             type: 'decision'
         });
         advanceRound();
@@ -77,24 +106,57 @@ export default function CrisisScreen() {
                     <Card className="shadow-lg border-2 border-primary/10">
                         <CardHeader className="bg-muted/30 border-b">
                             <CardTitle className="text-base font-bold">Crisiscommunicatie Actieplan</CardTitle>
-                            <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak (meerdere opties mogelijk).</CardDescription>
+                            <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak en de doelgroepen.</CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-3">
-                            {crisisDecisionOptions.map((option, index) => (
-                                <div key={index} className="flex items-start space-x-3 rounded-md border-2 p-4 transition-all hover:bg-accent/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary shadow-sm">
-                                    <Checkbox
-                                        id={`option-${index}`}
-                                        onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
-                                        checked={currentDecisions.includes(option.title)}
-                                    />
-                                    <div className="flex flex-col gap-1.5 min-w-0">
-                                        <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer text-sm">{option.title}</Label>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
+                        <CardContent className="pt-6 space-y-4">
+                            {crisisDecisionOptions.map((option, index) => {
+                                const isSelected = !!currentDecisions[option.title];
+                                const selectedCohorts = currentDecisions[option.title] || [];
+
+                                return (
+                                    <div 
+                                        key={index} 
+                                        className={cn(
+                                            "flex flex-col rounded-md border-2 p-4 transition-all shadow-sm",
+                                            isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
+                                        )}
+                                    >
+                                        <div className="flex items-start space-x-3">
+                                            <Checkbox
+                                                id={`option-${index}`}
+                                                onCheckedChange={(checked) => handleOptionToggle(option.title, !!checked)}
+                                                checked={isSelected}
+                                            />
+                                            <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                                                <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer text-sm">{option.title}</Label>
+                                                <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        {isSelected && (
+                                            <div className="mt-4 pt-4 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Inzetten voor:</span>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {COHORTS.map(cohort => (
+                                                        <Button
+                                                            key={cohort}
+                                                            variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
+                                                            size="sm"
+                                                            className="h-7 text-[10px] px-3 font-bold"
+                                                            onClick={() => handleCohortToggle(option.title, cohort)}
+                                                        >
+                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-3 w-3" />}
+                                                            {cohort}
+                                                        </Button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                             
-                            <ConsensusControl onAllApproved={handleConfirm} disabled={currentDecisions.length === 0} />
+                            <ConsensusControl onAllApproved={handleConfirm} disabled={Object.keys(currentDecisions).length === 0} />
                         </CardContent>
                     </Card>
                 </div>

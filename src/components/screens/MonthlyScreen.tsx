@@ -16,12 +16,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote, Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
 import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
+import { Badge } from '../ui/badge';
 
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
@@ -30,6 +31,8 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
+
+const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
@@ -48,17 +51,38 @@ export default function MonthlyScreen() {
         return { hasData: !!report, report };
     }, [currentRound, gameState.monthlyReports]);
 
-    const pendingDecisionArray = useMemo(() => {
-        if (Array.isArray(gameState.pendingDecision)) return gameState.pendingDecision as string[];
-        return [];
-    }, [gameState.pendingDecision]);
+    const currentPredefinedDecision = useMemo(() => {
+        if (gameState.scenarioMode === 'Predefined') {
+            return (gameState.pendingDecision as Record<string, string[]>) || {};
+        }
+        return {};
+    }, [gameState.pendingDecision, gameState.scenarioMode]);
 
-    const handleDecisionChange = (optionTitle: string, checked: boolean) => {
+    const handleOptionToggle = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
-        const newSelection = checked 
-            ? [...pendingDecisionArray, optionTitle]
-            : pendingDecisionArray.filter(i => i !== optionTitle);
-        updatePendingDecision(newSelection);
+        const next = { ...currentPredefinedDecision };
+        if (checked) {
+            next[optionTitle] = [...COHORTS]; // Default to all cohorts
+        } else {
+            delete next[optionTitle];
+        }
+        updatePendingDecision(next);
+    };
+
+    const handleCohortToggle = (optionTitle: string, cohort: string) => {
+        if (isReviewMode) return;
+        const existing = currentPredefinedDecision[optionTitle] || [];
+        const nextCohorts = existing.includes(cohort)
+            ? existing.filter(c => c !== cohort)
+            : [...existing, cohort];
+        
+        const next = { ...currentPredefinedDecision };
+        if (nextCohorts.length === 0) {
+            delete next[optionTitle];
+        } else {
+            next[optionTitle] = nextCohorts;
+        }
+        updatePendingDecision(next);
     };
 
     const handleTextChange = (value: string) => {
@@ -196,9 +220,14 @@ export default function MonthlyScreen() {
             return;
         }
 
-        const decisionText = Array.isArray(gameState.pendingDecision) 
-            ? gameState.pendingDecision.join('; ')
-            : (gameState.pendingDecision || "");
+        let decisionText = "";
+        if (gameState.scenarioMode === 'Predefined') {
+            decisionText = Object.entries(currentPredefinedDecision)
+                .map(([title, cohorts]) => `${title} (${cohorts.join(', ')})`)
+                .join('; ');
+        } else {
+            decisionText = (gameState.pendingDecision as string) || "";
+        }
 
         addHistoryEvent({
             title: `Besluit Ronde ${currentRound}`,
@@ -484,20 +513,53 @@ export default function MonthlyScreen() {
                              ) : (
                                 <>
                                     {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions ? (
-                                        <div className="space-y-3">
-                                            {scenario.decisionOptions.map((option, index) => (
-                                                <div key={index} className="flex items-start space-x-3 rounded-md border p-4 transition-colors hover:bg-accent/50">
-                                                    <Checkbox
-                                                        id={`option-${index}`}
-                                                        onCheckedChange={(checked) => handleDecisionChange(option.title, !!checked)}
-                                                        checked={pendingDecisionArray.includes(option.title)}
-                                                    />
-                                                    <div className="flex flex-col gap-1.5">
-                                                        <Label htmlFor={`option-${index}`} className="font-semibold cursor-pointer">{option.title}</Label>
-                                                        <p className="text-sm text-muted-foreground">{option.description}</p>
+                                        <div className="space-y-4">
+                                            {scenario.decisionOptions.map((option, index) => {
+                                                const isSelected = !!currentPredefinedDecision[option.title];
+                                                const selectedCohorts = currentPredefinedDecision[option.title] || [];
+
+                                                return (
+                                                    <div 
+                                                        key={index} 
+                                                        className={cn(
+                                                            "flex flex-col rounded-md border-2 p-4 transition-all shadow-sm",
+                                                            isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
+                                                        )}
+                                                    >
+                                                        <div className="flex items-start space-x-3">
+                                                            <Checkbox
+                                                                id={`option-${index}`}
+                                                                onCheckedChange={(checked) => handleOptionToggle(option.title, !!checked)}
+                                                                checked={isSelected}
+                                                            />
+                                                            <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                                                                <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer">{option.title}</Label>
+                                                                <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        {isSelected && (
+                                                            <div className="mt-4 pt-4 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Inzetten voor:</span>
+                                                                <div className="flex flex-wrap gap-2">
+                                                                    {COHORTS.map(cohort => (
+                                                                        <Button
+                                                                            key={cohort}
+                                                                            variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
+                                                                            size="sm"
+                                                                            className="h-7 text-[10px] px-3 font-bold"
+                                                                            onClick={() => handleCohortToggle(option.title, cohort)}
+                                                                        >
+                                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-3 w-3" />}
+                                                                            {cohort}
+                                                                        </Button>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                </div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     ) : (
                                         <Textarea 
@@ -522,7 +584,10 @@ export default function MonthlyScreen() {
                         <div className="w-full">
                             <ConsensusControl 
                                 onAllApproved={handleNextRound} 
-                                disabled={ (gameState.scenarioMode === 'Predefined' && pendingDecisionArray.length === 0) || (gameState.scenarioMode === 'AI' && !gameState.pendingDecision) }
+                                disabled={ 
+                                    (gameState.scenarioMode === 'Predefined' && Object.keys(currentPredefinedDecision).length === 0) || 
+                                    (gameState.scenarioMode === 'AI' && !gameState.pendingDecision) 
+                                }
                             />
                         </div>
                     )}
