@@ -227,32 +227,32 @@ export default function RegulatoryScreen() {
   if (evaluation) {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-2xl text-center shadow-2xl">
-                <CardHeader className="items-center">
-                     <div className={`p-4 rounded-full mb-4 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
-                        {evaluation.isSatisfactory ? <ThumbsUp size={48} /> : <ThumbsDown size={48} />}
+             <Card className="w-full max-w-xl text-center shadow-xl border-2">
+                <CardHeader className="items-center pb-2 pt-6">
+                     <div className={`p-3 rounded-full mb-2 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
+                        {evaluation.isSatisfactory ? <ThumbsUp size={32} /> : <ThumbsDown size={32} />}
                     </div>
-                    <CardTitle className="font-semibold text-2xl">Beoordeling van de Toezichthouder</CardTitle>
+                    <CardTitle className="font-bold text-xl">Oordeel van de Toezichthouder</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6 text-left">
-                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2">
-                        <AlertTitle className="font-bold">{evaluation.isSatisfactory ? "Antwoord is Voldoende" : "Antwoord is Onvoldoende"}</AlertTitle>
-                        <AlertDescription className="mt-2 text-base leading-relaxed">
+                <CardContent className="space-y-4 text-left px-6 pb-8">
+                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3">
+                        <AlertTitle className="font-bold text-sm">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                        <AlertDescription className="mt-1 text-[13px] leading-relaxed">
                             {evaluation.evaluationResult}
                         </AlertDescription>
                     </Alert>
                     {!evaluation.isSatisfactory && (
-                        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-                            <p className="text-sm text-destructive font-bold">U heeft nu {gameState.regulatoryStrikes} van de {MAX_STRIKES} aanwijzingen.</p>
+                        <div className="p-2.5 bg-destructive/10 border border-destructive/20 rounded-md text-center">
+                            <p className="text-[11px] text-destructive font-bold uppercase tracking-wider">Aantal aanwijzingen: {gameState.regulatoryStrikes} / {MAX_STRIKES}</p>
                         </div>
                     )}
-                    <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
+                    <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
                         {!isChairperson && (
-                            <Button variant="outline" onClick={() => setLocalHideRegulatory(true)}>
-                                <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
+                            <Button variant="outline" size="sm" onClick={() => setLocalHideRegulatory(true)} className="h-9">
+                                <ArrowLeft className="mr-2 h-3.5 w-3.5" /> Terug naar Scenario
                             </Button>
                         )}
-                        <Button size="lg" onClick={handleClose}>Terug naar het spel</Button>
+                        <Button size="sm" onClick={handleClose} className="h-9 px-8">Verder</Button>
                     </div>
                 </CardContent>
              </Card>
