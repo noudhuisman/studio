@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut, Wrench, UserRound } from 'lucide-react';
+import { Users, PlusCircle, LogIn, Loader2, Bot, Play, ArrowRight, Briefcase, LogOut, Wrench, UserRound, Trophy } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScenarioMode } from '@/lib/types';
 import Link from 'next/link';
@@ -234,6 +234,12 @@ export default function TeamScreen() {
           <span className="font-bold text-lg">Pensioenfonds Sim</span>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/leaderboard">
+              <Trophy className="h-4 w-4 mr-2 text-amber-500" />
+              Ranglijst
+            </Link>
+          </Button>
           {!isGuest && (
             <Button variant="ghost" size="sm" asChild>
               <Link href="/admin">

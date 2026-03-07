@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -11,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CookieLogo } from '@/components/CookieLogo';
-import { Wrench, UserRound } from 'lucide-react';
+import { Wrench, UserRound, Trophy } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AuthScreen() {
@@ -76,7 +75,13 @@ export default function AuthScreen() {
 
   return (
     <div className="flex items-center justify-center min-h-svh bg-background p-4 relative">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/leaderboard">
+            <Trophy className="h-4 w-4 mr-2 text-amber-500" />
+            Topscores
+          </Link>
+        </Button>
         <Button asChild variant="ghost" size="sm">
           <Link href="/admin">
             <Wrench className="h-4 w-4 mr-2" />
