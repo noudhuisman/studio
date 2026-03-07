@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CookieLogo } from '@/components/CookieLogo';
-import { Wrench, UserRound, Trophy } from 'lucide-react';
+import { Wrench, UserRound, Trophy, Info } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AuthScreen() {
@@ -80,6 +80,12 @@ export default function AuthScreen() {
           <Link href="/leaderboard">
             <Trophy className="h-4 w-4 mr-2 text-amber-500" />
             Topscores
+          </Link>
+        </Button>
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/about">
+            <Info className="h-4 w-4 mr-2 text-muted-foreground" />
+            Over de app
           </Link>
         </Button>
         <Button asChild variant="ghost" size="sm">
