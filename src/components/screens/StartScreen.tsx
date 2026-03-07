@@ -4,14 +4,14 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Info, Wrench, Trophy, Loader2 } from "lucide-react";
+import { Play, Info, Wrench, Trophy, Loader2, LogOut } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
 
 
 export default function StartScreen() {
-  const { startGame, gameState } = useGame();
+  const { startGame, gameState, logout } = useGame();
   const [showSetup, setShowSetup] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
 
@@ -26,6 +26,10 @@ export default function StartScreen() {
     setTimeout(() => {
         startGame();
     }, 100);
+  };
+
+  const handleLogout = async () => {
+    await logout();
   };
 
   if (!showSetup) {
@@ -68,6 +72,9 @@ export default function StartScreen() {
                     <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
                 </Link>
             </Button>
+            <Button variant="ghost" size="icon" title="Terug naar Inloggen" onClick={handleLogout}>
+                <LogOut className="h-5 w-5 text-destructive hover:text-destructive/80" />
+            </Button>
         </div>
         <CardHeader>
           <CardTitle className="font-headline text-3xl">Klaar voor de start?</CardTitle>
@@ -101,6 +108,12 @@ export default function StartScreen() {
                 <Trophy className="mr-2 h-4 w-4 text-amber-500" />
                 Bekijk Topscores
               </Link>
+            </Button>
+          </div>
+
+          <div className="pt-2">
+            <Button variant="link" onClick={handleLogout} className="text-muted-foreground text-xs hover:text-destructive">
+                Terug naar Inlogscherm
             </Button>
           </div>
         </CardContent>
