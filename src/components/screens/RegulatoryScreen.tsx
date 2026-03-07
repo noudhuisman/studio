@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -27,6 +28,16 @@ import { cn } from "@/lib/utils";
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
+// Helper to shuffle array
+function shuffleArray<T>(array: T[]): T[] {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+}
+
 const formSchema = z.object({
   answer: z.any().refine(val => {
     if (typeof val === 'string') return val.length > 0;
@@ -41,6 +52,7 @@ export default function RegulatoryScreen() {
   const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent, setLocalHideRegulatory } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
@@ -61,7 +73,6 @@ export default function RegulatoryScreen() {
 
   const question = gameState.activeRegulatoryQuestion;
   const evaluation = gameState.lastRegulatoryEvaluation;
-  const predefinedAnswerOptions = question ? answerMap[question.question] : undefined;
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
   // Sync shared state FROM server to local form
@@ -79,13 +90,20 @@ export default function RegulatoryScreen() {
     }
   }, [gameState.pendingDecision, form, isEvaluating]);
 
-  // Reset form and intro when question changes
+  // Shuffle options and reset form/intro when question changes
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
         setShowIntro(true);
         const initialVal = gameState.scenarioMode === 'Predefined' ? {} : "";
         form.reset({ answer: initialVal });
+        
+        const options = answerMap[question.question];
+        if (options) {
+            setShuffledOptions(shuffleArray(options));
+        } else {
+            setShuffledOptions([]);
+        }
     }
   }, [question, form, gameState.scenarioMode]);
 
@@ -115,6 +133,8 @@ export default function RegulatoryScreen() {
     if (isUpdatingFromSync.current || isEvaluating) return;
     const current = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
     const existing = current[option] || [];
+    if (!Array.isArray(existing)) return;
+
     const nextCohorts = existing.includes(cohort)
         ? existing.filter(c => c !== cohort)
         : [...existing, cohort];
@@ -309,9 +329,9 @@ export default function RegulatoryScreen() {
                                     <FormItem className="h-full flex flex-col">
                                         <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
                                         <FormControl className="flex-grow">
-                                            {gameState.scenarioMode === 'Predefined' && predefinedAnswerOptions ? (
+                                            {gameState.scenarioMode === 'Predefined' && shuffledOptions.length > 0 ? (
                                             <div className="space-y-4 overflow-y-auto pr-2">
-                                                {predefinedAnswerOptions.map((option, index) => {
+                                                {shuffledOptions.map((option, index) => {
                                                     const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
                                                     const isSelected = !!selectedValue[option];
                                                     const selectedCohorts = selectedValue[option] || [];
@@ -362,7 +382,7 @@ export default function RegulatoryScreen() {
                                             ) : (
                                                 <Textarea
                                                     placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                    className="flex-grow min-h-[300px] text-sm resize-none"
+                                                    className="flex-grow min-h-[300px] text-base md:text-sm resize-none"
                                                     {...field}
                                                     onChange={(e) => handleTextareaChange(e.target.value)}
                                                 />

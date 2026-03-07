@@ -27,22 +27,32 @@ import { Badge } from '../ui/badge';
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
-    'neutraal': { iandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
+// Helper to shuffle array
+function shuffleArray<T>(array: T[]): T[] {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+}
+
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
+    const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [transitionStep, setTransitionStep] = useState<'evaluation' | 'intro' | 'none'>('none');
     const { toast } = useToast();
     
-    const lastTransitionRoundRef = useRef<number | null>(null);
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
 
@@ -51,7 +61,6 @@ export default function MonthlyScreen() {
         return { hasData: !!report, report };
     }, [currentRound, gameState.monthlyReports]);
 
-    // Ensure scroll to top when step changes
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
@@ -68,6 +77,15 @@ export default function MonthlyScreen() {
         return {};
     }, [gameState.pendingDecision, gameState.scenarioMode]);
 
+    // Shuffle options when scenario changes
+    useEffect(() => {
+        if (scenario?.decisionOptions) {
+            setShuffledOptions(shuffleArray(scenario.decisionOptions));
+        } else {
+            setShuffledOptions([]);
+        }
+    }, [scenario?.eventDescription]);
+
     const handleOptionToggle = (optionTitle: string, checked: boolean) => {
         if (isReviewMode) return;
         const next = { ...currentPredefinedDecision };
@@ -81,7 +99,9 @@ export default function MonthlyScreen() {
 
     const handleCohortToggle = (optionTitle: string, cohort: string) => {
         if (isReviewMode) return;
-        const existing = currentPredefinedDecision[optionTitle] || [];
+        const existing = (currentPredefinedDecision[optionTitle] || []);
+        if (!Array.isArray(existing)) return;
+
         const nextCohorts = existing.includes(cohort)
             ? existing.filter(c => c !== cohort)
             : [...existing, cohort];
@@ -151,7 +171,6 @@ export default function MonthlyScreen() {
                 }
             }
 
-            // Trigger multi-step transition sequence
             if (newScenario.evaluation && currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
@@ -276,7 +295,6 @@ export default function MonthlyScreen() {
 
     if (!scenario) return null;
 
-    // STEP 1: Evaluation of previous round
     if (transitionStep === 'evaluation') {
         return (
             <GameLayout title={`Ronde ${currentRound}: Terugblik`} subtitle="Impact van uw besluiten">
@@ -320,7 +338,6 @@ export default function MonthlyScreen() {
         );
     }
 
-    // STEP 2: Introduction to the new round scenario
     if (transitionStep === 'intro') {
         return (
             <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Een nieuwe situatie dient zich aan">
@@ -543,9 +560,9 @@ export default function MonthlyScreen() {
                                 </div>
                              ) : (
                                 <>
-                                    {gameState.scenarioMode === 'Predefined' && scenario.decisionOptions ? (
+                                    {gameState.scenarioMode === 'Predefined' ? (
                                         <div className="space-y-4">
-                                            {scenario.decisionOptions.map((option, index) => {
+                                            {shuffledOptions.map((option, index) => {
                                                 const isSelected = !!currentPredefinedDecision[option.title];
                                                 const selectedCohorts = currentPredefinedDecision[option.title] || [];
 

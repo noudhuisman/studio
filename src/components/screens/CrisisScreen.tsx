@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
@@ -35,8 +36,23 @@ const crisisDecisionOptions = [
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
+// Helper to shuffle array
+function shuffleArray<T>(array: T[]): T[] {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+}
+
 export default function CrisisScreen() {
     const { addHistoryEvent, advanceRound, updatePendingDecision, gameState } = useGame();
+    const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
+
+    useEffect(() => {
+        setShuffledOptions(shuffleArray(crisisDecisionOptions));
+    }, []);
     
     const currentDecisions = useMemo(() => {
         if (typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -56,7 +72,9 @@ export default function CrisisScreen() {
     };
 
     const handleCohortToggle = (optionTitle: string, cohort: string) => {
-        const existing = currentDecisions[optionTitle] || [];
+        const existing = (currentDecisions[optionTitle] || []);
+        if (!Array.isArray(existing)) return;
+
         const nextCohorts = existing.includes(cohort)
             ? existing.filter(c => c !== cohort)
             : [...existing, cohort];
@@ -111,7 +129,7 @@ export default function CrisisScreen() {
                             <CardDescription className="text-sm">Hoe reageert het fonds op deze crisis? Kies uw aanpak en de doelgroepen.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 space-y-4">
-                            {crisisDecisionOptions.map((option, index) => {
+                            {shuffledOptions.map((option, index) => {
                                 const isSelected = !!currentDecisions[option.title];
                                 const selectedCohorts = currentDecisions[option.title] || [];
 
@@ -130,7 +148,7 @@ export default function CrisisScreen() {
                                                 checked={isSelected}
                                             />
                                             <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                                                <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer text-sm">{option.title}</Label>
+                                                <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer text-base md:text-sm">{option.title}</Label>
                                                 <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
                                             </div>
                                         </div>
