@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,7 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc, updateDoc, deleteField, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { collection, doc, deleteDoc, updateDoc, deleteField, arrayUnion } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 
@@ -28,11 +28,12 @@ const answerMap: Record<string, string[]> = regulatoryAnswersData;
 function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
+  const [mounted, setMounted] = useState(false);
 
   // Content Editor State
-  const [scenarioTexts, setScenarioTexts] = useState<string[]>(scenariosData.map(s => JSON.stringify(s, null, 2)));
-  const [localRiskReports, setLocalRiskReports] = useState(riskReportsData);
-  const [localAnswers, setLocalAnswers] = useState(answerMap);
+  const [scenarioTexts, setScenarioTexts] = useState<string[]>([]);
+  const [localRiskReports, setLocalRiskReports] = useState<any[]>([]);
+  const [localAnswers, setLocalAnswers] = useState<Record<string, string[]>>({});
 
   // Team Management State
   const [inviteEmail, setInviteEmail] = useState<Record<string, string>>({});
@@ -44,6 +45,14 @@ function AdminPage() {
 
   const usersQuery = useMemoFirebase(() => (db ? collection(db, 'users') : null), [db]);
   const { data: allUsers } = useCollection(usersQuery);
+
+  // Set mounted and initialize local state from static data
+  useEffect(() => {
+    setMounted(true);
+    setScenarioTexts((scenariosData as any[]).map(s => JSON.stringify(s, null, 2)));
+    setLocalRiskReports(riskReportsData);
+    setLocalAnswers(answerMap);
+  }, []);
 
   // --- Team Management Logic ---
 
@@ -150,6 +159,8 @@ function AdminPage() {
       toast({ variant: 'destructive', title: 'Fout in Scenario\'s', description: 'Eén of meer scenario\'s bevatten ongeldige JSON.' });
     }
   };
+
+  if (!mounted) return null;
 
   return (
     <div className="container mx-auto p-4 md:p-6 bg-background min-h-svh">
