@@ -75,27 +75,7 @@ export default function AuthScreen() {
 
   return (
     <div className="flex items-center justify-center min-h-svh bg-background p-4 relative">
-      <div className="absolute top-4 right-4 flex items-center gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/leaderboard">
-            <Trophy className="h-4 w-4 mr-2 text-amber-500" />
-            Topscores
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/about">
-            <Info className="h-4 w-4 mr-2 text-muted-foreground" />
-            Over de app
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/admin">
-            <Wrench className="h-4 w-4 mr-2" />
-            Editor
-          </Link>
-        </Button>
-      </div>
-      <Card className="w-full max-w-md shadow-2xl">
+      <Card className="w-full max-w-md shadow-2xl overflow-hidden">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <CookieLogo className="h-16 w-16" />
@@ -145,6 +125,27 @@ export default function AuthScreen() {
           <div className="text-center">
             <Button variant="link" onClick={() => setIsLogin(!isLogin)} className="text-xs">
               {isLogin ? 'Nog geen account? Registreer hier' : 'Al een account? Log hier in'}
+            </Button>
+          </div>
+
+          <div className="pt-6 border-t mt-2 flex flex-wrap justify-center gap-1">
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[10px] text-muted-foreground hover:text-foreground">
+              <Link href="/leaderboard">
+                <Trophy className="h-3 w-3 mr-1 text-amber-500" />
+                Topscores
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[10px] text-muted-foreground hover:text-foreground">
+              <Link href="/about">
+                <Info className="h-3 w-3 mr-1" />
+                Over de app
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[10px] text-muted-foreground hover:text-foreground">
+              <Link href="/admin">
+                <Wrench className="h-3 w-3 mr-1" />
+                Editor
+              </Link>
             </Button>
           </div>
         </CardContent>
