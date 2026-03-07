@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for generating monthly environmental factors for the Pensioenfonds Sim game.
@@ -81,6 +82,9 @@ Onderstaande vragen zijn al eerder gesteld door de toezichthouders in deze sessi
 {{#each askedQuestions}}
 - {{this}}
 {{/each}}
+
+**REGELS VOOR BESLUITOPTIES:**
+- Geef NOOIT nummers (zoals 1., 2., 3.) aan het begin van de titels van 'decisionOptions'. Start direct met de tekst van de actie.
 
 **OPDRACHT VOOR DEELNEMERSGEDRAG:**
 Besteed extra veel aandacht aan 'participantBehavior'. Maak de beschrijvingen levendig en menselijk. 
