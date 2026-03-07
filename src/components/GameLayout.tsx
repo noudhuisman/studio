@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -360,7 +359,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Mijn Simulaties" onClick={handleExitTeam} className="h-8 px-2">
+                <SidebarMenuButton tooltip="Mijn Teams" onClick={handleExitTeam} className="h-8 px-2">
                     <LayoutGrid className="h-3.5 w-3.5" />
                     <span className="text-xs">Mijn Teams</span>
                 </SidebarMenuButton>
