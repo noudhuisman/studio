@@ -190,6 +190,11 @@ export default function MonthlyScreen() {
 - Besluit van de speler: ${lastDecision?.description || "Geen specifieke actie."}
 `;
             }
+
+            // Collect all previously asked questions to avoid duplicates in AI mode
+            const askedQuestions = gameState.monthlyReports
+                .flatMap(r => [r.dnbFeedback, r.afmFeedback])
+                .filter(f => f && typeof f === 'string' && !f.includes("Geen specifieke feedback")) as string[];
             
             const input = {
                 currentRound: currentRound,
@@ -197,7 +202,8 @@ export default function MonthlyScreen() {
                 pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
                 financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
-                communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`
+                communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`,
+                askedQuestions: askedQuestions
             };
 
             const result = await getMonthlyScenarioAction(input);
@@ -222,7 +228,10 @@ export default function MonthlyScreen() {
         let decisionText = "";
         if (gameState.scenarioMode === 'Predefined') {
             decisionText = Object.entries(currentPredefinedDecision)
-                .map(([title, cohorts]) => `${title} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
+                .map(([title, cohorts]) => {
+                    const cohortList = Array.isArray(cohorts) ? cohorts.join(', ') : '';
+                    return `${title} (${cohortList})`;
+                })
                 .join('; ');
         } else {
             decisionText = (gameState.pendingDecision as string) || "";

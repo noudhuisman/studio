@@ -17,7 +17,8 @@ const GenerateMonthlyScenarioInputSchema = z.object({
   pensionGoalSummary: z.string().describe('A summary of the pension fund\'s main goal.'),
   financialSetupSummary: z.string().describe('A summary of the pension fund\'s financial setup (e.g., SPR/FPR, premium height, long-term risk management).'),
   riskAttitudeAndInvestmentPolicySummary: z.string().describe('A summary of the pension fund\'s risk attitude and investment policy, including age-cohort specific strategies.'),
-  communicationPolicySummary: z.string().describe('A summary of the pension fund\'s communication policy (e.g., digital/post, level of guidance, personalization).')
+  communicationPolicySummary: z.string().describe('A summary of the pension fund\'s communication policy (e.g., digital/post, level of guidance, personalization).'),
+  askedQuestions: z.array(z.string()).optional().describe('List of regulatory questions already asked in this session to avoid duplicates.')
 });
 export type GenerateMonthlyScenarioInput = z.infer<typeof GenerateMonthlyScenarioInputSchema>;
 
@@ -74,6 +75,12 @@ Hoofdpensioendoelstelling: {{{pensionGoalSummary}}}
 Financiële opzet: {{{financialSetupSummary}}}
 Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
+
+**VOORKOM DUPLICATIE:**
+Onderstaande vragen zijn al eerder gesteld door de toezichthouders in deze sessie. Stel NOOIT dezelfde vraag nog een keer. Varieer je feedback en vragen zodat het spel uitdagend blijft.
+{{#each askedQuestions}}
+- {{this}}
+{{/each}}
 
 **OPDRACHT VOOR DEELNEMERSGEDRAG:**
 Besteed extra veel aandacht aan 'participantBehavior'. Maak de beschrijvingen levendig en menselijk. 
