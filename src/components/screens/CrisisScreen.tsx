@@ -13,23 +13,23 @@ import { cn } from '@/lib/utils';
 
 const crisisDecisionOptions = [
     {
-        title: "1. Communicatieve stilte",
+        title: "Communicatieve stilte",
         description: "We doen niets en wachten tot de storm overwaait. Voordeel: Geen paniek zaaien, geen speculatie voeden. Nadeel: Kan worden gezien als passief en onverantwoordelijk, wat leidt tot onrust en wantrouwen."
     },
     {
-        title: "2. Intern memo aan medewerkers",
+        title: "Intern memo aan medewerkers",
         description: "We sturen een korte, geruststellende notitie naar onze eigen medewerkers en het bestuur. Voordeel: Houdt interne stakeholders op de lijn. Nadeel: Lekt gegarandeerd uit en dekt de externe communicatiebehoefte niet."
     },
     {
-        title: "3. Reactief statement voor pers en website",
+        title: "Reactief statement voor pers en website",
         description: "We bereiden een verklaring voor die we publiceren als de media ons benadert. Voordeel: We hebben een antwoord klaar, maar zoeken niet de schijnwerpers op. Nadeel: We laten de regie over aan anderen; het frame kan al negatief zijn."
     },
     {
-        title: "4. Proactieve persverklaring en online update",
+        title: "Proactieve persverklaring en online update",
         description: "We sturen een persbericht uit, updaten de website en social media met een duidelijke boodschap. Voordeel: We nemen de regie, tonen leiderschap en managen de informatiestroom. Nadeel: Plaatst het fonds vol in de schijnwerpers."
     },
     {
-        title: "5. Volledige crisiscommunicatie modus",
+        title: "Volledige crisiscommunicatie modus",
         description: "We organiseren een persconferentie, openen een speciaal telefoonnummer en creëren een online 'war room' voor continue updates. Voordeel: Maximale transparantie en controle. Nadeel: Zeer kostbaar en kan de crisis groter doen lijken dan hij is."
     }
 ];

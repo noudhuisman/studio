@@ -20,11 +20,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Niets doen", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Gemiste kans om het vertrouwen van deelnemers te versterken en hen te betrekken." },
-            { "title": "2. Kort bericht op website", "description": "Voordeel: Minimale inspanning, toont transparantie. Nadeel: Bereikt alleen de proactieve deelnemers die de website bezoeken." },
-            { "title": "3. Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
-            { "title": "4. Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
-            { "title": "5. Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
+            { "title": "Niets doen", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Gemiste kans om het vertrouwen van deelnemers te versterken en hen te betrekken." },
+            { "title": "Kort bericht op website", "description": "Voordeel: Minimale inspanning, toont transparantie. Nadeel: Bereikt alleen de proactieve deelnemers die de website bezoeken." },
+            { "title": "Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
+            { "title": "Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
+            { "title": "Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
         ],
         "evaluation": "Uw proactieve communicatie werd gewaardeerd en heeft het vertrouwen van de deelnemers versterkt.",
         "score": 5
@@ -49,11 +49,11 @@
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Niets doen", "description": "Voordeel: Geen paniek zaaien door extra aandacht te vestigen op de daling. Nadeel: Kan worden geïnterpreteerd als het negeren van zorgen, wat leidt tot meer onrust en wantrouwen." },
-            { "title": "2. Geruststellende e-mail", "description": "Voordeel: Erkent de situatie en stelt deelnemers snel gerust met een kernboodschap. Nadeel: Kan te simplistisch zijn voor deelnemers die diepgaandere informatie zoeken." },
-            { "title": "3. Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het bereikt niet iedereen proactief." },
-            { "title": "4. Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen. Nadeel: De productie kost tijd en middelen die mogelijk direct nodig zijn." },
-            { "title": "5. Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor alle deelnemers." }
+            { "title": "Niets doen", "description": "Voordeel: Geen paniek zaaien door extra aandacht te vestigen op de daling. Nadeel: Kan worden geïnterpreteerd als het negeren van zorgen, wat leidt tot meer onrust en wantrouwen." },
+            { "title": "Geruststellende e-mail", "description": "Voordeel: Erkent de situatie en stelt deelnemers snel gerust met een kernboodschap. Nadeel: Kan te simplistisch zijn voor deelnemers die diepgaandere informatie zoeken." },
+            { "title": "Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het bereikt niet iedereen proactief." },
+            { "title": "Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen. Nadeel: De productie kost tijd en middelen die mogelijk direct nodig zijn." },
+            { "title": "Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor alle deelnemers." }
         ],
         "evaluation": "Door niets te doen in een onrustige markt, is het sentiment onder deelnemers verder verslechterd.",
         "score": -5
@@ -78,11 +78,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?",
         "decisionOptions": [
-            { "title": "1. Verwijzen naar bestaande FAQ", "description": "Voordeel: Geen extra werk. Nadeel: Negeert het signaal dat de huidige informatie niet volstaat en kan tot frustratie leiden." },
-            { "title": "2. Update FAQ met details", "description": "Voordeel: Verbetert de bestaande informatie met lage inspanning. Nadeel: Nog steeds een reactieve aanpak; deelnemers moeten de info zelf zoeken." },
-            { "title": "3. Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren." },
-            { "title": "4. Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot interactie en vragen stellen. Nadeel: Vereist aanzienlijke voorbereiding en bereikt alleen degenen die tijd vrijmaken." },
-            { "title": "5. Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen situatie. Nadeel: Zeer complex, kostbaar en potentieel risicovol als de indicaties verkeerd worden geïnterpreteerd." }
+            { "title": "Verwijzen naar bestaande FAQ", "description": "Voordeel: Geen extra werk. Nadeel: Negeert het signaal dat de huidige informatie niet volstaat en kan tot frustratie leiden." },
+            { "title": "Update FAQ met details", "description": "Voordeel: Verbetert de bestaande informatie met lage inspanning. Nadeel: Nog steeds een reactieve aanpak; deelnemers moeten de info zelf zoeken." },
+            { "title": "Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren." },
+            { "title": "Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot interactie en vragen stellen. Nadeel: Vereist aanzienlijke voorbereiding en bereikt alleen degenen die tijd vrijmaken." },
+            { "title": "Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen situatie. Nadeel: Zeer complex, kostbaar en potentieel risicovol als de indicaties verkeerd worden geïnterpreteerd." }
         ],
         "evaluation": "Door een webinar te organiseren, heeft u de zorgen van veel deelnemers op een effectieve manier weggenomen.",
         "score": 7
@@ -107,11 +107,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Standaard informatiepakket", "description": "Voordeel: Voldoet aan de wettelijke plicht met minimale inspanning. Nadeel: Onpersoonlijk, lage effectiviteit en een gemiste kans om nieuwe deelnemers te binden." },
-            { "title": "2. Digitale welkomstmodule", "description": "Voordeel: Efficiënt, schaalbaar en biedt basisinformatie op een interactieve manier. Nadeel: Minder persoonlijk, bereikt mogelijk niet iedereen." },
-            { "title": "3. Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module, biedt ruimte voor vragen. Nadeel: Vereist actieve deelname en planning." },
-            { "title": "4. Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
-            { "title": "5. Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
+            { "title": "Standaard informatiepakket", "description": "Voordeel: Voldoet aan de wettelijke plicht met minimale inspanning. Nadeel: Onpersoonlijk, lage effectiviteit en een gemiste kans om nieuwe deelnemers te binden." },
+            { "title": "Digitale welkomstmodule", "description": "Voordeel: Efficiënt, schaalbaar and biedt basisinformatie op een interactieve manier. Nadeel: Minder persoonlijk, bereikt mogelijk niet iedereen." },
+            { "title": "Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module, biedt ruimte voor vragen. Nadeel: Vereist actieve deelname en planning." },
+            { "title": "Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
+            { "title": "Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
         ],
         "evaluation": "De keuze voor online bijeenkomsten was een kosteneffectieve manier om de betrokkenheid van nieuwe deelnemers te verhogen.",
         "score": 6
@@ -136,11 +136,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Hoe adresseert u de zorgen van deelnemers over de duurzaamheid van de beleggingen en de transparantie van uw ESG-beleid?",
         "decisionOptions": [
-            { "title": "1. Geen commentaar geven", "description": "Voordeel: Voorkomt verdere speculatie door stil te blijven. Nadeel: Wordt gezien als het negeren van de kwestie, wat het wantrouwen en de verontwaardiging kan vergroten." },
-            { "title": "2. Een kort statement publiceren", "description": "Voordeel: Erkent de situatie en toont dat het bestuur op de hoogte is. Nadeel: Kan te summier zijn en de indruk wekken dat de ernst wordt onderschat." },
-            { "title": "3. Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt transparantie en context over het bestaande beleid. Nadeel: Kan als defensief worden opgevat en niet direct ingaan op de specifieke casus." },
-            { "title": "4. Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont bereidheid om te luisteren en de dialoog aan te gaan, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare en negatieve confrontaties." },
-            { "title": "5. Direct desinvesteren en dit proactief communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen serieus neemt en direct handelt. Nadeel: Kan een financieel ongunstige beslissing zijn en de deur openen voor meer druk bij toekomstige controverses." }
+            { "title": "Geen commentaar geven", "description": "Voordeel: Voorkomt verdere speculatie door stil te blijven. Nadeel: Wordt gezien als het negeren van de kwestie, wat het wantrouwen en de verontwaardiging kan vergroten." },
+            { "title": "Een kort statement publiceren", "description": "Voordeel: Erkent de situatie en toont dat het bestuur op de hoogte is. Nadeel: Kan te summier zijn en de indruk wekken dat de ernst wordt onderschat." },
+            { "title": "Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt transparantie en context over het bestaande beleid. Nadeel: Kan als defensief worden opgevat en niet direct ingaan op de specieke casus." },
+            { "title": "Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont bereidheid om te luisteren en de dialoog aan te gaan, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare en negatieve confrontaties." },
+            { "title": "Direct desinvesteren en dit proactief communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen serieus neemt en direct handelt. Nadeel: Kan een financieel ongunstige beslissing zijn en de deur openen voor meer druk bij toekomstige controverses." }
         ],
         "evaluation": "Door direct te desinvesteren en dit te communiceren, heeft u de reputatieschade beperkt, maar dit ging wel ten koste van het rendement.",
         "score": 0
@@ -165,11 +165,11 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Intern afhandelen, niet communiceren", "description": "Voordeel: Voorkomt onrust onder deelnemers over een probleem dat is afgewend. Nadeel: Gebrek aan transparantie kan later tegen het fonds werken als er toch iets uitlekt." },
-            { "title": "2. Deelnemers informeren over 'verhoogde dreiging'", "description": "Voordeel: Maakt deelnemers alert op phishing zonder het specifieke incident te noemen. Nadeel: Kan vage onrust veroorzaken zonder duidelijke context." },
-            { "title": "3. Transparant communiceren over het afgewende incident", "description": "Voordeel: Bouwt vertrouwen door openheid, zelfs als het pijnlijk is. Het toont dat het fonds de situatie onder controle heeft. Nadeel: Kan slapende honden wakker maken en onnodige paniek veroorzaken." },
-            { "title": "4. Een verplichte tweefactorauthenticatie (2FA) invoeren", "description": "Voordeel: Concrete en zichtbare actie die de veiligheid direct verbetert. Nadeel: Kan weerstand oproepen bij minder digitaal vaardige deelnemers en leidt tot extra supportvragen." },
-            { "title": "5. Volledige transparantie plus een externe audit", "description": "Voordeel: Maximale transparantie en verantwoording. Een onafhankelijke audit kan het vertrouwen volledig herstellen. Nadeel: Zeer kostbaar en het proces kan pijnlijk en langdurig zijn." }
+            { "title": "Intern afhandelen, niet communiceren", "description": "Voordeel: Voorkomt onrust onder deelnemers over een probleem dat is afgewend. Nadeel: Gebrek aan transparantie kan later tegen het fonds werken als er toch iets uitlekt." },
+            { "title": "Deelnemers informeren over 'verhoogde dreiging'", "description": "Voordeel: Maakt deelnemers alert op phishing zonder het specifieke incident te noemen. Nadeel: Kan vage onrust veroorzaken zonder duidelijke context." },
+            { "title": "Transparant communiceren over het afgewende incident", "description": "Voordeel: Bouwt vertrouwen door openheid, zelfs als het pijnlijk is. Het toont dat het fonds de situatie onder controle heeft. Nadeel: Kan slapende honden wakker maken en onnodige paniek veroorzaken." },
+            { "title": "Een verplichte tweefactorauthenticatie (2FA) invoeren", "description": "Voordeel: Concrete en zichtbare actie die de veiligheid direct verbetert. Nadeel: Kan weerstand oproepen bij minder digitaal vaardige deelnemers en leidt tot extra supportvragen." },
+            { "title": "Volledige transparantie plus een externe audit", "description": "Voordeel: Maximale transparantie en verantwoording. Een onafhankelijke audit kan het vertrouwen volledig herstellen. Nadeel: Zeer kostbaar en het proces kan pijnlijk en langdurig zijn." }
         ],
         "evaluation": "De keuze voor transparantie en een externe audit was kostbaar, maar heeft het vertrouwen in de veiligheid van het fonds significant versterkt.",
         "score": 8
@@ -194,10 +194,10 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Geen extra actie ondernemen", "description": "Voordeel: Geen kosten. Nadeel: Het kennisniveau blijft laag, wat op termijn tot problemen kan leiden." },
-            { "title": "2. Een extra artikel over pensioenbegrippen toevoegen aan de website", "description": "Voordeel: Goedkoop en de informatie is beschikbaar voor wie zoekt. Nadeel: Bereikt alleen proactieve deelnemers." },
-            { "title": "3. Een serie educatieve posts voor social media plannen", "description": "Voordeel: Bereikt een breder, mogelijk jonger, publiek op een laagdrempelige manier. Nadeel: Effectiviteit is moeilijk meetbaar." },
-            { "title": "4. Een online 'Pensioen 101' workshop organiseren", "description": "Voordeel: Interactief en effectief voor de deelnemers die meedoen. Nadeel: Vereist meer organisatie en bereikt een beperkte groep." }
+            { "title": "Geen extra actie ondernemen", "description": "Voordeel: Geen kosten. Nadeel: Het kennisniveau blijft laag, wat op termijn tot problemen kan leiden." },
+            { "title": "Een extra artikel over pensioenbegrippen toevoegen aan de website", "description": "Voordeel: Goedkoop en de informatie is beschikbaar voor wie zoekt. Nadeel: Bereikt alleen proactieve deelnemers." },
+            { "title": "Een serie educatieve posts voor social media plannen", "description": "Voordeel: Bereikt een breder, mogelijk jonger, publiek op een laagdrempelige manier. Nadeel: Effectiviteit is moeilijk meetbaar." },
+            { "title": "Een online 'Pensioen 101' workshop organiseren", "description": "Voordeel: Interactief en effectief voor de deelnemers die meedoen. Nadeel: Vereist meer organisatie en bereikt een beperkte groep." }
         ],
         "evaluation": "De gekozen aanpak was adequaat voor de situatie.",
         "score": 2
@@ -222,10 +222,10 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Niets doen, van de rust genieten", "description": "Voordeel: Geen inzet van middelen. Nadeel: Een gemiste kans om de organisatie te verbeteren." },
-            { "title": "2. Interne FAQ voor medewerkers updaten", "description": "Voordeel: Verbetert de interne kennis en consistentie met lage inspanning. Nadeel: Deelnemers merken hier niets van." },
-            { "title": "3. Een kleine A/B-test op de website lanceren", "description": "Voordeel: Levert waardevolle data op voor toekomstige verbeteringen. Nadeel: Resultaten zijn pas later zichtbaar." },
-            { "title": "4. Een interne brainstorm organiseren over toekomstige strategieën", "description": "Voordeel: Versterkt het team en de langetermijnvisie. Nadeel: Geen directe impact voor de deelnemers." }
+            { "title": "Niets doen, van de rust genieten", "description": "Voordeel: Geen inzet van middelen. Nadeel: Een gemiste kans om de organisatie te verbeteren." },
+            { "title": "Interne FAQ voor medewerkers updaten", "description": "Voordeel: Verbetert de interne kennis en consistentie met lage inspanning. Nadeel: Deelnemers merken hier niets van." },
+            { "title": "Een kleine A/B-test op de website lanceren", "description": "Voordeel: Levert waardevolle data op voor toekomstige verbeteringen. Nadeel: Resultaten zijn pas later zichtbaar." },
+            { "title": "Een interne brainstorm organiseren over toekomstige strategieën", "description": "Voordeel: Versterkt het team en de langetermijnvisie. Nadeel: Geen directe impact voor de deelnemers." }
         ],
         "evaluation": "De neutrale communicatie was passend in een rustige maand.",
         "score": 1
@@ -250,10 +250,10 @@
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "1. Reactief afwachten", "description": "Voordeel: Geen onnodige aandacht vestigen op het kosten-onderwerp. Nadeel: Kan overkomen als het negeren van een legitieme zorg." },
-            { "title": "2. Standaard antwoord voor klantenservice opstellen", "description": "Voordeel: Zorgt voor een consistente reactie op vragen. Nadeel: Lost het onderliggende wantrouwen niet op." },
-            { "title": "3. Een infographic over de kostenstructuur publiceren", "description": "Voordeel: Transparant en informatief. Kan veel vragen in één keer beantwoorden. Nadeel: Kan als defensief worden gezien." },
-            { "title": "4. Een vergelijkende analyse publiceren", "description": "Voordeel: Biedt context en kan aantonen dat het fonds concurrerend is. Nadeel: Risicovol als de kosten hoger zijn dan gemiddeld." }
+            { "title": "Reactief afwachten", "description": "Voordeel: Geen onnodige aandacht vestigen op het kosten-onderwerp. Nadeel: Kan overkomen als het negeren van een legitieme zorg." },
+            { "title": "Standaard antwoord voor klantenservice opstellen", "description": "Voordeel: Zorgt voor een consistente reactie op vragen. Nadeel: Lost het onderliggende wantrouwen niet op." },
+            { "title": "Een infographic over de kostenstructuur publiceren", "description": "Voordeel: Transparant en informatief. Kan veel vragen in één keer beantwoorden. Nadeel: Kan als defensief worden gezien." },
+            { "title": "Een vergelijkende analyse publiceren", "description": "Voordeel: Biedt context en kan aantonen dat het fonds concurrerend is. Nadeel: Risicovol als de kosten hoger zijn dan gemiddeld." }
         ],
         "evaluation": "De aanpak was redelijk, maar kon de zorgen niet volledig wegnemen.",
         "score": -1
