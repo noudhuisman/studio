@@ -296,27 +296,27 @@ export default function RegulatoryScreen() {
     }
 
     return (
-         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-4xl flex flex-col h-[85vh] shadow-2xl border-2 border-primary/20">
-                <CardHeader className="shrink-0 bg-primary/5 border-b py-4">
+         <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
+             <Card className="w-full max-w-4xl flex flex-col h-[90vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-3 md:py-4 px-4 md:px-6">
                     <div className="flex justify-between items-start gap-4">
-                        <div className="flex items-start gap-4">
-                            <ShieldAlert className="h-10 w-10 text-primary mt-1 shrink-0" />
+                        <div className="flex items-start gap-3 md:gap-4">
+                            <ShieldAlert className="h-8 w-8 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
                             <div>
-                                <CardTitle className="text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
-                                <CardDescription className="text-sm pt-1 font-medium text-foreground leading-snug">{question.question}</CardDescription>
+                                <CardTitle className="text-base md:text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
+                                <CardDescription className="text-[13px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
                         {!isChairperson && (
-                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0">
-                                <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
+                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-8 text-[10px]">
+                                <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
                             </Button>
                         )}
                     </div>
                 </CardHeader>
                 <Form {...form}>
                     <form className="flex flex-col flex-grow overflow-hidden">
-                        <CardContent className="flex-grow overflow-y-auto pt-4 pb-2">
+                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-4 md:px-6">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">
                                    <Loader text="Het antwoord wordt beoordeeld door de toezichthouder..." />
@@ -327,10 +327,10 @@ export default function RegulatoryScreen() {
                                     name="answer"
                                     render={({ field }) => (
                                     <FormItem className="h-full flex flex-col">
-                                        <FormLabel className="font-bold text-sm mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
+                                        <FormLabel className="font-bold text-[11px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
                                         <FormControl className="flex-grow">
                                             {gameState.scenarioMode === 'Predefined' && shuffledOptions.length > 0 ? (
-                                            <div className="space-y-4 overflow-y-auto pr-2">
+                                            <div className="space-y-2 overflow-y-auto pr-1">
                                                 {shuffledOptions.map((option, index) => {
                                                     const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
                                                     const isSelected = !!selectedValue[option];
@@ -340,35 +340,36 @@ export default function RegulatoryScreen() {
                                                         <div 
                                                             key={index} 
                                                             className={cn(
-                                                                "flex flex-col rounded-md border-2 p-4 transition-all shadow-sm",
+                                                                "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
                                                                 isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
                                                             )}
                                                         >
-                                                            <div className="flex items-start space-x-3">
+                                                            <div className="flex items-start space-x-2">
                                                                 <Checkbox
                                                                     id={`option-${index}`}
                                                                     onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
                                                                     checked={isSelected}
+                                                                    className="h-3.5 w-3.5 mt-0.5"
                                                                 />
-                                                                <Label htmlFor={`option-${index}`} className="font-medium text-sm cursor-pointer leading-relaxed flex-1">
+                                                                <Label htmlFor={`option-${index}`} className="font-semibold text-[13px] cursor-pointer leading-tight flex-1">
                                                                     {option}
                                                                 </Label>
                                                             </div>
                                                             
                                                             {isSelected && (
-                                                                <div className="mt-4 pt-4 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
-                                                                    <div className="flex flex-wrap gap-2">
+                                                                <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
+                                                                    <div className="flex flex-wrap gap-1.5">
                                                                         {COHORTS.map(cohort => (
                                                                             <Button
                                                                                 key={cohort}
                                                                                 type="button"
                                                                                 variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
                                                                                 size="sm"
-                                                                                className="h-7 text-[10px] px-3 font-bold"
+                                                                                className="h-6 text-[9px] px-2 font-bold"
                                                                                 onClick={() => handleCohortToggle(option, cohort)}
                                                                             >
-                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-3 w-3" />}
+                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
                                                                                 {cohort}
                                                                             </Button>
                                                                         ))}
@@ -382,7 +383,7 @@ export default function RegulatoryScreen() {
                                             ) : (
                                                 <Textarea
                                                     placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                    className="flex-grow min-h-[300px] text-base md:text-sm resize-none"
+                                                    className="flex-grow min-h-[250px] text-sm md:text-sm resize-none"
                                                     {...field}
                                                     onChange={(e) => handleTextareaChange(e.target.value)}
                                                 />
@@ -395,7 +396,7 @@ export default function RegulatoryScreen() {
                            )}
                         </CardContent>
                         {!isEvaluating && (
-                            <div className="px-6 py-4 border-t bg-muted/5 shrink-0">
+                            <div className="px-4 md:px-6 py-3 md:py-4 border-t bg-muted/5 shrink-0">
                                 <ConsensusControl 
                                     onAllApproved={handleConsensusReached} 
                                     disabled={isEvaluating || !form.formState.isValid} 

@@ -341,23 +341,23 @@ export default function MonthlyScreen() {
     if (transitionStep === 'intro') {
         return (
             <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Een nieuwe situatie dient zich aan">
-                <div className="flex items-center justify-center py-2 md:py-8">
+                <div className="flex items-center justify-center py-2 md:py-4">
                     <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                        <CardHeader className="bg-accent/5 text-center py-6 md:py-10">
-                            <div className="flex justify-center mb-4 md:mb-6">
-                                <div className="p-3 md:p-4 rounded-full bg-accent/10">
-                                    <Sparkles className="h-8 w-8 md:h-12 md:w-12 text-accent-foreground" />
+                        <CardHeader className="bg-accent/5 text-center py-4 md:py-8">
+                            <div className="flex justify-center mb-3 md:mb-4">
+                                <div className="p-2 md:p-3 rounded-full bg-accent/10">
+                                    <Sparkles className="h-6 w-6 md:h-10 md:w-10 text-accent-foreground" />
                                 </div>
                             </div>
-                            <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-2 text-[10px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
-                            <CardTitle className="text-xl md:text-3xl font-bold leading-tight px-2">{scenario.eventDescription}</CardTitle>
+                            <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-1 text-[9px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
+                            <CardTitle className="text-lg md:text-2xl font-bold leading-tight px-2">{scenario.eventDescription}</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-6 md:p-10 text-center space-y-6 md:space-y-8">
-                            <p className="text-muted-foreground text-sm md:text-lg leading-relaxed">
+                        <CardContent className="p-4 md:p-8 text-center space-y-4 md:space-y-6">
+                            <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
                                 Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
                             </p>
-                            <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-10 h-12 md:h-16 text-base md:text-xl font-bold shadow-xl">
-                                Bekijk Maandrapport <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
+                            <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-8 h-10 md:h-14 text-sm md:text-lg font-bold shadow-xl">
+                                Bekijk Maandrapport <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
                             </Button>
                         </CardContent>
                     </Card>
@@ -547,13 +547,13 @@ export default function MonthlyScreen() {
                         {isReviewMode ? "Vastgelegd Besluit" : "Uw Besluit als Bestuur"}
                     </h3>
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
                                 {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Wat communiceert u deze maand?"}
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="pb-4">
                              {isReviewMode ? (
                                 <div className="p-4 rounded-md border bg-muted/30">
                                     <p className="text-sm italic">{roundDecision?.description || "Geen actie ondernomen."}</p>
@@ -561,7 +561,7 @@ export default function MonthlyScreen() {
                              ) : (
                                 <>
                                     {gameState.scenarioMode === 'Predefined' ? (
-                                        <div className="space-y-4">
+                                        <div className="space-y-2">
                                             {shuffledOptions.map((option, index) => {
                                                 const isSelected = !!currentPredefinedDecision[option.title];
                                                 const selectedCohorts = currentPredefinedDecision[option.title] || [];
@@ -570,35 +570,36 @@ export default function MonthlyScreen() {
                                                     <div 
                                                         key={index} 
                                                         className={cn(
-                                                            "flex flex-col rounded-md border-2 p-4 transition-all shadow-sm",
+                                                            "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
                                                             isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
                                                         )}
                                                     >
-                                                        <div className="flex items-start space-x-3">
+                                                        <div className="flex items-start space-x-2">
                                                             <Checkbox
                                                                 id={`option-${index}`}
                                                                 onCheckedChange={(checked) => handleOptionToggle(option.title, !!checked)}
                                                                 checked={isSelected}
+                                                                className="h-3.5 w-3.5 mt-0.5"
                                                             />
-                                                            <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                                                                <Label htmlFor={`option-${index}`} className="font-bold cursor-pointer">{option.title}</Label>
-                                                                <p className="text-xs text-muted-foreground leading-relaxed">{option.description}</p>
+                                                            <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                                                                <Label htmlFor={`option-${index}`} className="font-semibold text-[13px] cursor-pointer leading-tight">{option.title}</Label>
+                                                                <p className="text-[11px] text-muted-foreground leading-snug">{option.description}</p>
                                                             </div>
                                                         </div>
                                                         
                                                         {isSelected && (
-                                                            <div className="mt-4 pt-4 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Inzetten voor:</span>
-                                                                <div className="flex flex-wrap gap-2">
+                                                            <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Inzetten voor:</span>
+                                                                <div className="flex flex-wrap gap-1.5">
                                                                     {COHORTS.map(cohort => (
                                                                         <Button
                                                                             key={cohort}
                                                                             variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
                                                                             size="sm"
-                                                                            className="h-7 text-[10px] px-3 font-bold"
+                                                                            className="h-6 text-[9px] px-2 font-bold"
                                                                             onClick={() => handleCohortToggle(option.title, cohort)}
                                                                         >
-                                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-3 w-3" />}
+                                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
                                                                             {cohort}
                                                                         </Button>
                                                                     ))}
