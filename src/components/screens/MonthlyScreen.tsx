@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote, Check, Sparkles } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote, Check, Sparkles, UserRoundCheck } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -129,7 +129,7 @@ export default function MonthlyScreen() {
             setScenario(currentReport!);
             setIsLoading(false);
 
-            if (currentReport!.evaluation && currentRound > 2) {
+            if ((currentReport!.participantFeedback || currentReport!.regulatorFeedback) && currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
@@ -161,7 +161,7 @@ export default function MonthlyScreen() {
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
-            if (newScenario.evaluation && currentRound > 2) {
+            if ((newScenario.participantFeedback || newScenario.regulatorFeedback) && currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
@@ -176,23 +176,24 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            if (currentRound > 2 && newScenario.evaluation) {
+            if (currentRound > 2) {
+                const combinedFeedback = `${newScenario.participantFeedback || ""}\n\n${newScenario.regulatorFeedback || ""}`.trim();
                 if (newScenario.afmScore !== undefined) {
-                    addRoundScore(currentRound - 1, newScenario.afmScore, newScenario.evaluation, 'AFM');
+                    addRoundScore(currentRound - 1, newScenario.afmScore, combinedFeedback, 'AFM');
                     addHistoryEvent({
                         type: 'score',
                         title: `Evaluatie AFM Ronde ${currentRound - 1}`,
-                        description: newScenario.evaluation,
+                        description: newScenario.regulatorFeedback || combinedFeedback,
                         score: newScenario.afmScore,
                         regulator: 'AFM'
                     });
                 }
                 if (newScenario.dnbScore !== undefined) {
-                    addRoundScore(currentRound - 1, newScenario.dnbScore, newScenario.evaluation, 'DNB');
+                    addRoundScore(currentRound - 1, newScenario.dnbScore, combinedFeedback, 'DNB');
                     addHistoryEvent({
                         type: 'score',
                         title: `Evaluatie DNB Ronde ${currentRound - 1}`,
-                        description: newScenario.evaluation,
+                        description: newScenario.regulatorFeedback || combinedFeedback,
                         score: newScenario.dnbScore,
                         regulator: 'DNB'
                     });
@@ -375,12 +376,33 @@ export default function MonthlyScreen() {
                                 <Star className="h-5 w-5 md:h-6 md:w-6 fill-primary" />
                                 <CardTitle className="text-lg md:text-xl">Evaluatie Vorige Maand</CardTitle>
                             </div>
-                            <CardDescription className="text-xs md:text-sm">De toezichthouders hebben uw keuzes beoordeeld.</CardDescription>
+                            <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door verschillende belanghebbenden.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            <div className="flex items-start gap-3 md:gap-4">
-                                <Quote className="h-8 w-8 md:h-10 md:w-10 text-muted-foreground/20 shrink-0" />
-                                <p className="text-base md:text-lg font-medium leading-relaxed italic text-foreground/90">"{scenario.evaluation}"</p>
+                            <div className="grid gap-6">
+                                {scenario.participantFeedback && (
+                                    <div className="space-y-2">
+                                        <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                            <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
+                                            Deelnemers & Werkgevers
+                                        </div>
+                                        <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
+                                            <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback}"</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {scenario.regulatorFeedback && (
+                                    <div className="space-y-2">
+                                        <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                            <Landmark className="h-3.5 w-3.5 text-amber-600" />
+                                            Toezichthouders (AFM/DNB)
+                                        </div>
+                                        <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
+                                            <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback}"</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                             
                             <div className="grid grid-cols-2 gap-4 md:gap-6">

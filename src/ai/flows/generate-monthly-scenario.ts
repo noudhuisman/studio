@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for generating monthly environmental factors for the Pensioenfonds Sim game.
@@ -17,8 +18,8 @@ const GenerateMonthlyScenarioInputSchema = z.object({
   pensionGoalSummary: z.string().describe('A summary of the pension fund\'s main goal.'),
   financialSetupSummary: z.string().describe('A summary of the pension fund\'s financial setup.'),
   riskAttitudeAndInvestmentPolicySummary: z.string().describe('A summary of the pension fund\'s risk attitude and investment policy, including age-cohort specific strategies.'),
-  communicationPolicySummary: z.string().describe('A summary of the pension fund\'s communication policy (e.g., digital/post, level of guidance, personalization).'),
-  askedQuestions: z.array(z.string()).optional().describe('List of regulatory questions already asked in this session to avoid duplicates.')
+  communicationPolicySummary: z.string().describe('A summary of the pension fund\'s communication policy.'),
+  askedQuestions: z.array(z.string()).optional().describe('List of regulatory questions already asked in this session.')
 });
 export type GenerateMonthlyScenarioInput = z.infer<typeof GenerateMonthlyScenarioInputSchema>;
 
@@ -42,9 +43,9 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     })
   }),
   participantBehavior: z.object({
-    generalSentiment: z.string().describe('A rich, descriptive summary of current participant sentiment. Mention specific age groups or the "Koekebakkers-forum" for flavor.'),
+    generalSentiment: z.string().describe('A rich, descriptive summary of current participant sentiment.'),
     specificIncidents: z.array(z.string()),
-    communicationImpact: z.string().describe('Detailed assessment of how previous communication efforts were received.')
+    communicationImpact: z.string().describe('Assessment of how previous communication efforts were received.')
   }),
   eventDescription: z.string().describe('Concise textual summary of the most significant event of the current month.'),
   dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB.'),
@@ -53,7 +54,8 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     title: z.string(),
     description: z.string()
   })).optional(),
-  evaluation: z.string().describe("Short, powerful evaluation of the player's performance in the previous round.").optional(),
+  participantFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of participants and employers.").optional(),
+  regulatorFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of regulators (AFM/DNB).").optional(),
   afmScore: z.number().describe("Score from -10 to +10 for AFM perspective.").optional(),
   dnbScore: z.number().describe("Score from -10 to +10 for DNB perspective.").optional()
 });
@@ -67,7 +69,7 @@ const generateMonthlyScenarioPrompt = ai.definePrompt({
   name: 'generateMonthlyScenarioPrompt',
   input: { schema: GenerateMonthlyScenarioInputSchema },
   output: { schema: GenerateMonthlyScenarioOutputSchema },
-  prompt: `Je bent een AI-expert in pensioenfondsen en financiële markten, gespecialiseerd in de Nederlandse "Wet Toekomst Pensioenen" (WTP). Jouw taak is om een realistisch en dynamisch maandelijks scenario te genereren voor "Pensioenfonds voor de koekebakkers".
+  prompt: `Je bent een AI-expert in pensioenfondsen en de Nederlandse "Wet Toekomst Pensioenen" (WTP). Genereer een scenario voor "Pensioenfonds voor de koekebakkers".
 
 Huidige ronde: {{{currentRound}}}
 Samenvatting vorige maand en BESLUIT: {{{previousFundStateSummary}}}
@@ -77,29 +79,19 @@ Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
-Als de huidige ronde 3 of hoger is, MOET je een 'evaluation', 'afmScore' en 'dnbScore' genereren.
-- Analyseer het besluit van de speler in 'previousFundStateSummary'. 
-- Geef een korte, scherpe evaluatie van de impact van dat specifieke besluit op het fonds en de deelnemers. Wees eerlijk en kritisch waar nodig. Dit is een leer-app!
-- 'afmScore' (-10 tot +10): Impact op deelnemersvertrouwen en communicatie.
-- 'dnbScore' (-10 tot +10): Impact op financiële stabiliteit en risicobeheer.
+Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFeedback', 'afmScore' en 'dnbScore' genereren.
+- 'participantFeedback': Hoe reageren de koekebakkers (werknemers) en hun werkgevers op het specifieke besluit in 'previousFundStateSummary'? Zijn ze gerustgesteld, verward of boos?
+- 'regulatorFeedback': Wat vinden de AFM en DNB van dit besluit? Is het professioneel, transparant en in lijn met de zorgplicht (AFM) en financiële stabiliteit (DNB)?
+- 'afmScore' & 'dnbScore': Geef een getal tussen -10 en +10 dat de impact op de reputatie bij deze toezichthouder weergeeft.
 
 **VOORKOM DUPLICATIE:**
-Onderstaande vragen zijn al eerder gesteld door de toezichthouders in deze sessie. Stel NOOIT dezelfde vraag nog een keer.
+Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer.
 {{#each askedQuestions}}
 - {{this}}
 {{/each}}
 
-**REGELS VOOR BESLUITOPTIES:**
-- Gebruik NOOIT getallen (zoals 1., 2., 3.) aan het begin van de titels.
-
 **OPDRACHT VOOR DEELNEMERSGEDRAG:**
-Besteed extra veel aandacht aan 'participantBehavior'. Maak de beschrijvingen levendig en menselijk. 
-- Hoe voelen de koekebakkers zich deze maand? 
-- Wat zeggen ze op hun interne 'koekebakkers-forum'?
-- Maak een duidelijk onderscheid tussen hoe jongeren en ouderen reageren.
-
-**REGELS VOOR TOEZICHTHOUDERS (DNB/AFM):**
-Slechts één toezichthouder per ronde krijgt feedbackruimte. Gebruik anders "Geen specifieke feedback van DNB/AFM deze maand."
+Maak 'participantBehavior' levendig. Gebruik termen als het 'Koekebakkers-forum'. Maak onderscheid tussen jongeren en ouderen.
 `
 });
 
