@@ -296,7 +296,57 @@ export default function MonthlyScreen() {
     };
 
     if (isLoading && !scenario) {
-        return <GameLayout title={`Ronde ${currentRound}`} subtitle="Maandelijks scenario wordt geladen..."><Loader text="Situatie wordt geanalyseerd..." /></GameLayout>
+        if (currentRound > 2) {
+            return (
+                <GameLayout title={`Ronde ${currentRound}: Terugblik`} subtitle="Evaluatie van uw besluiten">
+                    <div className="flex items-center justify-center py-4 md:py-8">
+                        <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                            <CardHeader className="bg-primary/5 pb-4 md:pb-6">
+                                <div className="flex items-center gap-2 text-primary mb-1 md:mb-2">
+                                    <Star className="h-5 w-5 md:h-6 md:w-6 fill-primary" />
+                                    <CardTitle className="text-lg md:text-xl">Evaluatie Vorige Maand</CardTitle>
+                                </div>
+                                <CardDescription className="text-xs md:text-sm">De toezichthouders wegen uw keuzes af...</CardDescription>
+                            </CardHeader>
+                            <CardContent className="pt-12 pb-12 flex flex-col items-center justify-center space-y-6">
+                                <div className="p-4 rounded-full bg-primary/5">
+                                    <Loader text="De AI analyseert de impact van uw besluit op het fonds en de deelnemers..." className="text-primary" />
+                                </div>
+                                <p className="text-sm text-muted-foreground text-center max-w-md italic">
+                                    "Een moment geduld alstublieft. De toezichthouders (AFM en DNB) verwerken de signalen van de markt en de koekebakkers..."
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </GameLayout>
+            );
+        }
+        
+        return (
+            <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Voorbereiden van de situatie">
+                <div className="flex items-center justify-center py-2 md:py-4">
+                    <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                        <CardHeader className="bg-accent/5 text-center py-4 md:py-8">
+                            <div className="flex justify-center mb-3 md:mb-4">
+                                <div className="p-2 md:p-3 rounded-full bg-accent/10">
+                                    <Sparkles className="h-6 w-6 md:h-10 md:w-10 text-accent-foreground" />
+                                </div>
+                            </div>
+                            <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-1 text-[9px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
+                            <CardTitle className="text-lg md:text-2xl font-bold leading-tight px-2">Nieuwe Situatie in de Maak</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-12 flex flex-col items-center justify-center space-y-6">
+                            <div className="p-4 rounded-full bg-accent/5">
+                                <Loader text="Het scenario voor deze maand wordt gegenereerd door de AI..." className="text-accent" />
+                            </div>
+                            <p className="text-sm text-muted-foreground text-center max-w-md italic">
+                                "We halen de laatste beurskoersen en forum-updates van de koekebakkers op..."
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </GameLayout>
+        );
     }
 
     if (error) {
