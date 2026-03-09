@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, UserGroup, Star, Quote, Check, Sparkles, UserRoundCheck } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserRoundCheck } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -41,12 +41,6 @@ const FEEDBACK_POOLS = {
             "Uw inzet op moderne communicatie werpt vruchten af. Men voelt zich serieus genomen door de heldere uitleg, wat de rust in de organisatie aanzienlijk vergroot.",
             "Het bestuur toont echt leiderschap door niet af te wachten maar de dialoog op te zoeken. Deelnemers geven aan dat dit type bestuur vertrouwen wekt voor de toekomst.",
             "De transparante koers wordt geprezen op het forum. De koekebakkers voelen dat zij onderdeel zijn van het fonds en niet slechts een nummer in een database."
-        ],
-        regulators: [
-            "De AFM is zeer positief gestemd over deze proactieve koers. Het fonds toont hiermee aan de zorgplicht en transparantie-eisen uiterst serieus te nemen.",
-            "De toezichthouders waarderen de snelle en duidelijke informatievoorziening. Het versterkt het beeld van een bestuur dat 'in control' is en risico's tijdig adresseert.",
-            "Een uitstekend oordeel van de AFM: de gekozen strategie draagt bij aan een eerlijke en begrijpelijke informatievoorziening die de norm overstijgt.",
-            "DNB ziet dat de stabiliteit wordt bewaard door tijdig en transparant in te grijpen. Dit type preventieve beheersing is essentieel voor een gezonde pensioenregeling."
         ]
     },
     minimal: {
@@ -55,12 +49,6 @@ const FEEDBACK_POOLS = {
             "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
             "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
             "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en wilde geruchten op sociale media, wat het vertrouwen geen goed doet."
-        ],
-        regulators: [
-            "De AFM plaatst een kritische kanttekening bij deze reactieve houding. Er wordt van een modern bestuur meer sturing op het sentiment en de begrijpelijkheid verwacht.",
-            "Toezichthouders uiten hun zorgen: het gebrek aan proactieve actie kan leiden tot een onbeheersbare reputatieschade voor het fonds en de sector als geheel.",
-            "DNB benadrukt dat rust en beheersing essentieel zijn. De huidige passieve houding draagt daar niet aan bij en roept vragen op over de effectiviteit van de governance.",
-            "Een kritisch oordeel: het bestuur lijkt de ernst van de zorgen bij de achterban te onderschatten, wat een risico vormt voor de sociale stabiliteit van de regeling."
         ]
     },
     neutral: {
@@ -69,12 +57,6 @@ const FEEDBACK_POOLS = {
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
             "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
-        ],
-        regulators: [
-            "De toezichthouders zien een stabiel en voorspelbaar beleid, al wordt er geen extra inspanning geleverd op het gebied van de actieve zorgplicht.",
-            "Een voldoende beoordeling: het bestuur voldoet aan de minimale normen en richtlijnen, maar toont geen uitgesproken ambitie om de transparantie te maximaliseren.",
-            "De AFM vindt de huidige koers acceptabel. De informatievoorziening is op orde en feitelijk juist, maar zou voor de begrijpelijkheid meer proactiviteit mogen tonen.",
-            "DNB ziet dat de basisbeheersing van het fonds aanwezig is. Het bestuur houdt vast aan de gebaande paden en vermijdt hiermee grote operationele risico's."
         ]
     }
 };
@@ -96,7 +78,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces');
 
     const poolType = isProactive ? 'proactive' : isMinimal ? 'minimal' : 'neutral';
-    const index = round % 4;
+    const index = round % FEEDBACK_POOLS[poolType].participants.length;
 
     if (isProactive) {
         scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
@@ -107,7 +89,6 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     }
 
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
-    scenario.regulatorFeedback = FEEDBACK_POOLS[poolType].regulators[index];
     
     // Set dynamic scores for fixed mode
     scenario.afmScore = isProactive ? 4 : isMinimal ? -4 : 1;
@@ -134,7 +115,6 @@ export default function MonthlyScreen() {
         return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
-    // Reset screen scroll on transition
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
@@ -144,12 +124,10 @@ export default function MonthlyScreen() {
         }
     }, [transitionStep]);
 
-    // Critical: Explicitly clear local scenario when the round changes to prevent flickering
     useEffect(() => {
         if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {
             setScenario(null);
             setIsLoading(true);
-            // Default step: evaluation if > 2, intro if 2
             if (currentRound > 2) setTransitionStep('evaluation');
             else setTransitionStep('intro');
         }
@@ -204,7 +182,6 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
-    // If we have roundData in gameState, sync it to local scenario state
     useEffect(() => {
         if (roundData && (scenario === null || scenario.round !== currentRound)) {
             setScenario(roundData);
@@ -213,7 +190,6 @@ export default function MonthlyScreen() {
         }
     }, [roundData, currentRound, scenario]);
 
-    // Chair-only fetching logic
     useEffect(() => {
         if (isReviewMode || roundData || isFetchingRef.current) return;
         if (gameState.user?.uid !== gameState.chairpersonId) return;
@@ -241,11 +217,9 @@ export default function MonthlyScreen() {
                     const lastDnb = dnbScores.length > 0 ? (dnbScores[dnbScores.length - 1].score || 0) : 0;
 
                     let pref: 'AFM' | 'DNB' | 'NONE' = 'NONE';
-                    // Strategy: if score was bad, trigger a question from that regulator
                     if (qCount < 4 && currentRound >= 4) {
                         if (lastAfm < 0) pref = 'AFM';
                         else if (lastDnb < 0) pref = 'DNB';
-                        // Fallback: trigger questions at specific intervals if they haven't happened
                         else if (currentRound === 10 && !gameState.history.some(h => h.regulator === 'AFM')) pref = 'AFM';
                         else if (currentRound === 12 && !gameState.history.some(h => h.regulator === 'DNB')) pref = 'DNB';
                     }
@@ -260,7 +234,6 @@ export default function MonthlyScreen() {
                 return;
             }
 
-            // AI MODE LOGIC
             const settings = gameState.fundSettings as FundSettings;
             let previousFundStateSummary = "Eerste ronde, geen vorige staat.";
             const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
@@ -308,7 +281,6 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Trigger question logic (min 4, max 14)
             if (currentRound >= 4) {
                 const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
                 if (qCount < 4) {
@@ -385,7 +357,6 @@ export default function MonthlyScreen() {
         );
     };
 
-    // LOADER: Only show if we truly have no data for the current round
     if (isLoading && (!scenario || scenario.round !== currentRound)) {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
@@ -426,79 +397,26 @@ export default function MonthlyScreen() {
                     <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
                         <CardHeader className="bg-primary/5 pb-4 md:pb-6">
                             <div className="flex items-center gap-2 text-primary mb-1 md:mb-2">
-                                <Star className="h-5 w-5 md:h-6 md:w-6 fill-primary" />
-                                <CardTitle className="text-lg md:text-xl">Evaluatie Vorige Maand</CardTitle>
+                                <Users className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                                <CardTitle className="text-lg md:text-xl">Beleving van de Deelnemers</CardTitle>
                             </div>
-                            <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door de achterban en de toezichthouder.</CardDescription>
+                            <CardDescription className="text-xs md:text-sm">Hoe reageert de werkvloer op uw keuzes van de vorige maand?</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            <div className="grid gap-6">
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                        <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
-                                        Deelnemers & Werkgevers
-                                    </div>
-                                    <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
-                                        <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
-                                    </div>
+                            <div className="space-y-4">
+                                <div className="p-6 rounded-2xl bg-muted/30 border-l-4 border-primary relative shadow-sm">
+                                    <Quote className="absolute -top-3 -left-1 h-8 w-8 text-primary/10" />
+                                    <p className="text-base md:text-lg leading-relaxed italic text-foreground/90 font-medium">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
                                 </div>
-
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                        <Landmark className="h-3.5 w-3.5 text-amber-600" />
-                                        Toezichthouders (AFM/DNB)
-                                    </div>
-                                    <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
-                                        <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4 md:gap-6">
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
-                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
-                                    </span>
-                                </div>
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
-                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
-                                    </span>
+                                <div className="px-4">
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        De bovenstaande reactie is gebaseerd op het sentiment op het 'Koekebakkers-forum' en signalen van de deelnemersraad na uw besluit.
+                                    </p>
                                 </div>
                             </div>
 
                             <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
                                 Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-            </GameLayout>
-        );
-    }
-
-    if (transitionStep === 'intro') {
-        return (
-            <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Een nieuwe situatie dient zich aan">
-                <div className="flex items-center justify-center py-2 md:py-4">
-                    <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden text-center">
-                        <CardHeader className="bg-accent/5 py-4 md:py-8">
-                            <div className="flex justify-center mb-3 md:mb-4">
-                                <div className="p-2 md:p-3 rounded-full bg-accent/10">
-                                    <Sparkles className="h-6 w-6 md:h-10 md:w-10 text-accent-foreground" />
-                                </div>
-                            </div>
-                            <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-1 text-[9px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
-                            <CardTitle className="text-lg md:text-2xl font-bold leading-tight px-2">{scenario.eventDescription}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-4 md:p-8 space-y-4 md:space-y-6">
-                            <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
-                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
-                            </p>
-                            <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-8 h-10 md:h-14 text-sm md:text-lg font-bold shadow-xl">
-                                Bekijk Maandrapport <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
                             </Button>
                         </CardContent>
                     </Card>

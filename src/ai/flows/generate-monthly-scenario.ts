@@ -79,12 +79,10 @@ Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
-Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFeedback', 'afmScore', 'dnbScore' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
-- Wees streng: als het bestuur 'niets doen' koos bij een probleem, moeten de reacties negatief zijn.
-- Wees specifiek: noem elementen uit het besluit.
-- 'communicationImpact': Hoe voelen de deelnemers zich NU over de communicatie van de vorige maand?
-- 'participantFeedback': Reactie van de werkvloer (de bakkerijen) en werkgevers op het besluit.
-- 'regulatorFeedback': Oordeel van AFM (zorgplicht/transparantie) en DNB (stabiliteit/beheersing).
+Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
+- Wees levendig: 'participantFeedback' moet de stem van de werkvloer (de bakkerijen) en werkgevers zijn. Hoe voelen zij zich NU over de keuzes van het bestuur?
+- 'communicationImpact': Een beknopte analyse voor het dashboard over de impact van de communicatiekeuzes.
+- 'regulatorFeedback', 'afmScore', 'dnbScore': Geef deze waarden nog steeds door voor de spel-logica, maar focus je tekstuele creativiteit op de deelnemerservaring.
 
 **INTERVENTIES (Vragen DNB/AFM):**
 Stel pas kritische vragen (eindigend met een vraagteken ?) vanaf ronde 4.
