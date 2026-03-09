@@ -1,3 +1,4 @@
+
 import scenarios from './predefined-scenarios.json';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { StoredMonthlyReport } from './types';
@@ -7,6 +8,8 @@ export const PREDEFINED_SCENARIOS: GenerateMonthlyScenarioOutput[] = scenarios;
 /**
  * Selects a random scenario from the predefined list, with support for
  * prioritizing AFM or DNB questions based on performance.
+ * Ensures no repeats by checking history and avoids picking the same 
+ * scenario twice in a row if the pool resets.
  */
 export function getRandomScenario(
     excludeHistory: StoredMonthlyReport[],
@@ -17,7 +20,12 @@ export function getRandomScenario(
         !excludeHistory.some(h => h.eventDescription === s.eventDescription)
     );
     
-    const pool = availableScenarios.length > 0 ? availableScenarios : PREDEFINED_SCENARIOS;
+    // If all unique scenarios are used, pick from the full list but exclude the very last one
+    let pool = availableScenarios;
+    if (pool.length === 0) {
+        const lastUsedDesc = excludeHistory.length > 0 ? excludeHistory[excludeHistory.length - 1].eventDescription : null;
+        pool = PREDEFINED_SCENARIOS.filter(s => s.eventDescription !== lastUsedDesc);
+    }
 
     // 2. Try to satisfy preference if it's a question
     if (preference === 'AFM') {
@@ -32,7 +40,7 @@ export function getRandomScenario(
         if (noQs.length > 0) return noQs[Math.floor(Math.random() * noQs.length)];
     }
 
-    // Fallback: simple random from remaining pool
+    // Fallback: simple random from current pool
     const randomIndex = Math.floor(Math.random() * pool.length);
     return pool[randomIndex];
 }
