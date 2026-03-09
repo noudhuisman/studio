@@ -12,18 +12,18 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15200, "Middengroep": 20300, "Ouderen": 25100 }
         },
         "participantBehavior": {
-            "generalSentiment": "De koekebakkers zijn in opperbeste stemming. Op het 'Koekebakkers-forum' wordt volop gespeculeerd over vroegpensioen door de goede rendementen. De jongere garde vraagt zich af of ze de inleg niet moeten verhogen om nog sneller een kapitaal op te bouwen, terwijl de gepensioneerden hopen dat de indexatie-kraan eindelijk weer eens echt open gaat na jaren van stilstand.",
-            "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling.", "Veel gedeelde berichten op social media over de goede rendementen van het fonds."],
-            "communicationImpact": "De transparante updates over de financiële gezondheid van het fonds hebben veel vertrouwen gewekt. Deelnemers voelen dat het bestuur de regie voert."
+            "generalSentiment": "De koekebakkers zijn in opperbeste stemming. Op het 'Koekebakkers-forum' wordt volop gespeculeerd over vroegpensioen door de goede rendementen.",
+            "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen'.", "Veel gedeelde berichten op social media over rendement."],
+            "communicationImpact": "De transparante updates hebben vertrouwen gewekt."
         },
         "eventDescription": "Zonnige Vooruitzichten op de Markt",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "dnbFeedback": "DNB ziet dat de financiële buffers groeien door de marktontwikkelingen.",
+        "afmFeedback": "De AFM monitort of de positieve resultaten eerlijk worden gecommuniceerd.",
         "decisionOptions": [
             { "title": "Niets doen", "description": "Geen extra actie. Risico op gemiste kans om vertrouwen te verankeren." },
-            { "title": "Kort bericht op website", "description": "Minimale transparantie over de resultaten om verwachtingen te managen." },
-            { "title": "Neutrale nieuwsbrief", "description": "Informeert alle deelnemers actief en legt de basis for realistisch optimisme." },
-            { "title": "Proactieve nieuwsbrief & webinar", "description": "Bouwt aan een sterke vertrouwensband door actieve uitleg over de koers van het fonds." }
+            { "title": "Kort bericht op website", "description": "Minimale transparantie over de resultaten." },
+            { "title": "Neutrale nieuwsbrief", "description": "Informeert alle deelnemers actief." },
+            { "title": "Proactieve video & webinar", "description": "Bouwt aan een sterke vertrouwensband door actieve uitleg." }
         ],
         "afmScore": 2,
         "dnbScore": 1
@@ -33,25 +33,25 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.03, "obligaties": 0.01, "vastgoed": -0.005 },
             "interestRateChange": -0.002,
-            "generalMarketDevelopments": "Geopolitieke spanningen in Oost-Europa zorgen for onrust op de aandelenmarkten. Veilige havens zoals staatsobligaties zijn in trek."
+            "generalMarketDevelopments": "Geopolitieke spanningen zorgen for onrust op de markten. Veilige havens zijn in trek."
         },
         "financialMetrics": {
             "totalPensionAssets": 4450,
             "averageExpectedPensionPerCohort": { "Jongeren": 14800, "Middengroep": 19900, "Ouderen": 24800 }
         },
         "participantBehavior": {
-            "generalSentiment": "De sfeer op het forum is grimmig en neigt naar paniek. De 'koekebakkers' maken zich grote zorgen dat de wereldwijde onrust hun pensioenrechten zal verdampen. Er wordt gesproken over 'het casino van de WTP'. Vooral bij de groep die bijna met pensioen gaat, is de angst tastbaar.",
-            "specificIncidents": ["Recordaantal deelnemers logt in op het pensioenportaal.", "Sociale media berichten speculeren over een mogelijke korting op pensioenen."],
-            "communicationImpact": "De stilte van het bestuur wordt door velen uitgelegd als onzekerheid. Deelnemers eisen meer duiding."
+            "generalSentiment": "De sfeer op het forum is grimmig. De koekebakkers maken zich zorgen over verdampende pensioenrechten.",
+            "specificIncidents": ["Recordaantal logins op pensioenportaal.", "Speculaties over mogelijke kortingen."],
+            "communicationImpact": "De stilte van het bestuur wordt uitgelegd als onzekerheid."
         },
         "eventDescription": "Geopolitieke Storm op de Beurs",
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord?",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "afmFeedback": "De AFM ziet een sterke toename in onrust bij de deelnemers.",
         "decisionOptions": [
-            { "title": "Niets doen", "description": "Stil blijven om geen paniek te zaaien. Wordt vaak gezien als desinteresse of onkunde." },
-            { "title": "Geruststellende e-mail", "description": "Erkent de situatie kort en stelt deelnemers snel gerust met algemene feiten." },
-            { "title": "Uitgebreid artikel op website", "description": "Biedt diepgaande context en cijfers for de kritische en ongeruste volger." },
-            { "title": "Video met eenvoudige uitleg", "description": "Maakt de situatie visueel en begrijpelijk for iedereen, en toont leiderschap." }
+            { "title": "Radiostilte", "description": "Niets doen om geen paniek te zaaien." },
+            { "title": "Geruststellende e-mail", "description": "Erkent de situatie kort en stelt deelnemers gerust." },
+            { "title": "Uitgebreide feiten-sheet", "description": "Biedt diepgaande context en cijfers for de kritische volger." },
+            { "title": "Bestuursverklaring video", "description": "Maakt de situatie begrijpelijk en toont leiderschap." }
         ],
         "afmScore": -3,
         "dnbScore": -1
@@ -61,251 +61,83 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": 0.01, "obligaties": -0.005, "vastgoed": 0.015 },
             "interestRateChange": 0.0025,
-            "generalMarketDevelopments": "Centrale banken verhogen de rente om de inflatie te bestrijden. Dit zet obligatiekoersen onder druk."
+            "generalMarketDevelopments": "Centrale banken verhogen de rente om inflatie te bestrijden. Koopkracht staat centraal."
         },
         "financialMetrics": {
             "totalPensionAssets": 4480,
             "averageExpectedPensionPerCohort": { "Jongeren": 14900, "Middengroep": 20000, "Ouderen": 24700 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er heerst 'onbegrepen armoede'. Deelnemers klagen over inflatie die hun koopkracht uitholt. Ze snappen niet waarom het fonds niet direct de pensioenen verhoogt nu de rente stijgt.",
-            "specificIncidents": ["Oudere deelnemers maken zich zorgen over koopkracht.", "Er is een roep om een 'Jip-en-Janneke' uitleg over rente en inflatie."],
-            "communicationImpact": "Deelnemers vinden de technische uitleg van het fonds vaak te complex en voelen zich niet gehoord."
+            "generalSentiment": "Onbegrip in de sector. Waarom stijgt de pensioenuitkering niet direct mee met de inflatie?",
+            "specificIncidents": ["Veel vragen van gepensioneerden over koopkracht.", "Vergelijkingen met loonstijgingen in andere sectoren."],
+            "communicationImpact": "Technische uitleg wordt als te ingewikkeld ervaren."
         },
         "eventDescription": "De Rente-Paradox en Koopkracht",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "dnbFeedback": "DNB monitort de langetermijnimpact van de inflatie op de dekkingsgraad.",
         "afmFeedback": "Hoe zorgt u ervoor dat deelnemers de impact van inflatie op hun specifieke situatie begrijpen?",
         "decisionOptions": [
-            { "title": "Verwijzen naar FAQ", "description": "Lage inspanning, maar negeert de expliciete roep om meer actieve hulp." },
-            { "title": "Korte video met uitleg", "description": "Maakt complexe materie (rente vs inflatie) visueel toegankelijk." },
-            { "title": "Webinar over rente & inflatie", "description": "Biedt ruimte for dialoog en de kans om specifieke zorgen direct te adresseren." },
-            { "title": "Gepersonaliseerde indicaties", "description": "Toont per cohort de impact, meest relevant maar technisch het meest complex." }
+            { "title": "Verwijzen naar FAQ", "description": "Lage inspanning, technisch antwoord." },
+            { "title": "Korte uitleg-animatie", "description": "Maakt complexe materie (rente vs inflatie) visueel." },
+            { "title": "Interactief Webinar", "description": "Biedt ruimte for dialoog en directe beantwoording." },
+            { "title": "Gepersonaliseerde campagne", "description": "Toont per individu de impact van de inflatie." }
         ],
         "afmScore": 3,
         "dnbScore": 1
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": 200, "employersChange": 5 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": 0.015, "obligaties": 0.002, "vastgoed": 0.02 },
-            "interestRateChange": 0,
-            "generalMarketDevelopments": "Groei in de sector door wegvallen concurrentie. Aangesloten werkgevers breiden uit."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4600,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15500, "Middengroep": 20500, "Ouderen": 25300 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "Jubelstemming! De instroom van nieuwe collega's geeft de sector energie. Op het forum worden nieuwkomers warm onthaald. Men is trots om bij de koekebakkers te horen.",
-            "specificIncidents": ["Nieuwe, jonge werknemers vragen naar 'groen beleggen'.", "Werkgevers vragen om goede onboarding van personeel."],
-            "communicationImpact": "De moderne uitstraling van het fonds bij de start van de deelnemersreis wordt gewaardeerd."
-        },
-        "eventDescription": "Groei in de Sector: De Nieuwe Garde",
-        "dnbFeedback": "De toezichthouder ziet de snelle groei van het fonds en monitort de operationele beheersbaarheid.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
-        "decisionOptions": [
-            { "title": "Digitale welkomstmodule", "description": "Efficiënte basisinformatie op een eigentijdse manier for alle nieuwkomers." },
-            { "title": "Online welkomstbijeenkomsten", "description": "Biedt ruimte for vragen en geeft direct een gezicht bij het bestuur." },
-            { "title": "Social media campagne for jongeren", "description": "Richt zich specifiek op de nieuwe generatie met hapklare informatie over hun potje." },
-            { "title": "Fysieke bijeenkomsten bij grote bakkerijen", "description": "Maximale aandacht, maar zeer hoge kosten en logistiek complex." }
-        ],
-        "afmScore": 4,
-        "dnbScore": 2
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": -30, "employersChange": 0 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": -0.01, "obligaties": 0.005, "vastgoed": 0.01 },
-            "interestRateChange": 0,
-            "generalMarketDevelopments": "Milieuschandaal bij een grote positie in de portefeuille zorgt for negatieve media-aandacht."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4490,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15000, "Middengroep": 20100, "Ouderen": 24900 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "Bittere verontwaardiging. De koekebakkers voelen zich in hun ziel geraakt: hun geld wordt blijkbaar belegd in vervuilers. De sfeer op het forum is activistisch.",
-            "specificIncidents": ["Petitie om te desinvesteren gaat viraal.", "Kritische vragen over ESG-beleid op de jaarvergadering."],
-            "communicationImpact": "Eerdere uitingen over duurzaamheid worden nu kritisch tegen het licht gehouden."
-        },
-        "eventDescription": "Reputatiecrisis: ESG onder Vuur",
-        "dnbFeedback": "De toezichthouder volgt de berichtgeving over de beleggingsportefeuille nauwgezet.",
-        "afmFeedback": "De AFM verwacht een heldere toelichting op hoe het fonds omgaat met deze onvoorziene reputatierisico's.",
-        "decisionOptions": [
-            { "title": "Kort statement", "description": "Erkent de situatie zakelijk, maar riskeert te weinig diepgang te bieden for activisten." },
-            { "title": "Dialoogsessie organiseren", "description": "Toont bereidheid om te luisteren naar de zorgen van de koekebakkers, maar is onvoorspelbaar." },
-            { "title": "Expertpanel instellen", "description": "Laat onafhankelijke experts naar het beleid kijken en publiceert de bevindingen." },
-            { "title": "Direct desinvesteren en communiceren", "description": "Krachtig, proactief signaal, maar mogelijk financieel ongunstig op korte termijn." }
-        ],
-        "afmScore": 3,
-        "dnbScore": -2
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": 15, "employersChange": 0 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": 0.005, "obligaties": 0.002, "vastgoed": -0.01 },
-            "interestRateChange": 0.001,
-            "generalMarketDevelopments": "Afkoelende huizenmarkt zet druk op vastgoedportefeuille. Andere markten bewegen zijwaarts."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4510,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15100, "Middengroep": 20200, "Ouderen": 25000 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "'Beleggingsvermoeidheid'. De koekebakkers hebben het gevoel dat ze stilstaan. Men klaagt over de complexiteit van de nieuwe regeling.",
-            "specificIncidents": ["Klachten over onduidelijke jaaropgave.", "Vragen over de impact van de huizenmarkt op de eigen pot."],
-            "communicationImpact": "De begrijpelijkheid van de informatie is een heikel punt geworden onder de deelnemers."
-        },
-        "eventDescription": "Afkoelende Markten en Behoefte aan Eenvoud",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "De AFM herhaalt het belang van duidelijke en transparante informatievoorziening.",
-        "decisionOptions": [
-            { "title": "Verklarende woordenlijst publiceren", "description": "Helpt bij vaktermen, maar lost de fundamentele complexiteit niet op." },
-            { "title": "Informatie-animatie maken", "description": "Maakt de werking van het fonds visueel en begrijpelijk for een grote groep." },
-            { "title": "Focusgroep met deelnemers", "description": "Geeft direct inzicht in wat deelnemers onduidelijk vinden for een herontwerp." },
-            { "title": "Persoonlijke spreekuren aanbieden", "description": "Proactieve, hoog-drempelige service die direct onduidelijkheid wegneemt bij de individu." }
-        ],
-        "afmScore": 4,
-        "dnbScore": 0
     },
     {
         "fundPopulation": { "totalParticipantsChange": -10, "employersChange": -2 },
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.005, "obligaties": -0.01, "vastgoed": 0.005 },
             "interestRateChange": 0.003,
-            "generalMarketDevelopments": "Stijgende kapitaalmarktrente zorgt for waardedaling van vastrentende waarden. De economie vertraagt."
+            "generalMarketDevelopments": "Stijgende kapitaalmarktrente zorgt for waardedaling van obligaties."
         },
         "financialMetrics": {
             "totalPensionAssets": 4480,
             "averageExpectedPensionPerCohort": { "Jongeren": 14950, "Middengroep": 20050, "Ouderen": 24850 }
         },
         "participantBehavior": {
-            "generalSentiment": "Scepsis voert de boventoon. Deelnemers zien dat hun pensioenkapitaal licht daalt terwijl de rente stijgt. Dit voelt tegennatuurlijk aan for de gemiddelde koekebakker.",
-            "specificIncidents": ["Kritische vragen over de renterisico-afdekking.", "Toename in het aantal klachten over het 'gebrek aan rendement'."],
-            "communicationImpact": "Het bestuur wordt uitgedaagd om de technische kant van rentestijgingen simpel uit te leggen."
+            "generalSentiment": "Scepsis. Deelnemers zien hun kapitaal licht dalen terwijl de rente stijgt. Dat voelt fout.",
+            "specificIncidents": ["Kritische vragen over de renterisico-afdekking.", "Toename in klachten over 'rendement'."],
+            "communicationImpact": "Het bestuur wordt uitgedaagd de technische kant simpel uit te leggen."
         },
         "eventDescription": "De Rente-Paradox: Waarom daalt mijn potje?",
         "dnbFeedback": "Kunt u toelichten hoe de rente-afdekking momenteel bijdraagt aan de stabiliteit?",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "afmFeedback": "AFM ziet dat de informatievoorziening over rente-effecten tekortschiet.",
         "decisionOptions": [
-            { "title": "Alleen technische rapportage", "description": "Voldoet aan de regels, maar laat de deelnemer in onwetendheid." },
-            { "title": "FAQ over rente en rendement", "description": "Biedt basisantwoorden op de meest gestelde vragen op de website." },
-            { "title": "Interactieve rekentool lanceren", "description": "Laat deelnemers zelf zien hoe rente hun toekomstige uitkering beïnvloedt." },
-            { "title": "Proactieve cohort-specifieke mail", "description": "Legt per leeftijdsgroep uit wat deze rentestijging for hún specifieke situatie betekent." }
+            { "title": "Niets doen", "description": "Alleen technische rapportage." },
+            { "title": "FAQ update", "description": "Basisantwoorden op de website." },
+            { "title": "Rekentool lancering", "description": "Laat deelnemers zelf het effect van de rente zien." },
+            { "title": "Proactieve mail op maat", "description": "Legt per cohort uit wat rentestijging betekent." }
         ],
         "afmScore": 2,
         "dnbScore": 3
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": 40, "employersChange": 1 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": 0.04, "obligaties": 0.005, "vastgoed": 0.01 },
-            "interestRateChange": -0.001,
-            "generalMarketDevelopments": "Doorbraak in AI zorgt for een koersexplosie in de techsector. De beurzen staan op recordhoogte."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4650,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15800, "Middengroep": 20800, "Ouderen": 25500 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "Euforie! De deelnemers zien hun potjes flink groeien. Er wordt op het forum al gedroomd van een 'extraatje'. Men vergeet de risico's van een mogelijke bubbel.",
-            "specificIncidents": ["Vragen over het verhogen van het beleggingsrisico.", "Deelnemers vragen of de goede winsten nu al uitgekeerd kunnen worden."],
-            "communicationImpact": "De eerdere communicatie over voorzichtigheid wordt nu door deelnemers ter discussie gesteld."
-        },
-        "eventDescription": "Tech-Boom en Recordrendementen",
-        "dnbFeedback": "DNB waarschuwt voor overmatig optimisme en het belang van een langetermijnvisie in deze markten.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
-        "decisionOptions": [
-            { "title": "Stilzwijgend meeliften", "description": "Geen actie, risico dat deelnemers te optimistisch worden." },
-            { "title": "Kort juichbericht", "description": "Bevestigt de winst, maar negeert de noodzaak for realisme." },
-            { "title": "Educatief artikel over volatiliteit", "description": "Legt uit dat koersen ook weer kunnen dalen, om verwachtingen te temperen." },
-            { "title": "Proactief bericht over risicobeheersing", "description": "Legt uit hoe winsten worden veiliggesteld en dat we vasthouden aan de lange termijn." }
-        ],
-        "afmScore": 3,
-        "dnbScore": 4
     },
     {
         "fundPopulation": { "totalParticipantsChange": -5, "employersChange": 0 },
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.02, "obligaties": 0.002, "vastgoed": -0.005 },
             "interestRateChange": 0,
-            "generalMarketDevelopments": "Nieuwe wetgeving dwingt pensioenfondsen tot meer transparantie over indirecte beleggingskosten."
+            "generalMarketDevelopments": "Discussie over indirecte beleggingskosten zwelt aan in de media."
         },
         "financialMetrics": {
             "totalPensionAssets": 4610,
             "averageExpectedPensionPerCohort": { "Jongeren": 15600, "Middengroep": 20600, "Ouderen": 25300 }
         },
         "participantBehavior": {
-            "generalSentiment": "Kritisch en argwanend. De koekebakkers vragen zich af hoeveel van hun rendement eigenlijk 'aan de strijkstok' blijft hangen bij de vermogensbeheerders.",
-            "specificIncidents": ["Vragen van de deelnemersraad over kostenefficiëntie.", "Vergelijkingen op het forum met goedkopere indexfondsen."],
-            "communicationImpact": "Het fonds moet aantonen dat de kosten in verhouding staan tot de kwaliteit van het beheer."
+            "generalSentiment": "Argwanend. Men vraagt zich af hoeveel van het rendement 'aan de strijkstok' blijft hangen.",
+            "specificIncidents": ["Vragen van deelnemersraad over efficiëntie.", "Vergelijkingen met goedkope indexfondsen op het forum."],
+            "communicationImpact": "Het fonds moet aantonen dat kosten in verhouding staan tot kwaliteit."
         },
         "eventDescription": "Focus op Kosten en Transparantie",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "dnbFeedback": "DNB benadrukt de noodzaak for kostenefficiënt vermogensbeheer.",
         "afmFeedback": "Hoe zorgt u voor een eerlijke en duidelijke weergave van alle beleggingskosten?",
         "decisionOptions": [
-            { "title": "Minimale verplichte opgave", "description": "Voldoet aan de wet, maar neemt het wantrouwen niet weg." },
-            { "title": "Factsheet kosten opstellen", "description": "Geeft een overzichtelijk beeld van de kostenstructuur for de geinteresseerde." },
-            { "title": "Benchmark-vergelijking publiceren", "description": "Toont aan hoe we presteren ten opzichte van andere fondsen op kostengebied." },
-            { "title": "Proactieve video over 'waarde for je geld'", "description": "Legt uit waarom we bepaalde kosten maken en wat dit oplevert aan rendement." }
+            { "title": "Wettelijk minimum", "description": "Voldoet aan de regels, maar stelt niet gerust." },
+            { "title": "Factsheet kosten", "description": "Geeft overzicht van de kostenstructuur." },
+            { "title": "Benchmark publiceren", "description": "Toont prestaties ten opzichte van anderen." },
+            { "title": "Video over waarde-creatie", "description": "Legt uit wat kosten opleveren aan rendement." }
         ],
         "afmScore": 5,
         "dnbScore": 2
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": 25, "employersChange": 1 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": 0.01, "obligaties": 0.005, "vastgoed": 0 },
-            "interestRateChange": 0.001,
-            "generalMarketDevelopments": "De arbeidsmarkt in de bakkerssector is krap. Werkgevers zetten pensioen in als secundaire arbeidsvoorwaarde."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4630,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15700, "Middengroep": 20700, "Ouderen": 25400 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "Positief maar eisend. Nieuwe medewerkers willen weten of hun pensioen 'wel goed geregeld is' en vragen om meer persoonlijke keuzemogelijkheden.",
-            "specificIncidents": ["Vragen over de flexibiliteit van de premieregeling.", "Werkgevers vragen om hulp bij het uitleggen van het pensioen aan sollicitanten."],
-            "communicationImpact": "De rol van het pensioen bij het aantrekken van talent wordt belangrijker."
-        },
-        "eventDescription": "Pensioen als Talent-Magneet",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "De AFM ziet kansen voor het fonds om de waarde van de regeling beter uit te leggen aan nieuwe deelnemers.",
-        "decisionOptions": [
-            { "title": "Niets extra's doen", "description": "Laat een kans liggen om de waarde van het fonds te tonen." },
-            { "title": "Toolkit voor werkgevers", "description": "Biedt presentaties en folders die bakkerijen kunnen gebruiken bij werving." },
-            { "title": "Persoonlijke pensioen-checks", "description": "Biedt nieuwe medewerkers een 1-op-1 gesprek over hun opbouw." },
-            { "title": "Proactieve campagne over 'jouw toekomst'", "description": "Positioneert het fonds als partner in de levensloop van de bakkers." }
-        ],
-        "afmScore": 4,
-        "dnbScore": 1
-    },
-    {
-        "fundPopulation": { "totalParticipantsChange": -15, "employersChange": 0 },
-        "marketConditions": {
-            "investmentReturns": { "aandelen": -0.01, "obligaties": 0.005, "vastgoed": -0.015 },
-            "interestRateChange": 0.002,
-            "generalMarketDevelopments": "Zorgen over commercieel vastgoed leiden tot lagere waarderingen van winkelpanden en kantoren."
-        },
-        "financialMetrics": {
-            "totalPensionAssets": 4600,
-            "averageExpectedPensionPerCohort": { "Jongeren": 15550, "Middengroep": 20550, "Ouderen": 25250 }
-        },
-        "participantBehavior": {
-            "generalSentiment": "Beetje onrustig. Deelnemers lezen in de krant over de 'vastgoedcrisis' en vragen zich af of hun geld wel veilig is in stenen.",
-            "specificIncidents": ["Geruchten op social media over enorme verliezen in vastgoed.", "Vragen over de spreiding van de beleggingsportefeuille."],
-            "communicationImpact": "Het vertrouwen in de stabiliteit van de beleggingen staat licht onder druk."
-        },
-        "eventDescription": "Vastgoed in Zwaar Weer",
-        "dnbFeedback": "De toezichthouder monitort de blootstelling van het fonds aan commercieel vastgoed en de bijbehorende waarderingsrisico's.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
-        "decisionOptions": [
-            { "title": "Geen commentaar", "description": "Voedt de geruchtenstroom op het forum." },
-            { "title": "Kort nieuwsbericht over spreiding", "description": "Benadrukt dat vastgoed slechts een klein deel van de portefeuille is." },
-            { "title": "Diepgaande analyse op website", "description": "Toont de werkelijke cijfers en de defensieve aard van onze posities." },
-            { "title": "Proactieve webinar over risicospreiding", "description": "Legt het volledige beleid uit en neemt alle zorgen over 'één sector' weg." }
-        ],
-        "afmScore": 3,
-        "dnbScore": 4
     }
 ]
