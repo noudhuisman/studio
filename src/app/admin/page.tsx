@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -7,12 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Mail } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Mail, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, deleteDoc, updateDoc, deleteField, arrayUnion } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -28,22 +27,23 @@ const answerMap: Record<string, string[]> = regulatoryAnswersData;
 function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
+  const { user } = useUser();
   const [mounted, setMounted] = useState(false);
 
   // Content Editor State
   const [scenarioTexts, setScenarioTexts] = useState<string[]>([]);
   const [localRiskReports, setLocalRiskReports] = useState<any[]>([]);
-  const [localAnswers, setLocalAnswers] = useState<Record<string, string[]>>({});
+  const [localAnswers, setLocalAnswers] = useState<Record<string, string>>({});
 
   // Team Management State
   const [inviteEmail, setInviteEmail] = useState<Record<string, string>>({});
   const [selectedUserToAdd, setSelectedUserToAdd] = useState<Record<string, string>>({});
 
-  // Firestore Data
-  const teamsQuery = useMemoFirebase(() => (db ? collection(db, 'teams') : null), [db]);
+  // Firestore Data - Only query if user is logged in to avoid permission errors/crashes
+  const teamsQuery = useMemoFirebase(() => (db && user ? collection(db, 'teams') : null), [db, user]);
   const { data: teams, isLoading: isLoadingTeams } = useCollection(teamsQuery);
 
-  const usersQuery = useMemoFirebase(() => (db ? collection(db, 'users') : null), [db]);
+  const usersQuery = useMemoFirebase(() => (db && user ? collection(db, 'users') : null), [db, user]);
   const { data: allUsers } = useCollection(usersQuery);
 
   // Set mounted and initialize local state from static data
@@ -51,7 +51,13 @@ function AdminPage() {
     setMounted(true);
     setScenarioTexts((scenariosData as any[]).map(s => JSON.stringify(s, null, 2)));
     setLocalRiskReports(riskReportsData);
-    setLocalAnswers(answerMap);
+    
+    // Convert array of answers back to a form manageable by the editor
+    const initialAnswers: Record<string, any> = {};
+    Object.entries(answerMap).forEach(([q, a]) => {
+        initialAnswers[q] = a;
+    });
+    setLocalAnswers(initialAnswers);
   }, []);
 
   // --- Team Management Logic ---
@@ -161,6 +167,30 @@ function AdminPage() {
   };
 
   if (!mounted) return null;
+
+  // If not logged in, show access denied instead of crashing
+  if (!user) {
+    return (
+        <div className="flex items-center justify-center min-h-svh bg-background p-4">
+            <Card className="w-full max-w-md text-center">
+                <CardHeader>
+                    <div className="flex justify-center mb-4">
+                        <div className="p-3 rounded-full bg-destructive/10 text-destructive">
+                            <Lock size={32} />
+                        </div>
+                    </div>
+                    <CardTitle>Toegang Geweigerd</CardTitle>
+                    <CardDescription>U moet zijn ingelogd om de editor te kunnen gebruiken.</CardDescription>
+                </CardHeader>
+                <CardContent className="pt-4">
+                    <Button asChild className="w-full">
+                        <Link href="/">Terug naar Inloggen</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-4 md:p-6 bg-background min-h-svh">
@@ -324,14 +354,16 @@ function AdminPage() {
                   <AccordionItem value={`answer-${index}`} key={index}>
                     <AccordionTrigger className="text-left">{question}</AccordionTrigger>
                     <AccordionContent className="space-y-4 pt-4">
-                      {answers.map((answer, ansIndex) => (
+                      {Array.isArray(answers) && answers.map((answer, ansIndex) => (
                         <div key={ansIndex} className="space-y-1">
                           <Label className="text-[10px] font-bold">Optie {ansIndex + 1}</Label>
                           <Textarea
                             value={answer}
                             onChange={(e) => {
                               const updated = { ...localAnswers };
-                              updated[question][ansIndex] = e.target.value;
+                              const qAnswers = [...(updated[question] as unknown as any[])];
+                              qAnswers[ansIndex] = e.target.value;
+                              updated[question] = qAnswers as any;
                               setLocalAnswers(updated);
                             }}
                             rows={3}
