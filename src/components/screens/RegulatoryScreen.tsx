@@ -368,7 +368,7 @@ export default function RegulatoryScreen() {
                                                                     checked={isSelected}
                                                                     className="h-3.5 w-3.5 mt-0.5"
                                                                 />
-                                                                <Label htmlFor={`option-${index}`} className="font-semibold text-[13px] cursor-pointer leading-tight flex-1">
+                                                                <Label htmlFor={`option-${index}`} className="font-normal text-[13px] cursor-pointer leading-tight flex-1">
                                                                     {option}
                                                                 </Label>
                                                             </div>
