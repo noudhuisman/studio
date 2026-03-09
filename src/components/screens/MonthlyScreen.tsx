@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -57,6 +58,14 @@ const FEEDBACK_POOLS = {
             "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
         ]
+    },
+    overkill: {
+        participants: [
+            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik wil gewoon bakken,' klinkt het geagiteerd.",
+            "Er ontstaat irritatie in de bakkerijen. De koekebakkers vinden de constante stroom aan video's en webinars overdreven en vragen zich af wat dit allemaal wel niet kost.",
+            "De overdaad aan communicatie werkt averechts: mensen raken in de war door de vele details en beginnen juist meer vragen te stellen aan de klantenservice.",
+            "Het bestuur lijkt door te schieten in transparantie. De achterban ervaart de constante updates als paniekerig of onnodig duur, wat het vertrouwen juist schaadt."
+        ]
     }
 };
 
@@ -73,26 +82,52 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     if (!prevDecision) return scenario;
 
     const decisionLower = prevDecision.toLowerCase();
-    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool');
-    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces');
+    
+    // Detect communication intensity
+    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum');
+    
+    // "Overkill" detection logic: 
+    // 1. Selecting more than 2 options in Predefined mode (options are separated by '; ')
+    // 2. Combining very high-impact keywords
+    const optionCount = prevDecision.split('; ').length;
+    const highImpactKeywords = ['webinar', 'video', 'campagne', 'bijeenkomsten', 'podcast', 'audit'].filter(k => decisionLower.includes(k));
+    
+    const isOverkill = optionCount > 2 || highImpactKeywords.length >= 2;
 
-    const poolType = isProactive ? 'proactive' : isMinimal ? 'minimal' : 'neutral';
-    const index = round % FEEDBACK_POOLS[poolType].participants.length;
-
-    if (isProactive) {
-        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
+    let poolType: 'proactive' | 'minimal' | 'neutral' | 'overkill' = 'neutral';
+    
+    if (isOverkill) {
+        poolType = 'overkill';
+    } else if (isProactive) {
+        poolType = 'proactive';
     } else if (isMinimal) {
-        scenario.participantBehavior.communicationImpact = `De afwachtende en minimale houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit op het forum.`;
-    } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        poolType = 'minimal';
     }
 
-    scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
-    
-    // Stel dynamische scores in voor de vaste variant (worden verwerkt in de totale score)
-    scenario.afmScore = isProactive ? 4 : isMinimal ? -4 : 1;
-    scenario.dnbScore = isProactive ? 2 : isMinimal ? -2 : 1;
+    const pool = FEEDBACK_POOLS[poolType].participants;
+    const index = round % pool.length;
 
+    if (poolType === 'overkill') {
+        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de kosten voor deze brede inzet drukken zwaar op de efficiëntie-normen van DNB.`;
+        scenario.afmScore = -2; // Information overload confusion
+        scenario.dnbScore = -4; // High cost / Inefficient management
+    } else if (poolType === 'proactive') {
+        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
+        scenario.afmScore = 4;
+        scenario.dnbScore = 2;
+    } else if (poolType === 'minimal') {
+        scenario.participantBehavior.communicationImpact = `De afwachtende en minimale houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit op het forum.`;
+        scenario.afmScore = -4;
+        scenario.dnbScore = -2;
+    } else {
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gesorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        scenario.afmScore = 1;
+        scenario.dnbScore = 1;
+    }
+
+    scenario.participantFeedback = pool[index];
+    
     return scenario;
 }
 

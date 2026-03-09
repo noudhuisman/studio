@@ -80,9 +80,14 @@ Communicatiebeleid: {{{communicationPolicySummary}}}
 
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
 Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
-- Wees levendig: 'participantFeedback' moet de stem van de werkvloer (de bakkerijen) en werkgevers zijn. Hoe voelen zij zich NU over de keuzes van het bestuur?
-- 'communicationImpact': Een beknopte analyse voor het dashboard over de impact van de communicatiekeuzes.
-- 'regulatorFeedback', 'afmScore', 'dnbScore': Geef deze waarden nog steeds door voor de spel-logica, maar focus je tekstuele creativiteit op de deelnemerservaring.
+
+**WEEEG DE BALANS IN COMMUNICATIE:**
+- **Te weinig:** Als het bestuur niets doet bij grote marktschokken, reageren deelnemers angstig en wantrouwend. (Lage AFM score).
+- **Proportioneel:** Heldere uitleg bij relevante events wordt zeer gewaardeerd. (Hoge AFM/DNB score).
+- **OVERKILL (Te veel):** Als het bestuur buitensporig veel doet (bv. webinars + video's + brieven voor een klein event), of extreem dure kanalen kiest zonder noodzaak, reageer dan NEGATIEF.
+    - 'participantFeedback': Deelnemers zijn geïrriteerd door de spam en verward door de overdaad aan info.
+    - 'afmScore': Lager (verwarring).
+    - 'dnbScore': Lager (onvoldoende oog voor uitvoeringskosten/efficiency).
 
 **INTERVENTIES (Vragen DNB/AFM):**
 Stel pas kritische vragen (eindigend met een vraagteken ?) vanaf ronde 4.
@@ -97,8 +102,7 @@ Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een ke
 {{/each}}
 
 **OPDRACHT VOOR DEELNEMERSGEDRAG:**
-Maak 'participantBehavior' levendig. Gebruik termen als het 'Koekebakkers-forum'. Maak onderscheid tussen jongeren en ouderen.
-`
+Maak 'participantBehavior' levendig. Gebruik termen als het 'Koekebakkers-forum'. Maak onderscheid tussen jongeren en ouderen.`
 });
 
 const generateMonthlyScenarioFlow = ai.defineFlow(
