@@ -190,8 +190,6 @@ export default function MonthlyScreen() {
                     });
                 }
             }
-
-            // Note: transitionStep is set in the other useEffect when monthlyReports updates
         }
 
         async function fetchScenario() {
