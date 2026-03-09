@@ -34,7 +34,6 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
-// Feedback pools for Predefined mode to avoid repetition
 const FEEDBACK_POOLS = {
     proactive: {
         participants: [
@@ -66,9 +65,9 @@ const FEEDBACK_POOLS = {
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er vragen hangen.",
+            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er vragen hangen.",
             "Deelnemers hebben de informatie ontvangen, maar de echte betrokkenheid blijft nog achter.",
-            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading voor de meeste koekebakkers.",
+            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading for de meeste koekebakkers.",
             "Men is gematigd tevreden. De informatie is duidelijk, maar mist soms de persoonlijke 'touch' waar men op hoopte."
         ],
         regulators: [
@@ -89,9 +88,6 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
-/**
- * Helper to generate dynamic impact and feedback for Predefined mode based on the previous decision.
- */
 function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null, round: number): GenerateMonthlyScenarioOutput {
     if (!prevDecision) return scenario;
 
@@ -100,22 +96,19 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend');
 
     const poolType = isProactive ? 'proactive' : isMinimal ? 'minimal' : 'neutral';
-    const index = round % 4; // Use round to pick a variation
+    const index = round % 4;
 
-    // Dynamic Impact Section
     if (isProactive) {
         scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt vruchten af. Deelnemers voelen zich serieus genomen en de extra uitleg heeft veel kou uit de lucht gehaald.`;
     } else if (isMinimal) {
         scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit.`;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
     }
 
-    // Dynamic Feedback Sections (for the transition screen)
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
     scenario.regulatorFeedback = FEEDBACK_POOLS[poolType].regulators[index];
     
-    // Adjust scores
     if (isProactive) scenario.afmScore = (scenario.afmScore || 0) + 3;
     if (isMinimal) scenario.afmScore = (scenario.afmScore || 0) - 3;
 
@@ -198,7 +191,6 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
-    // Listen for data arriving in the database (synced from chairperson)
     useEffect(() => {
         if (!roundData || isReviewMode) return;
 
@@ -207,7 +199,6 @@ export default function MonthlyScreen() {
             setScenario(roundData);
             setIsLoading(false);
 
-            // Determine step - ensure it stays on evaluation if round > 2
             if (currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
@@ -216,7 +207,6 @@ export default function MonthlyScreen() {
         }
     }, [roundData, currentRound, isReviewMode]);
 
-    // Initial fetch (Chairperson only)
     useEffect(() => {
         if (isReviewMode) {
             setTransitionStep('none');
@@ -230,7 +220,6 @@ export default function MonthlyScreen() {
             return;
         }
 
-        // If data already exists in DB, don't fetch but ensure loading is false
         if (roundData) {
             setScenario(roundData);
             setIsLoading(false);
@@ -249,24 +238,19 @@ export default function MonthlyScreen() {
             isFetchingRef.current = true;
             setIsLoading(true);
             
-            // Immediate transition step for whole team (via synced state eventually, but local first for chairperson)
             if (currentRound > 2) setTransitionStep('evaluation');
             else setTransitionStep('intro');
 
-            // Get last decision text for dynamic feedback
             const lastDecisionObj = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
             const lastDecisionText = lastDecisionObj?.description || null;
 
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
-                    
-                    // Inject dynamic feedback based on the board's previous action
                     newScenario = enhanceScenarioWithDynamicFeedback(newScenario, lastDecisionText, currentRound);
 
-                    // Add slight random variations based on fund settings
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
-                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve begeleiding vanuit het fonds zorgt voor een gevoel van 'aan je lot overgelaten worden'.";
+                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve begeleiding vanuit het fonds zorgt for een gevoel van 'aan je lot overgelaten worden'.";
                         newScenario.afmScore = (newScenario.afmScore || 0) - 2;
                     }
 
@@ -317,7 +301,6 @@ export default function MonthlyScreen() {
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
-            // Ensure step is set immediately to prevent dashboard flashing
             if (currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
@@ -332,7 +315,15 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Store scores from the EVALUATION of the PREVIOUS round decision
+            // Trigger regulatory question if detected (Chairperson only)
+            if (gameState.user?.uid === gameState.chairpersonId) {
+                if (newScenario.dnbFeedback && newScenario.dnbFeedback.includes('?')) {
+                    openRegulatoryQuestion({ body: 'DNB', question: newScenario.dnbFeedback });
+                } else if (newScenario.afmFeedback && newScenario.afmFeedback.includes('?')) {
+                    openRegulatoryQuestion({ body: 'AFM', question: newScenario.afmFeedback });
+                }
+            }
+
             if (currentRound > 2) {
                 const combinedFeedback = `${newScenario.participantFeedback || ""}\n\n${newScenario.regulatorFeedback || ""}`.trim();
                 if (newScenario.afmScore !== undefined) {
@@ -359,7 +350,7 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore, gameState.user, gameState.chairpersonId]);
+    }, [currentRound, roundData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore, gameState.user, gameState.chairpersonId, openRegulatoryQuestion]);
     
     const handleNextRound = () => {
         if (isReviewMode) {
@@ -546,7 +537,7 @@ export default function MonthlyScreen() {
                         </CardHeader>
                         <CardContent className="p-4 md:p-8 space-y-4 md:space-y-6">
                             <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
-                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
+                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen for deze maand.
                             </p>
                             <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-8 h-10 md:h-14 text-sm md:text-lg font-bold shadow-xl">
                                 Bekijk Maandrapport <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />

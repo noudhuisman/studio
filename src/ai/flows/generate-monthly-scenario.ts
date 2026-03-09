@@ -48,8 +48,8 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     communicationImpact: z.string().describe('Assessment of how the SPECIFIC previous decision (in previousFundStateSummary) was received by participants.')
   }),
   eventDescription: z.string().describe('Concise textual summary of the most significant event of the current month.'),
-  dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB.'),
-  afmFeedback: z.string().describe('Potential feedback or a question from regulator AFM.'),
+  dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB. If it is a question, end with a question mark (?).'),
+  afmFeedback: z.string().describe('Potential feedback or a question from regulator AFM. If it is a question, end with a question mark (?).'),
   decisionOptions: z.array(z.object({
     title: z.string(),
     description: z.string()
@@ -85,6 +85,9 @@ Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFee
 - 'communicationImpact': Hoe voelen de deelnemers zich NU over de communicatie van de vorige maand?
 - 'participantFeedback': Reactie van de werkvloer (de bakkerijen) en werkgevers op het besluit.
 - 'regulatorFeedback': Oordeel van AFM (zorgplicht/transparantie) en DNB (stabiliteit/beheersing).
+
+**INTERVENTIES (Vragen DNB/AFM):**
+Stel regelmatig (ongeveer om de 2-3 rondes) een kritische vraag vanuit DNB of AFM in 'dnbFeedback' of 'afmFeedback'. Als je een vraag stelt, eindig deze dan met een vraagteken (?). De rest van het team moet deze vraag verplicht beantwoorden.
 
 **VOORKOM DUPLICATIE:**
 Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer of geef dezelfde feedback.
