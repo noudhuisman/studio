@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -32,18 +31,25 @@ export default function LeaderboardPage() {
   useEffect(() => {
     async function fetchScores() {
       if (!db) return;
+      setIsLoading(true);
       try {
-        // 1. Fetch all existing teams first to filter out orphans
-        const teamsSnap = await getDocs(collection(db, 'teams'));
-        const existingTeamIds = new Set(teamsSnap.docs.map(doc => doc.id));
+        // 1. Haal alle bestaande teams op om 'verweesde' sessies te filteren
+        let existingTeamIds = new Set<string>();
+        try {
+          const teamsSnap = await getDocs(collection(db, 'teams'));
+          teamsSnap.docs.forEach(doc => existingTeamIds.add(doc.id));
+        } catch (e) {
+          // Als we teams niet kunnen uitlezen (bijv. door regels), gaan we door zonder filter
+          console.warn("Orphan filter overgeslagen wegens ontbrekende rechten.");
+        }
 
-        // 2. Query sessions
+        // 2. Query de afgeronde sessies
         const sessionsRef = collectionGroup(db, 'gameSessions');
         const q = query(
           sessionsRef,
           where('status', 'in', ['Completed', 'GameOver']),
           orderBy('finalScore', 'desc'),
-          limit(200) // Fetch a larger batch to account for orphans
+          limit(200)
         );
         
         const snapshot = await getDocs(q);
@@ -52,13 +58,14 @@ export default function LeaderboardPage() {
             id: doc.id,
             ...doc.data()
           }))
-          .filter((s: any) => existingTeamIds.has(s.teamId)) // Only keep sessions of existing teams
+          // Filter alleen als we de teams lijst succesvol hebben opgehaald
+          .filter((s: any) => existingTeamIds.size === 0 || existingTeamIds.has(s.teamId))
           .slice(0, 50) as ScoreEntry[];
         
         setScores(results);
         setIndexError(null);
       } catch (error: any) {
-        console.error("Error fetching leaderboard:", error);
+        console.error("Fout bij ophalen ranglijst:", error);
         if (error.message?.includes('index')) {
             setIndexError(error.message);
         }

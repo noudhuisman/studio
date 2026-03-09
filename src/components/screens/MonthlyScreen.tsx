@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -90,7 +89,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
     
-    // Set dynamic scores for fixed mode
+    // Stel dynamische scores in voor de vaste variant (worden verwerkt in de totale score)
     scenario.afmScore = isProactive ? 4 : isMinimal ? -4 : 1;
     scenario.dnbScore = isProactive ? 2 : isMinimal ? -2 : 1;
 
@@ -360,7 +359,7 @@ export default function MonthlyScreen() {
     if (isLoading && (!scenario || scenario.round !== currentRound)) {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
-            ? "De toezichthouders analyseren de impact van uw besluit..."
+            ? "De resultaten van uw besluit worden geanalyseerd..."
             : "De situatie voor deze maand wordt voorbereid...";
 
         return (

@@ -1,14 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Permissive rules for prototype development to avoid "Missing or insufficient permissions"
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Toon teamnamen en spelsessies openbaar voor de ranglijst (alleen lezen)
+    match /teams/{teamId} {
+      allow get, list: if true;
+      
+      match /gameSessions/{sessionId} {
+        allow get, list: if true;
+      }
     }
 
-    // Allow collection group queries for the leaderboard
+    // Sta collection group queries toe voor de leaderboard
     match /{path=**}/gameSessions/{sessionId} {
       allow list: if true;
+    }
+
+    // Voor alle overige zaken blijven de regels strikt: alleen voor ingelogde gebruikers
+    match /{document=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }
