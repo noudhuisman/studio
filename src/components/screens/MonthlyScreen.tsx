@@ -154,6 +154,13 @@ export default function MonthlyScreen() {
             return;
         }
 
+        // Handle round change: reset state for AI fetch if round advanced
+        if (lastSeenRoundRef.current !== null && lastSeenRoundRef.current !== currentRound && !roundData.hasData) {
+            setScenario(null);
+            setIsLoading(true);
+            setTransitionStep('none');
+        }
+
         if (roundData.hasData) {
             // Handled by the other effect above to enable transitions for all
             return;
@@ -189,6 +196,13 @@ export default function MonthlyScreen() {
                         regulator: 'DNB'
                     });
                 }
+            }
+
+            // CRITICAL: Set transition step immediately here to avoid dashboard flash
+            if (newScenario.evaluation && currentRound > 2) {
+                setTransitionStep('evaluation');
+            } else {
+                setTransitionStep('intro');
             }
         }
 
