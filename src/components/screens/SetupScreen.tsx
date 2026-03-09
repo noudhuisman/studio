@@ -65,6 +65,16 @@ export default function SetupScreen() {
     }
   });
 
+  // Ensure page is at the top when switching from intro to setup
+  useEffect(() => {
+    if (!showIntro) {
+      const scrollContainer = document.querySelector('main div.overflow-y-auto');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = 0;
+      }
+    }
+  }, [showIntro]);
+
   // 1. Sync FROM server to local form (only if different)
   useEffect(() => {
     if (gameState.pendingDecision) {
@@ -83,7 +93,6 @@ export default function SetupScreen() {
   useEffect(() => {
     const subscription = form.watch((value) => {
         if (!isUpdatingFromSync.current) {
-            // We use JSON.stringify to avoid unnecessary database hits
             const currentGlobal = JSON.stringify(gameState.pendingDecision);
             const currentLocal = JSON.stringify(value);
             if (currentGlobal !== currentLocal) {
