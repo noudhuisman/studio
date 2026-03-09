@@ -158,7 +158,7 @@ export default function SetupScreen() {
   if (showIntro) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
-            <div className="flex items-center justify-center py-12">
+            <div className="flex flex-col md:items-center md:justify-center py-2 md:py-12">
                 <Card className="w-full max-w-3xl animate-in fade-in zoom-in-95 duration-500">
                     <CardHeader>
                       <CardDescription>Ronde 1: Opdracht</CardDescription>
@@ -217,7 +217,7 @@ export default function SetupScreen() {
                                 </FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Solidaire Premieregeling (SPR)</FormLabel>
-                                    <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt voor meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.</FormDescription>
+                                    <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -335,14 +335,14 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                    <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bei een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
+                                    <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
                                 <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                    <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' others niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
+                                    <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' anderen niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
                                 </div>
                            </FormItem>
                         </RadioGroup>

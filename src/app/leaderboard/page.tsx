@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useFirestore } from '@/firebase';
-import { collectionGroup, query, where, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, collectionGroup, query, where, orderBy, getDocs, limit } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface ScoreEntry {
   id: string;
+  teamId: string;
   teamName: string;
   finalScore: number;
   status: string;
@@ -32,19 +33,27 @@ export default function LeaderboardPage() {
     async function fetchScores() {
       if (!db) return;
       try {
+        // 1. Fetch all existing teams first to filter out orphans
+        const teamsSnap = await getDocs(collection(db, 'teams'));
+        const existingTeamIds = new Set(teamsSnap.docs.map(doc => doc.id));
+
+        // 2. Query sessions
         const sessionsRef = collectionGroup(db, 'gameSessions');
         const q = query(
           sessionsRef,
           where('status', 'in', ['Completed', 'GameOver']),
           orderBy('finalScore', 'desc'),
-          limit(50)
+          limit(200) // Fetch a larger batch to account for orphans
         );
         
         const snapshot = await getDocs(q);
-        const results = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as ScoreEntry[];
+        const results = snapshot.docs
+          .map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }))
+          .filter((s: any) => existingTeamIds.has(s.teamId)) // Only keep sessions of existing teams
+          .slice(0, 50) as ScoreEntry[];
         
         setScores(results);
         setIndexError(null);
