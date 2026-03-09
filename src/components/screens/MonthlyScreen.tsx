@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Loader } from '../ui/loader';
 import { getMonthlyScenarioAction } from '@/app/actions';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
-import { FundSettings } from '@/lib/types';
+import { FundSettings, StoredMonthlyReport } from '@/lib/types';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
@@ -64,9 +65,9 @@ const FEEDBACK_POOLS = {
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er vragen hangen.",
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er vragen hangen.",
             "Deelnemers hebben de informatie ontvangen, maar de echte betrokkenheid blijft nog achter.",
-            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading for de meeste koekebakkers.",
+            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading voor de meeste koekebakkers.",
             "Men is gematigd tevreden. De informatie is duidelijk, maar mist soms de persoonlijke 'touch' waar men op hoopte."
         ],
         regulators: [
@@ -102,7 +103,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     } else if (isMinimal) {
         scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit.`;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
     }
 
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
@@ -116,7 +117,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
-    const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
+    const [scenario, setScenario] = useState<StoredMonthlyReport | null>(null);
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -132,6 +133,7 @@ export default function MonthlyScreen() {
         return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
+    // Reset screen scroll on transition
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
@@ -141,12 +143,16 @@ export default function MonthlyScreen() {
         }
     }, [transitionStep]);
 
+    // Critical: Explicitly clear local scenario when the round changes to prevent flickering
     useEffect(() => {
-        if (!isReviewMode && !roundData && lastSeenRoundRef.current !== currentRound) {
+        if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {
             setScenario(null);
             setIsLoading(true);
+            // Default step: evaluation if > 2, intro if 2
+            if (currentRound > 2) setTransitionStep('evaluation');
+            else setTransitionStep('intro');
         }
-    }, [currentRound, isReviewMode, roundData]);
+    }, [currentRound, isReviewMode]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -197,44 +203,21 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
+    // If we have roundData in gameState, sync it to local scenario state
     useEffect(() => {
-        if (!roundData || isReviewMode) return;
-
-        if (lastSeenRoundRef.current !== currentRound) {
+        if (roundData && (scenario === null || scenario.round !== currentRound)) {
+            setScenario(roundData);
+            setIsLoading(false);
             lastSeenRoundRef.current = currentRound;
-            setScenario(roundData);
-            setIsLoading(false);
-
-            if (currentRound > 2) {
-                setTransitionStep('evaluation');
-            } else {
-                setTransitionStep('intro');
-            }
         }
-    }, [roundData, currentRound, isReviewMode]);
+    }, [roundData, currentRound, scenario]);
 
+    // Chair-only fetching logic
     useEffect(() => {
-        if (isReviewMode) {
-            setTransitionStep('none');
-            if (roundData) {
-                setScenario(roundData);
-                setIsLoading(false);
-            } else {
-                setError("Gegevens voor deze ronde zijn niet beschikbaar.");
-                setIsLoading(false);
-            }
-            return;
-        }
-
-        if (roundData) {
-            setScenario(roundData);
-            setIsLoading(false);
-            return;
-        }
+        if (isReviewMode || roundData || isFetchingRef.current) return;
+        if (gameState.user?.uid !== gameState.chairpersonId) return;
 
         async function fetchScenario() {
-            if (gameState.user?.uid !== gameState.chairpersonId || isFetchingRef.current) return;
-
             if (!gameState.fundSettings) {
                 setError("Fondsinstellingen niet gevonden.");
                 setIsLoading(false);
@@ -243,16 +226,11 @@ export default function MonthlyScreen() {
 
             isFetchingRef.current = true;
             setIsLoading(true);
-            setScenario(null); 
             
-            if (currentRound > 2) setTransitionStep('evaluation');
-            else setTransitionStep('intro');
-
             const lastDecisionObj = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
             const lastDecisionText = lastDecisionObj?.description || null;
 
             if (gameState.scenarioMode === 'Predefined') {
-                // FIXED MODE LOGIC
                 setTimeout(() => {
                     const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
                     const afmScores = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'score');
@@ -265,7 +243,6 @@ export default function MonthlyScreen() {
                     if (qCount < 4 && currentRound >= 4) {
                         if (lastAfm < 0) pref = 'AFM';
                         else if (lastDnb < 0) pref = 'DNB';
-                        // Force logic for minimum 2 questions
                         else if (currentRound === 10 && !gameState.history.some(h => h.regulator === 'AFM')) pref = 'AFM';
                         else if (currentRound === 12 && !gameState.history.some(h => h.regulator === 'DNB')) pref = 'DNB';
                     }
@@ -320,9 +297,6 @@ export default function MonthlyScreen() {
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
-            if (currentRound > 2) setTransitionStep('evaluation');
-            else setTransitionStep('intro');
-
             addMonthlyReport(newScenario, currentRound);
             
             addHistoryEvent({
@@ -331,8 +305,7 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Trigger regulatory question if detected (Chairperson only, from round 4 onwards)
-            if (gameState.user?.uid === gameState.chairpersonId && currentRound >= 4) {
+            if (currentRound >= 4) {
                 const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
                 if (qCount < 4) {
                     if (newScenario.dnbFeedback && newScenario.dnbFeedback.includes('?')) {
@@ -408,53 +381,27 @@ export default function MonthlyScreen() {
         );
     };
 
-    if (isLoading && !scenario) {
-        if (currentRound > 2) {
-            return (
-                <GameLayout title={`Ronde ${currentRound}: Terugblik`} subtitle="Evaluatie van uw besluiten">
-                    <div className="flex items-center justify-center py-4 md:py-8">
-                        <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                            <CardHeader className="bg-primary/5 pb-4 md:pb-6">
-                                <div className="flex items-center gap-2 text-primary mb-1 md:mb-2">
-                                    <Star className="h-5 w-5 md:h-6 md:w-6 fill-primary" />
-                                    <CardTitle className="text-lg md:text-xl">Evaluatie Vorige Maand</CardTitle>
-                                </div>
-                                <CardDescription className="text-xs md:text-sm">De toezichthouders wegen uw keuzes af...</CardDescription>
-                            </CardHeader>
-                            <CardContent className="pt-12 pb-12 flex flex-col items-center justify-center space-y-6">
-                                <div className="p-4 rounded-full bg-primary/5">
-                                    <Loader text="De toezichthouders analyseren de impact van uw besluit..." className="text-primary" />
-                                </div>
-                                <p className="text-sm text-muted-foreground text-center max-w-md italic">
-                                    "Een moment geduld alstublieft. De AFM en DNB verwerken de signalen van de markt en de koekebakkers..."
-                                </p>
-                            </CardContent>
-                        </Card>
-                    </div>
-                </GameLayout>
-            );
-        }
-        
+    // LOADER: Only show if we truly have no data for the current round
+    if (isLoading && (!scenario || scenario.round !== currentRound)) {
+        const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
+        const loadingText = currentRound > 2 
+            ? "De toezichthouders analyseren de impact van uw besluit..."
+            : "De situatie voor deze maand wordt voorbereid...";
+
         return (
-            <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Voorbereiden van de situatie">
-                <div className="flex items-center justify-center py-2 md:py-4">
-                    <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                        <CardHeader className="bg-accent/5 text-center py-4 md:py-8">
-                            <div className="flex justify-center mb-3 md:mb-4">
-                                <div className="p-2 md:p-3 rounded-full bg-accent/10">
-                                    <Sparkles className="h-6 w-6 md:h-10 md:w-10 text-accent-foreground" />
-                                </div>
+            <GameLayout title={`Ronde ${currentRound}: ${loadingTitle}`} subtitle="Moment geduld...">
+                <div className="flex items-center justify-center py-4 md:py-8">
+                    <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                        <CardHeader className="bg-primary/5 pb-4 md:pb-6">
+                            <div className="flex items-center gap-2 text-primary mb-1 md:mb-2">
+                                <Sparkles className="h-5 w-5 md:h-6 md:w-6" />
+                                <CardTitle className="text-lg md:text-xl">Bezig met laden...</CardTitle>
                             </div>
-                            <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-1 text-[9px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
-                            <CardTitle className="text-lg md:text-2xl font-bold leading-tight px-2">Nieuwe Situatie in de Maak</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-12 flex flex-col items-center justify-center space-y-6">
-                            <div className="p-4 rounded-full bg-accent/5">
-                                <Loader text="De situatie voor deze maand wordt voorbereid..." className="text-accent" />
+                        <CardContent className="pt-12 pb-12 flex flex-col items-center justify-center space-y-6">
+                            <div className="p-4 rounded-full bg-primary/5">
+                                <Loader text={loadingText} className="text-primary" />
                             </div>
-                            <p className="text-sm text-muted-foreground text-center max-w-md italic">
-                                "We halen de laatste beurskoersen en forum-updates van de koekebakkers op..."
-                            </p>
                         </CardContent>
                     </Card>
                 </div>
@@ -466,7 +413,7 @@ export default function MonthlyScreen() {
         return <GameLayout title="Fout" subtitle="Er is iets misgegaan"><p className="text-destructive">{error}</p></GameLayout>
     }
 
-    if (!scenario) return null;
+    if (!scenario || scenario.round !== currentRound) return null;
 
     if (transitionStep === 'evaluation') {
         return (
@@ -481,54 +428,46 @@ export default function MonthlyScreen() {
                             <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door verschillende belanghebbenden.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            {isLoading || (!scenario.participantFeedback && !scenario.regulatorFeedback) ? (
-                                <div className="py-12 flex flex-col items-center justify-center space-y-4">
-                                    <Loader text="Impactanalyse wordt geladen..." />
+                            <div className="grid gap-6">
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                        <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
+                                        Deelnemers & Werkgevers
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
+                                        <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
+                                    </div>
                                 </div>
-                            ) : (
-                                <>
-                                    <div className="grid gap-6">
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
-                                                Deelnemers & Werkgevers
-                                            </div>
-                                            <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
-                                                <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
-                                            </div>
-                                        </div>
 
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                <Landmark className="h-3.5 w-3.5 text-amber-600" />
-                                                Toezichthouders (AFM/DNB)
-                                            </div>
-                                            <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
-                                                <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
-                                            </div>
-                                        </div>
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                        <Landmark className="h-3.5 w-3.5 text-amber-600" />
+                                        Toezichthouders (AFM/DNB)
                                     </div>
-                                    
-                                    <div className="grid grid-cols-2 gap-4 md:gap-6">
-                                        <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                            <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
-                                            <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                                {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
-                                            </span>
-                                        </div>
-                                        <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                            <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
-                                            <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                                {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
-                                            </span>
-                                        </div>
+                                    <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
+                                        <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
                                     </div>
+                                </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4 md:gap-6">
+                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
+                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
+                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                        {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
+                                    </span>
+                                </div>
+                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
+                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
+                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                        {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
+                                    </span>
+                                </div>
+                            </div>
 
-                                    <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
-                                        Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
-                                    </Button>
-                                </>
-                            )}
+                            <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
+                                Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
+                            </Button>
                         </CardContent>
                     </Card>
                 </div>
@@ -552,7 +491,7 @@ export default function MonthlyScreen() {
                         </CardHeader>
                         <CardContent className="p-4 md:p-8 space-y-4 md:space-y-6">
                             <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
-                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen for deze maand.
+                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
                             </p>
                             <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-8 h-10 md:h-14 text-sm md:text-lg font-bold shadow-xl">
                                 Bekijk Maandrapport <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
