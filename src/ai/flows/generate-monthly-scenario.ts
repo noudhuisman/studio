@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for generating monthly environmental factors for the Pensioenfonds Sim game.
@@ -54,7 +53,7 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     title: z.string().describe("The title of the decision option."),
     description: z.string().describe("A description of the option including pros and cons.")
   })).optional().describe('List of decision options for the player.'),
-  evaluation: z.string().describe("Short evaluation of the player's performance in the previous round.").optional(),
+  evaluation: z.string().describe("Short, powerful evaluation of the player's performance in the previous round based on the 'previousFundStateSummary'.").optional(),
   afmScore: z.number().describe("Score from -10 to +10 for the previous round's decision from AFM perspective (communication/sentiment).").optional(),
   dnbScore: z.number().describe("Score from -10 to +10 for the previous round's decision from DNB perspective (financial stability/risk).").optional()
 });
@@ -71,11 +70,18 @@ const generateMonthlyScenarioPrompt = ai.definePrompt({
   prompt: `Je bent een AI-expert in pensioenfondsen en financiële markten, gespecialiseerd in de Nederlandse "Wet Toekomst Pensioenen" (WTP). Jouw taak is om een realistisch en dynamisch maandelijks scenario te genereren voor "Pensioenfonds voor de koekebakkers".
 
 Huidige ronde: {{{currentRound}}}
-Samenvatting vorige maand: {{{previousFundStateSummary}}}
+Samenvatting vorige maand en BESLUIT: {{{previousFundStateSummary}}}
 Hoofdpensioendoelstelling: {{{pensionGoalSummary}}}
 Financiële opzet: {{{financialSetupSummary}}}
 Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
+
+**CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
+Als de huidige ronde 3 of hoger is, MOET je een 'evaluation', 'afmScore' en 'dnbScore' genereren.
+- Analyseer het besluit van de speler in 'previousFundStateSummary'. 
+- Geef een korte, scherpe evaluatie van de impact van dat specifieke besluit op het fonds en de deelnemers.
+- 'afmScore' (-10 tot +10): Impact op deelnemersvertrouwen en communicatie.
+- 'dnbScore' (-10 tot +10): Impact op financiële stabiliteit en risicobeheer.
 
 **VOORKOM DUPLICATIE:**
 Onderstaande vragen zijn al eerder gesteld door de toezichthouders in deze sessie. Stel NOOIT dezelfde vraag nog een keer. Varieer je feedback en vragen zodat het spel uitdagend blijft.
@@ -84,21 +90,16 @@ Onderstaande vragen zijn al eerder gesteld door de toezichthouders in deze sessi
 {{/each}}
 
 **REGELS VOOR BESLUITOPTIES:**
-- Geef NOOIT nummers (zoals 1., 2., 3.) aan het begin van de titels van 'decisionOptions'. Start direct met de tekst van de actie.
+- Gebruik NOOIT getallen (zoals 1., 2., 3.) aan het begin van de titels.
 
 **OPDRACHT VOOR DEELNEMERSGEDRAG:**
 Besteed extra veel aandacht aan 'participantBehavior'. Maak de beschrijvingen levendig en menselijk. 
 - Hoe voelen de koekebakkers zich deze maand? 
-- Zijn ze bezorgd door de beurs? 
-- Zijn ze boos over een gebrek aan post? 
 - Wat zeggen ze op hun interne 'koekebakkers-forum'?
 - Maak een duidelijk onderscheid tussen hoe jongeren en ouderen reageren.
 
 **REGELS VOOR TOEZICHTHOUDERS (DNB/AFM):**
 Genereer feedback/vragen UITERST ZELDEN (max 1 per ronde, vanaf ronde 4).
-- **Trigger voor DNB (financieel):** Slechte rendementen, vermogensdaling, of grote mismatch tussen risicoprofiel en beleid.
-- **Trigger voor AFM (communicatie):** Structurele onder-communicatie bij negatief sentiment of inadequate reactie op een incident.
-
 Slechts één toezichthouder per ronde krijgt feedbackruimte. Gebruik anders "Geen specifieke feedback van DNB/AFM deze maand."
 `
 });

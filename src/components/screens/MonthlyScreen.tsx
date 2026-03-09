@@ -55,6 +55,7 @@ export default function MonthlyScreen() {
     
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
+    const lastSeenRoundRef = useRef<number | null>(null);
 
     const roundData = useMemo(() => {
         const report = gameState.monthlyReports[currentRound - 2];
@@ -120,6 +121,26 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
+    // Logic to trigger transitions when data arrives for all users
+    useEffect(() => {
+        if (!roundData.hasData || isReviewMode) return;
+
+        const currentReport = roundData.report;
+        
+        // Only trigger transition if we haven't shown it for THIS round's report yet
+        if (lastSeenRoundRef.current !== currentRound) {
+            lastSeenRoundRef.current = currentRound;
+            setScenario(currentReport);
+            setIsLoading(false);
+
+            if (currentReport.evaluation && currentRound > 2) {
+                setTransitionStep('evaluation');
+            } else {
+                setTransitionStep('intro');
+            }
+        }
+    }, [roundData.hasData, currentRound, isReviewMode, roundData.report]);
+
     useEffect(() => {
         if (isReviewMode) {
             setTransitionStep('none');
@@ -134,8 +155,7 @@ export default function MonthlyScreen() {
         }
 
         if (roundData.hasData) {
-            setScenario(roundData.report);
-            setIsLoading(false);
+            // Handled by the other effect above to enable transitions for all
             return;
         }
 
@@ -171,21 +191,13 @@ export default function MonthlyScreen() {
                 }
             }
 
-            if (newScenario.evaluation && currentRound > 2) {
-                setTransitionStep('evaluation');
-            } else {
-                setTransitionStep('intro');
-            }
-
-            if (currentRound >= 4 && newScenario.dnbFeedback && newScenario.dnbFeedback !== "Geen specifieke feedback van DNB deze maand.") {
-                openRegulatoryQuestion({body: 'DNB', question: newScenario.dnbFeedback})
-            }
-            if (currentRound >= 4 && newScenario.afmFeedback && newScenario.afmFeedback !== "Geen specifieke feedback van AFM deze maand.") {
-                openRegulatoryQuestion({body: 'AFM', question: newScenario.afmFeedback})
-            }
+            // Note: transitionStep is set in the other useEffect when monthlyReports updates
         }
 
         async function fetchScenario() {
+            // Only the chairperson initiates the fetch
+            if (gameState.user?.uid !== gameState.chairpersonId) return;
+
             if (!gameState.fundSettings) {
                 setError("Fondsinstellingen niet gevonden.");
                 setIsLoading(false);
@@ -217,7 +229,7 @@ export default function MonthlyScreen() {
 - Belangrijkste gebeurtenis: ${lastReport.eventDescription}
 - Marktontwikkelingen: ${lastReport.marketConditions.generalMarketDevelopments}
 - Sentiment deelnemers: ${lastReport.participantBehavior.generalSentiment}
-- Besluit van de speler: ${lastDecision?.description || "Geen specifieke actie."}
+- BESLUIT VAN HET BESTUUR: ${lastDecision?.description || "Geen specifieke actie ondernomen."}
 `;
             }
 
@@ -246,7 +258,7 @@ export default function MonthlyScreen() {
         }
 
         fetchScenario();
-    }, [currentRound, roundData.hasData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore]);
+    }, [currentRound, roundData.hasData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore, gameState.user, gameState.chairpersonId]);
     
     const handleNextRound = () => {
         if (isReviewMode) {

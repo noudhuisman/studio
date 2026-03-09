@@ -1,4 +1,3 @@
-
 [
     {
         "fundPopulation": { "totalParticipantsChange": 120, "employersChange": 3 },
@@ -12,9 +11,9 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15200, "Middengroep": 20300, "Ouderen": 25100 }
         },
         "participantBehavior": {
-            "generalSentiment": "Deelnemers zijn over het algemeen optimistisch door de positieve marktberichten.",
+            "generalSentiment": "Er waait een frisse wind door het 'Koekebakkers-forum'. Deelnemers reageren verheugd op de groene cijfers op de beurs. Vooral de jongere generatie ziet hun fictieve pensioenpotjes voor het eerst serieus groeien en deelt screenshots van hun portalen. Bij de gepensioneerden heerst een voorzichtige tevredenheid; zij hopen vooral dat deze groei de basis legt voor toekomstige indexaties.",
             "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling."],
-            "communicationImpact": "De digitale nieuwsbrief over de economische vooruitzichten is goed ontvangen en heeft het vertrouwen versterkt."
+            "communicationImpact": "De recente update over de economische voorspoed is ingeslagen als een warme wafel. Het heeft de angst weggenomen dat de overstap naar het nieuwe stelsel alleen maar onzekerheid zou brengen. Deelnemers voelen zich voor het eerst in lange tijd weer positief verbonden met hun fonds."
         },
         "eventDescription": "Een onverwacht sterke economische groei biedt kansen voor het beleggingsrendement.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -41,9 +40,9 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 14800, "Middengroep": 19900, "Ouderen": 24800 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er is groeiende onrust onder deelnemers door de negatieve krantenkoppen over de beurzen.",
+            "generalSentiment": "De sfeer is omgeslagen naar 'code rood'. Op sociale media uiten koekebakkers hun zorgen over de veiligheid van hun opgebouwde rechten nu de wereld in brand lijkt te staan. Vooral deelnemers die bijna met pensioen gaan, maken zich grote zorgen dat deze dip hun startkapitaal blijvend gaat aantasten. Er wordt zelfs geroepen om 'terug naar het oude stelsel' te gaan.",
             "specificIncidents": ["Veel deelnemers loggen in op het pensioenportaal om hun actuele vermogen te controleren.", "Sociale media berichten speculeren over de veiligheid van pensioenen."],
-            "communicationImpact": "De algemene FAQ over marktschommelingen werd gewaardeerd, maar de onrust blijft bestaan omdat er geen specifieke actie is aangekondigd."
+            "communicationImpact": "De algemene FAQ over marktschommelingen werd door de meeste deelnemers als 'een pleister op een houten been' ervaren. Men mist een duidelijke, menselijke stem vanuit het bestuur die uitlegt wat het fonds concreet doet om deze storm te doorstaan."
         },
         "eventDescription": "Plotselinge geopolitieke spanningen veroorzaken een scherpe daling op de aandelenmarkten.",
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
@@ -70,9 +69,9 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 14900, "Middengroep": 20000, "Ouderen": 24700 }
         },
         "participantBehavior": {
-            "generalSentiment": "Deelnemers zijn verward; berichten over inflatie en renteverhogingen zijn complex.",
+            "generalSentiment": "Er heerst verwarring over de 'rente-paradox'. Deelnemers lezen dat de rente stijgt (wat goed zou moeten zijn), maar zien tegelijkertijd hun boodschappen en hun obligatie-waarden onder druk staan. Vooral de middengroep, die zowel met pensioenopbouw als met hun eigen hypotheekrente bezig is, vraagt zich af wat dit onder de streep betekent voor hun koopkracht later.",
             "specificIncidents": ["Oudere deelnemers maken zich zorgen over de impact van inflatie op hun toekomstige koopkracht.", "Er is een duidelijke vraag naar simpele uitleg over de relatie tussen rente, inflatie en pensioen."],
-            "communicationImpact": "De communicatie over dit onderwerp werd als te technisch ervaren, wat voor extra onzekerheid zorgde bij een deel van de deelnemers."
+            "communicationImpact": "De eerdere, technische uitleg over rente en inflatie is door de meerderheid terzijde geschoven. Deelnemers geven aan dat ze 'door de bomen het bos niet meer zien' en behoefte hebben aan concrete voorbeelden in plaats van macro-economische theorieën."
         },
         "eventDescription": "Een onverwachte renteverhoging door de centrale bank leidt tot onzekerheid en complexe vragen.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -99,9 +98,9 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15500, "Middengroep": 20500, "Ouderen": 25300 }
         },
         "participantBehavior": {
-            "generalSentiment": "Zeer positief. De groei van de sector geeft vertrouwen in de toekomst van het pensioen.",
+            "generalSentiment": "Er hangt een jubelstemming in de bakkerijen. De instroom van nieuwe collega's geeft een gevoel van stabiliteit en trots. Op het forum worden nieuwe koekebakkers hartelijk verwelkomd. Deze positieve dynamiek vertaalt zich direct naar een groter vertrouwen in het fonds; men ziet de groei als een bevestiging dat de sector (en daarmee het pensioen) een gezonde toekomst heeft.",
             "specificIncidents": ["Nieuwe, jonge werknemers melden zich aan, met veel vragen over de pensioenregeling.", "Werkgevers vragen om voorlichtingssessies voor hun nieuwe personeel."],
-            "communicationImpact": "De proactieve communicatie naar werkgevers en nieuwe deelnemers heeft de onboarding versoepeld en veel vragen weggenomen."
+            "communicationImpact": "De verwelkoming van nieuwe deelnemers is zeer positief ontvangen. Het fonds wordt door de nieuwkomers gezien als een moderne, transparante partner in plaats van een stoffig instituut. Dit heeft de drempel voor jongeren om zich in hun pensioen te verdiepen aanzienlijk verlaagd."
         },
         "eventDescription": "Onverwachte groei in de sector leidt tot een instroom van nieuwe, jonge deelnemers.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -128,9 +127,9 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15000, "Middengroep": 20100, "Ouderen": 24900 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er is verontwaardiging, met name onder jongere deelnemers, over de duurzaamheid van de beleggingen.",
+            "generalSentiment": "De verontwaardiging op het 'Koekebakkers-forum' is tastbaar en bitter. Vooral jongere deelnemers voelen zich verraden; zij verwachten dat hun pensioengeld bijdraagt aan een betere wereld, niet aan milieuschade. De sfeer is activistisch geworden, met oproepen tot een collectieve boycot van de portalen. Oudere deelnemers zijn kritisch over het mogelijke verlies aan rendement door deze reputatieschade.",
             "specificIncidents": ["Een online petitie die het fonds oproept te desinvesteren gaat rond.", "Kritische vragen tijdens de jaarvergadering over het ESG-beleid."],
-            "communicationImpact": "Het standaard duurzaamheidsrapport op de website wordt als onvoldoende en te generiek ervaren in het licht van de huidige crisis."
+            "communicationImpact": "Het huidige duurzaamheidsverslag wordt op sociale media weggezet als 'greenwashing'. Deelnemers pikken het niet langer dat er alleen in algemeenheden wordt gesproken terwijl er een concreet schandaal speelt. Ze eisen onmiddellijke actie en transparantie over de keuzes van het bestuur."
         },
         "eventDescription": "Reputatiecrisis door een milieuschandaal bij een belangrijke belegging.",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
