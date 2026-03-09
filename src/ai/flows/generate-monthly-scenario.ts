@@ -87,7 +87,8 @@ Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFee
 - 'regulatorFeedback': Oordeel van AFM (zorgplicht/transparantie) en DNB (stabiliteit/beheersing).
 
 **INTERVENTIES (Vragen DNB/AFM):**
-Stel regelmatig (ongeveer om de 2-3 rondes) een kritische vraag vanuit DNB of AFM in 'dnbFeedback' of 'afmFeedback'. Als je een vraag stelt, eindig deze dan met een vraagteken (?). De rest van het team moet deze vraag verplicht beantwoorden.
+Stel pas kritische vragen (eindigend met een vraagteken ?) vanaf ronde 4. In ronde 2 en 3 geef je alleen feedback of observaties, NOOIT een vraag.
+Vanaf ronde 4 stel je ongeveer om de 2-3 rondes een kritische vraag vanuit DNB of AFM. De rest van het team moet deze vraag verplicht beantwoorden.
 
 **VOORKOM DUPLICATIE:**
 Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer of geef dezelfde feedback.

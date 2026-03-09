@@ -65,9 +65,9 @@ const FEEDBACK_POOLS = {
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er vragen hangen.",
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er vragen hangen.",
             "Deelnemers hebben de informatie ontvangen, maar de echte betrokkenheid blijft nog achter.",
-            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading for de meeste koekebakkers.",
+            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading voor de meeste koekebakkers.",
             "Men is gematigd tevreden. De informatie is duidelijk, maar mist soms de persoonlijke 'touch' waar men op hoopte."
         ],
         regulators: [
@@ -103,7 +103,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     } else if (isMinimal) {
         scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit.`;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
     }
 
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
@@ -250,7 +250,7 @@ export default function MonthlyScreen() {
                     newScenario = enhanceScenarioWithDynamicFeedback(newScenario, lastDecisionText, currentRound);
 
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
-                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve begeleiding vanuit het fonds zorgt for een gevoel van 'aan je lot overgelaten worden'.";
+                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve begeleiding vanuit het fonds zorgt voor een gevoel van 'aan je lot overgelaten worden'.";
                         newScenario.afmScore = (newScenario.afmScore || 0) - 2;
                     }
 
@@ -315,8 +315,8 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // Trigger regulatory question if detected (Chairperson only)
-            if (gameState.user?.uid === gameState.chairpersonId) {
+            // Trigger regulatory question if detected (Chairperson only, from round 4 onwards)
+            if (gameState.user?.uid === gameState.chairpersonId && currentRound >= 4) {
                 if (newScenario.dnbFeedback && newScenario.dnbFeedback.includes('?')) {
                     openRegulatoryQuestion({ body: 'DNB', question: newScenario.dnbFeedback });
                 } else if (newScenario.afmFeedback && newScenario.afmFeedback.includes('?')) {
@@ -537,7 +537,7 @@ export default function MonthlyScreen() {
                         </CardHeader>
                         <CardContent className="p-4 md:p-8 space-y-4 md:space-y-6">
                             <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
-                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen for deze maand.
+                                Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
                             </p>
                             <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full sm:w-auto px-8 h-10 md:h-14 text-sm md:text-lg font-bold shadow-xl">
                                 Bekijk Maandrapport <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
