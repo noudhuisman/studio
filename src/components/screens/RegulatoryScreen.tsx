@@ -375,7 +375,7 @@ export default function RegulatoryScreen() {
                                                             
                                                             {isSelected && (
                                                                 <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen for:</span>
+                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
                                                                     <div className="flex flex-wrap gap-1.5">
                                                                         {COHORTS.map(cohort => (
                                                                             <Button
