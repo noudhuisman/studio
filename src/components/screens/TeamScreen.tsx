@@ -236,44 +236,44 @@ export default function TeamScreen() {
 
   return (
     <div className="flex flex-col min-h-svh bg-background">
-      <header className="p-4 flex justify-between items-center bg-card border-b shrink-0">
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
-          <span className="font-bold text-lg">Pensioenfonds Sim</span>
+      <header className="p-3 sm:p-4 flex justify-between items-center bg-card border-b shrink-0 sticky top-0 z-50">
+        <div className="flex items-center gap-2 mr-2">
+          <Users className="h-5 w-5 text-primary shrink-0" />
+          <span className="font-bold text-sm sm:text-lg truncate">Pensioenfonds Sim</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/leaderboard">
-              <Trophy className="h-4 w-4 mr-2 text-amber-500" />
-              Ranglijst
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Button variant="ghost" size="sm" asChild className="px-2 sm:px-3 h-9">
+            <Link href="/leaderboard" title="Topscores">
+              <Trophy className="h-4 w-4 sm:mr-2 text-amber-500" />
+              <span className="hidden md:inline">Ranglijst</span>
             </Link>
           </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/about">
-              <Info className="h-4 w-4 mr-2 text-muted-foreground" />
-              Over de app
+          <Button variant="ghost" size="sm" asChild className="px-2 sm:px-3 h-9">
+            <Link href="/about" title="Over de app">
+              <Info className="h-4 w-4 sm:mr-2 text-muted-foreground" />
+              <span className="hidden md:inline">Over de app</span>
             </Link>
           </Button>
           {isAdmin && (
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/admin">
-                <Wrench className="h-4 w-4 mr-2" />
-                Editor
+            <Button variant="ghost" size="sm" asChild className="px-2 sm:px-3 h-9">
+              <Link href="/admin" title="Content Editor">
+                <Wrench className="h-4 w-4 sm:mr-2" />
+                <span className="hidden md:inline">Editor</span>
               </Link>
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut className="h-4 w-4 mr-2" />
-            Uitloggen
+          <Button variant="ghost" size="sm" onClick={handleLogout} className="px-2 sm:px-3 h-9 text-muted-foreground hover:text-destructive" title="Uitloggen">
+            <LogOut className="h-4 w-4 sm:mr-2" />
+            <span className="hidden md:inline">Uitloggen</span>
           </Button>
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center p-4 py-12">
+      <div className="flex-1 flex items-center justify-center p-4 py-8 sm:py-12">
         <div className="w-full max-w-5xl space-y-8">
           <div className="text-center space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight">Kies uw spelvorm</h1>
-              <p className="text-muted-foreground">Speel solo of werk samen in een teambestuur.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Kies uw spelvorm</h1>
+              <p className="text-sm sm:text-base text-muted-foreground">Speel solo of werk samen in een teambestuur.</p>
           </div>
 
           {isGuest && (
@@ -296,7 +296,7 @@ export default function TeamScreen() {
 
           {myTeams.length > 0 && (
               <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground uppercase tracking-wider px-1">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-muted-foreground uppercase tracking-wider px-1">
                       <Briefcase className="h-4 w-4" />
                       <span>Mijn Teams</span>
                   </div>
