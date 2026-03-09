@@ -41,7 +41,7 @@ export default function StartScreen() {
 
   if (!showSetup) {
     return (
-        <div className="flex items-center justify-center min-h-svh bg-background p-4 cursor-pointer" onClick={() => setShowSetup(true)}>
+        <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16 cursor-pointer" onClick={() => setShowSetup(true)}>
             <div className="w-full max-w-2xl text-center animate-in fade-in-0 zoom-in-95 duration-1000">
                 <Card className="shadow-2xl border">
                     <CardHeader className="items-center p-8 md:p-12">
@@ -50,7 +50,7 @@ export default function StartScreen() {
                         </div>
                         <CardTitle className="font-headline text-3xl">Welkom bij Pensioenfonds Sim</CardTitle>
                         <CardDescription className="text-sm">
-                            De simulatie voor het bestuur van {gameState.fundName}.
+                            De simulatie for het bestuur van {gameState.fundName}.
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -61,7 +61,7 @@ export default function StartScreen() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-svh bg-background p-4">
+    <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16">
       <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
         {/* Top Navigation Row - Responsive */}
         <div className="flex justify-end items-center gap-1 p-2 sm:p-4 bg-muted/10 border-b">
@@ -92,7 +92,7 @@ export default function StartScreen() {
         </div>
 
         <CardHeader className="pt-6 sm:pt-8">
-          <CardTitle className="font-headline text-2xl sm:text-3xl">Klaar voor de start?</CardTitle>
+          <CardTitle className="font-headline text-2xl sm:text-3xl">Klaar for de start?</CardTitle>
           <CardDescription className="text-xs sm:text-sm">
             Team: <span className="font-bold text-foreground">{gameState.teamName}</span> | Modus: <span className="font-bold text-foreground">{gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}</span>
           </CardDescription>

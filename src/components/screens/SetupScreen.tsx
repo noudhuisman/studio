@@ -28,8 +28,8 @@ const formSchema = z.object({
     regeling: z.enum(['SPR', 'FPR'], { required_error: "Kies een regeling." }),
     premie: z.number({ required_error: "Stel een premiepercentage in."}).min(5, "Premie moet minimaal 5% zijn.").max(30, "Premie mag maximaal 30% zijn."),
     pensioenDoelstelling: z.enum(['voorzichtig', 'neutraal', 'ambitieus'], { required_error: "Kies een doelstelling." }),
-    langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak voor langlevenrisico." }),
-    schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak voor schommelingen." }),
+    langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak for langlevenrisico." }),
+    schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak for schommelingen." }),
     beschermingsRendementPercentage: z.number().min(0).max(100),
   }),
   risicoBeleid: z.object({
@@ -139,7 +139,7 @@ export default function SetupScreen() {
     
     toast({
       title: "Voorstel geladen",
-      description: "Een gebalanceerd voorstel is voor u ingevuld. U kunt dit nog naar wens aanpassen."
+      description: "Een gebalanceerd voorstel is for u ingevuld. U kunt dit nog naar wens aanpassen."
     });
   };
 
@@ -158,7 +158,7 @@ export default function SetupScreen() {
   if (showIntro) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
-            <div className="flex flex-col md:items-center md:justify-center py-2 md:py-12">
+            <div className="flex flex-col items-center py-2 md:py-8">
                 <Card className="w-full max-w-3xl animate-in fade-in zoom-in-95 duration-500">
                     <CardHeader>
                       <CardDescription>Ronde 1: Opdracht</CardDescription>
@@ -166,7 +166,7 @@ export default function SetupScreen() {
                     </CardHeader>
                     <CardContent className="space-y-4 text-sm text-muted-foreground">
                         <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
-                        <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
+                        <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling for de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen for alle deelnemers.</p>
                         <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
                         <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid gebaseerd op de risicohouding van de deelnemerspopulatie, en het inrichten van een effectief communicatiebeleid.</p>
                         <p>Wij hebben vertrouwen in uw expertise en zien de uitwerking van de plannen met belangstelling tegemoet.</p>
@@ -201,7 +201,7 @@ export default function SetupScreen() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg font-semibold">Financiële Opzet</CardTitle>
-                  <CardDescription>Maak hier de fundamentele keuzes voor de financiële structuur van het fonds.</CardDescription>
+                  <CardDescription>Maak hier de fundamentele keuzes for de financiële structuur van het fonds.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
                   <FormField control={form.control} name="financieleOpzet.regeling" render={({ field }) => (
@@ -217,7 +217,7 @@ export default function SetupScreen() {
                                 </FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Solidaire Premieregeling (SPR)</FormLabel>
-                                    <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.</FormDescription>
+                                    <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid for de deelnemer.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -251,7 +251,7 @@ export default function SetupScreen() {
                           />
                         </FormControl>
                         <FormDescription>
-                          Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten voor werkgever en werknemer.
+                          Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten for werkgever en werknemer.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -284,7 +284,7 @@ export default function SetupScreen() {
                           />
                         </FormControl>
                         <FormDescription>
-                          Bepaal hoeveel van het rendement wordt gebruikt voor bescherming van de uitkering (stabiliteit) versus overrendement (potentieel voor indexatie).
+                          Bepaal hoeveel van het rendement wordt gebruikt for bescherming van de uitkering (stabiliteit) versus overrendement (potentieel for indexatie).
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -335,7 +335,7 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                    <FormDescription>Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt voor solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
+                                    <FormDescription>Voordeel: Bescherming for alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt for solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
@@ -361,7 +361,7 @@ export default function SetupScreen() {
                                 <FormControl><RadioGroupItem value="gespreid" /></FormControl>
                                 <div className="space-y-1">
                                     <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
-                                    <FormDescription>Voordeel: Zorgt voor een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
+                                    <FormDescription>Voordeel: Zorgt for een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
                                 </div>
                            </FormItem>
                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
