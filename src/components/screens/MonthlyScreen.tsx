@@ -43,6 +43,39 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
+/**
+ * Helper to generate dynamic impact and feedback for Predefined mode based on the previous decision.
+ */
+function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null): GenerateMonthlyScenarioOutput {
+    if (!prevDecision) return scenario;
+
+    const decisionLower = prevDecision.toLowerCase();
+    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq');
+
+    // Dynamic Impact Section
+    if (isProactive) {
+        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt vruchten af. Deelnemers voelen zich serieus genomen en de extra uitleg over de situatie van vorige maand heeft veel kou uit de lucht gehaald.`;
+    } else if (isMinimal) {
+        scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers op het forum geïnterpreteerd als onzekerheid of desinteresse. De roep om meer transparantie groeit.`;
+    } else {
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn gevolgen van de keuzes.`;
+    }
+
+    // Dynamic Feedback Sections (for the transition screen)
+    if (isProactive) {
+        scenario.participantFeedback = `De koekebakkers waarderen de actieve rol van het bestuur. "Eindelijk een fonds dat echt praat met ons," klinkt het op het forum. De werkgevers zien een hogere betrokkenheid bij de medewerkers.`;
+        scenario.regulatorFeedback = `De AFM is positief gestemd over de transparante koers. Het fonds toont aan de zorgplicht serieus te nemen door complexe materie toegankelijk te maken.`;
+        scenario.afmScore = (scenario.afmScore || 0) + 3;
+    } else if (isMinimal) {
+        scenario.participantFeedback = `Er heerst onbegrip in de bakkerijen. Men vindt de informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich verschuilt achter technische termen.`;
+        scenario.regulatorFeedback = `De AFM plaatst een kritische kanttekening bij de reactieve houding. DNB benadrukt dat rust in de tent essentieel is voor de langetermijnstabiliteit en dat actieve sturing op sentiment ontbreekt.`;
+        scenario.afmScore = (scenario.afmScore || 0) - 3;
+    }
+
+    return scenario;
+}
+
 export default function MonthlyScreen() {
     const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
     const [scenario, setScenario] = useState<GenerateMonthlyScenarioOutput | null>(null);
@@ -58,8 +91,8 @@ export default function MonthlyScreen() {
     const isFetchingRef = useRef<boolean>(false);
 
     const roundData = useMemo(() => {
-        const report = gameState.monthlyReports.find(r => r.round === currentRound);
-        return { hasData: !!report, report };
+        // Find the report specifically by its stored round number
+        return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
     useEffect(() => {
@@ -120,28 +153,30 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
+    // Listen for data arriving in the database (synced from chairperson)
     useEffect(() => {
-        if (!roundData.hasData || isReviewMode) return;
+        if (!roundData || isReviewMode) return;
 
-        const currentReport = roundData.report;
         if (lastSeenRoundRef.current !== currentRound) {
             lastSeenRoundRef.current = currentRound;
-            setScenario(currentReport!);
+            setScenario(roundData);
             setIsLoading(false);
 
-            if ((currentReport!.participantFeedback || currentReport!.regulatorFeedback) && currentRound > 2) {
+            // Determine if we should show evaluation or intro
+            if ((roundData.participantFeedback || roundData.regulatorFeedback) && currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
             }
         }
-    }, [roundData.hasData, currentRound, isReviewMode, roundData.report]);
+    }, [roundData, currentRound, isReviewMode]);
 
+    // Initial fetch (Chairperson only)
     useEffect(() => {
         if (isReviewMode) {
             setTransitionStep('none');
-            if (roundData.hasData) {
-                setScenario(roundData.report!);
+            if (roundData) {
+                setScenario(roundData);
                 setIsLoading(false);
             } else {
                 setError("Gegevens voor deze ronde zijn niet beschikbaar.");
@@ -150,56 +185,8 @@ export default function MonthlyScreen() {
             return;
         }
 
-        if (lastSeenRoundRef.current !== null && lastSeenRoundRef.current !== currentRound && !roundData.hasData) {
-            setScenario(null);
-            setIsLoading(true);
-            setTransitionStep('none');
-        }
-
-        if (roundData.hasData) {
-            return;
-        }
-
-        const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
-            if ((newScenario.participantFeedback || newScenario.regulatorFeedback) && currentRound > 2) {
-                setTransitionStep('evaluation');
-            } else {
-                setTransitionStep('intro');
-            }
-
-            setScenario(newScenario);
-            addMonthlyReport(newScenario, currentRound);
-            
-            addHistoryEvent({
-                title: `Maandrapportage Ronde ${currentRound}`,
-                description: newScenario.eventDescription,
-                type: 'report'
-            });
-
-            if (currentRound > 2) {
-                const combinedFeedback = `${newScenario.participantFeedback || ""}\n\n${newScenario.regulatorFeedback || ""}`.trim();
-                if (newScenario.afmScore !== undefined) {
-                    addRoundScore(currentRound - 1, newScenario.afmScore, combinedFeedback, 'AFM');
-                    addHistoryEvent({
-                        type: 'score',
-                        title: `Evaluatie AFM Ronde ${currentRound - 1}`,
-                        description: newScenario.regulatorFeedback || combinedFeedback,
-                        score: newScenario.afmScore,
-                        regulator: 'AFM'
-                    });
-                }
-                if (newScenario.dnbScore !== undefined) {
-                    addRoundScore(currentRound - 1, newScenario.dnbScore, combinedFeedback, 'DNB');
-                    addHistoryEvent({
-                        type: 'score',
-                        title: `Evaluatie DNB Ronde ${currentRound - 1}`,
-                        description: newScenario.regulatorFeedback || combinedFeedback,
-                        score: newScenario.dnbScore,
-                        regulator: 'DNB'
-                    });
-                }
-            }
-        }
+        // If data already exists in DB, don't fetch
+        if (roundData) return;
 
         async function fetchScenario() {
             if (gameState.user?.uid !== gameState.chairpersonId || isFetchingRef.current) return;
@@ -213,13 +200,23 @@ export default function MonthlyScreen() {
             isFetchingRef.current = true;
             setIsLoading(true);
 
+            // Get last decision text for dynamic feedback
+            const lastDecisionObj = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
+            const lastDecisionText = lastDecisionObj?.description || null;
+
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
+                    
+                    // Inject dynamic feedback based on the board's previous action
+                    newScenario = enhanceScenarioWithDynamicFeedback(newScenario, lastDecisionText);
+
+                    // Add slight random variations based on fund settings
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
-                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve communicatie zorgt voor onrust.";
+                        newScenario.participantBehavior.generalSentiment += " Het gebrek aan proactieve begeleiding vanuit het fonds zorgt voor een gevoel van 'aan je lot overgelaten worden'.";
                         newScenario.afmScore = (newScenario.afmScore || 0) - 2;
                     }
+
                     handleNewScenario(newScenario);
                     setIsLoading(false);
                     isFetchingRef.current = false;
@@ -227,17 +224,17 @@ export default function MonthlyScreen() {
                 return;
             }
 
+            // AI MODE
             const settings = gameState.fundSettings as FundSettings;
-            const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
-            const lastDecision = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
-
             let previousFundStateSummary = "Eerste ronde, geen vorige staat.";
+            const lastReport = gameState.monthlyReports[gameState.monthlyReports.length-1];
+            
             if (lastReport) {
                 previousFundStateSummary = `Samenvatting vorige ronde:
 - Belangrijkste gebeurtenis: ${lastReport.eventDescription}
 - Marktontwikkelingen: ${lastReport.marketConditions.generalMarketDevelopments}
 - Sentiment deelnemers: ${lastReport.participantBehavior.generalSentiment}
-- BESLUIT VAN HET BESTUUR: ${lastDecision?.description || "Geen specifieke actie ondernomen."}
+- BESLUIT VAN HET BESTUUR: ${lastDecisionText || "Geen specifieke actie ondernomen."}
 `;
             }
 
@@ -266,8 +263,50 @@ export default function MonthlyScreen() {
             isFetchingRef.current = false;
         }
 
+        const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
+            // Update transition step locally FIRST to avoid flickering
+            if ((newScenario.participantFeedback || newScenario.regulatorFeedback) && currentRound > 2) {
+                setTransitionStep('evaluation');
+            } else {
+                setTransitionStep('intro');
+            }
+
+            addMonthlyReport(newScenario, currentRound);
+            
+            addHistoryEvent({
+                title: `Maandrapportage Ronde ${currentRound}`,
+                description: newScenario.eventDescription,
+                type: 'report'
+            });
+
+            // Store scores from the EVALUATION of the PREVIOUS round decision
+            if (currentRound > 2) {
+                const combinedFeedback = `${newScenario.participantFeedback || ""}\n\n${newScenario.regulatorFeedback || ""}`.trim();
+                if (newScenario.afmScore !== undefined) {
+                    addRoundScore(currentRound - 1, newScenario.afmScore, combinedFeedback, 'AFM');
+                    addHistoryEvent({
+                        type: 'score',
+                        title: `Evaluatie AFM Ronde ${currentRound - 1}`,
+                        description: newScenario.regulatorFeedback || combinedFeedback,
+                        score: newScenario.afmScore,
+                        regulator: 'AFM'
+                    });
+                }
+                if (newScenario.dnbScore !== undefined) {
+                    addRoundScore(currentRound - 1, newScenario.dnbScore, combinedFeedback, 'DNB');
+                    addHistoryEvent({
+                        type: 'score',
+                        title: `Evaluatie DNB Ronde ${currentRound - 1}`,
+                        description: newScenario.regulatorFeedback || combinedFeedback,
+                        score: newScenario.dnbScore,
+                        regulator: 'DNB'
+                    });
+                }
+            }
+        }
+
         fetchScenario();
-    }, [currentRound, roundData.hasData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, openRegulatoryQuestion, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore, gameState.user, gameState.chairpersonId]);
+    }, [currentRound, roundData, isReviewMode, addHistoryEvent, addMonthlyReport, gameState.fundSettings, gameState.monthlyReports, gameState.history, gameState.round, gameState.scenarioMode, toast, addRoundScore, gameState.user, gameState.chairpersonId]);
     
     const handleNextRound = () => {
         if (isReviewMode) {
@@ -289,7 +328,7 @@ export default function MonthlyScreen() {
 
         addHistoryEvent({
             title: `Besluit Ronde ${currentRound}`,
-            description: decisionText || "Geen specifieke actie ondernomen.",
+            description: decisionText || "Geen actie ondernomen.",
             type: 'decision'
         });
         advanceRound();
@@ -461,8 +500,8 @@ export default function MonthlyScreen() {
     const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
-    const returns = Object.values(scenario.marketConditions.investmentReturns);
-    const averageTotalReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
+    const returnsList = Object.values(scenario.marketConditions.investmentReturns);
+    const averageTotalReturn = returnsList.reduce((a, b) => a + b, 0) / returnsList.length;
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
 

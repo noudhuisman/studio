@@ -14,7 +14,7 @@
         "participantBehavior": {
             "generalSentiment": "De koekebakkers zijn in opperbeste stemming. Op het 'Koekebakkers-forum' wordt volop gespeculeerd over vroegpensioen door de goede rendementen. De jongere garde vraagt zich af of ze de inleg niet moeten verhogen om nog sneller een kapitaal op te bouwen, terwijl de gepensioneerden hopen dat de indexatie-kraan eindelijk weer eens echt open gaat na jaren van stilstand.",
             "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling.", "Veel gedeelde berichten op social media over de goede rendementen van het fonds."],
-            "communicationImpact": "De recente, transparante updates over de financiële gezondheid van het fonds hebben veel kou uit de lucht gehaald. Deelnemers hebben het gevoel dat het bestuur 'in control' is."
+            "communicationImpact": "De transparante updates over de financiële gezondheid van het fonds hebben veel vertrouwen gewekt. Deelnemers voelen dat het bestuur de regie voert."
         },
         "eventDescription": "Zonnige Vooruitzichten op de Markt",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -25,10 +25,8 @@
             { "title": "Neutrale nieuwsbrief", "description": "Informeert alle deelnemers actief en beheerst de verwachtingen." },
             { "title": "Proactieve nieuwsbrief & webinar", "description": "Bouwt aan een sterke vertrouwensband door actieve uitleg." }
         ],
-        "participantFeedback": "De koekebakkers waarderen de openheid van het bestuur. Vooral de uitleg over de goede rendementen zorgt voor rust in de bakkerij. Werkgevers zien dat hun personeel positiever naar de secundaire arbeidsvoorwaarden kijkt.",
-        "regulatorFeedback": "De toezichthouders zijn tevreden met de proactieve houding. De AFM prijst de focus op transparantie, terwijl DNB ziet dat het bestuur grip houdt op de communicatie in tijden van euforie.",
-        "afmScore": 5,
-        "dnbScore": 2
+        "afmScore": 2,
+        "dnbScore": 1
     },
     {
         "fundPopulation": { "totalParticipantsChange": -50, "employersChange": -1 },
@@ -44,7 +42,7 @@
         "participantBehavior": {
             "generalSentiment": "De sfeer op het forum is grimmig en neigt naar paniek. De 'koekebakkers' maken zich grote zorgen dat de wereldwijde onrust hun pensioenrechten zal verdampen. Er wordt gesproken over 'het casino van de WTP'. Vooral bij de groep die bijna met pensioen gaat, is de angst tastbaar.",
             "specificIncidents": ["Recordaantal deelnemers logt in op het pensioenportaal.", "Sociale media berichten speculeren over een mogelijke korting op pensioenen."],
-            "communicationImpact": "De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De kloof tussen bestuur en deelnemer lijkt groter dan ooit."
+            "communicationImpact": "De stilte van het bestuur wordt door velen uitgelegd als onzekerheid. Deelnemers eisen meer duiding."
         },
         "eventDescription": "Geopolitieke Storm op de Beurs",
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord?",
@@ -55,10 +53,8 @@
             { "title": "Uitgebreid artikel op website", "description": "Biedt diepgaande context voor de kritische volger." },
             { "title": "Video met eenvoudige uitleg", "description": "Maakt de situatie visueel en begrijpelijk voor iedereen." }
         ],
-        "participantFeedback": "De onrust onder de deelnemers is niet weggenomen. De roep om duidelijkheid op het Koekebakkers-forum blijft groot. Werkgevers vrezen dat de onrust de productiviteit in de bakkerijen beïnvloedt.",
-        "regulatorFeedback": "De AFM uit haar zorgen over het gebrek aan gerichte begeleiding van kwetsbare groepen. DNB vraagt om een extra analyse van de dekkingsgraad en de buffers onder deze extreme omstandigheden.",
-        "afmScore": -5,
-        "dnbScore": -2
+        "afmScore": -3,
+        "dnbScore": -1
     },
     {
         "fundPopulation": { "totalParticipantsChange": 80, "employersChange": 1 },
@@ -74,7 +70,7 @@
         "participantBehavior": {
             "generalSentiment": "Er heerst 'onbegrepen armoede'. Deelnemers klagen over inflatie die hun koopkracht uitholt. Ze snappen niet waarom het fonds niet direct de pensioenen verhoogt nu de rente stijgt.",
             "specificIncidents": ["Oudere deelnemers maken zich zorgen over koopkracht.", "Er is een roep om een 'Jip-en-Janneke' uitleg over rente en inflatie."],
-            "communicationImpact": "Eerdere technische uitleg is mislukt. Deelnemers ervaren dit als 'hogere wiskunde' om hen een rad voor de ogen te draaien."
+            "communicationImpact": "Deelnemers vinden de technische uitleg van het fonds vaak te complex en voelen zich niet gehoord."
         },
         "eventDescription": "De Rente-Paradox en Koopkracht",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -85,9 +81,7 @@
             { "title": "Webinar over rente & inflatie", "description": "Biedt dialoog en de kans om specifieke zorgen te adresseren." },
             { "title": "Gepersonaliseerde indicaties", "description": "Meest relevant voor de individu, maar technisch complex." }
         ],
-        "participantFeedback": "De deelnemers voelen zich gehoord nu het bestuur de dialoog aangaat over de inflatie. De begrijpelijke taal wordt gewaardeerd op het forum. De onzekerheid over de eigen portemonnee is iets afgenomen.",
-        "regulatorFeedback": "De AFM is positief over de inspanningen om complexe materie begrijpelijk te maken. DNB ziet een verantwoorde balans tussen het managen van verwachtingen en de financiële realiteit.",
-        "afmScore": 6,
+        "afmScore": 3,
         "dnbScore": 1
     },
     {
@@ -104,7 +98,7 @@
         "participantBehavior": {
             "generalSentiment": "Jubelstemming! De instroom van nieuwe collega's geeft de sector energie. Op het forum worden nieuwkomers warm onthaald. Men is trots om bij de koekebakkers te horen.",
             "specificIncidents": ["Nieuwe, jonge werknemers vragen naar 'groen beleggen'.", "Werkgevers vragen om goede onboarding van personeel."],
-            "communicationImpact": "De proactieve welkomstcampagne is een succes. Nieuwe deelnemers voelen zich direct serieus genomen."
+            "communicationImpact": "De moderne uitstraling van het fonds bij de start van de deelnemersreis wordt gewaardeerd."
         },
         "eventDescription": "Groei in de Sector: De Nieuwe Garde",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -114,9 +108,7 @@
             { "title": "Online welkomstbijeenkomsten", "description": "Biedt ruimte voor vragen en een gezicht bij het fonds." },
             { "title": "Fysieke bijeenkomsten", "description": "Maximale aandacht, maar hoge kosten en logistiek complex." }
         ],
-        "participantFeedback": "De nieuwe koekebakkers voelen zich welkom en betrokken vanaf dag één. De moderne aanpak van het fonds slaat aan bij de jongere generatie. Werkgevers zijn blij met de ontzorging bij de onboarding.",
-        "regulatorFeedback": "De AFM ziet een uitstekende invulling van de zorgplicht bij de start van de deelnemersreis. DNB merkt op dat de bestuurskracht meegroeit met de populatie.",
-        "afmScore": 7,
+        "afmScore": 4,
         "dnbScore": 2
     },
     {
@@ -133,7 +125,7 @@
         "participantBehavior": {
             "generalSentiment": "Bittere verontwaardiging. De koekebakkers voelen zich in hun ziel geraakt: hun geld wordt blijkbaar belegd in vervuilers. De sfeer op het forum is activistisch.",
             "specificIncidents": ["Petitie om te desinvesteren gaat viraal.", "Kritische vragen over ESG-beleid op de jaarvergadering."],
-            "communicationImpact": "Het huidige duurzaamheidsverslag wordt weggehoond als 'greenwashing'. Stilte van het bestuur wordt gezien als schuldbekentenis."
+            "communicationImpact": "Eerdere uitingen over duurzaamheid worden nu kritisch tegen het licht gehouden."
         },
         "eventDescription": "Reputatiecrisis: ESG onder Vuur",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -143,10 +135,8 @@
             { "title": "Dialoogsessie organiseren", "description": "Toont bereidheid om te luisteren, maar is onvoorspelbaar." },
             { "title": "Direct desinvesteren", "description": "Krachtig signaal, maar mogelijk financieel ongunstig op korte termijn." }
         ],
-        "participantFeedback": "De boosheid op het forum is getemperd nu het bestuur kleur bekent. Men ziet dat er naar de achterban geluisterd wordt, al blijft een deel van de koekebakkers zeer kritisch op het beleggingsproces.",
-        "regulatorFeedback": "De AFM complimenteert het bestuur met de transparante communicatie in crisistijd. DNB waarschuwt echter voor het nemen van ad-hoc beleggingsbesluiten op basis van maatschappelijke druk zonder grondige herijking van het risicoprofiel.",
-        "afmScore": 4,
-        "dnbScore": -3
+        "afmScore": 3,
+        "dnbScore": -2
     },
     {
         "fundPopulation": { "totalParticipantsChange": 15, "employersChange": 0 },
@@ -162,7 +152,7 @@
         "participantBehavior": {
             "generalSentiment": "'Beleggingsvermoeidheid'. De koekebakkers hebben het gevoel dat ze stilstaan. Men klaagt over de complexiteit van de nieuwe regeling.",
             "specificIncidents": ["Klachten over onduidelijke jaaropgave.", "Vragen over de impact van de huizenmarkt op de eigen pot."],
-            "communicationImpact": "Technische uitleg over vastgoed wordt genegeerd. Men wil eenvoud en weten waar men aan toe is."
+            "communicationImpact": "De begrijpelijkheid van de informatie is een heikel punt geworden onder de deelnemers."
         },
         "eventDescription": "Afkoelende Markten en Behoefte aan Eenvoud",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
@@ -172,9 +162,7 @@
             { "title": "Informatie-animatie maken", "description": "Maakt pensioen visueel en begrijpelijk voor een grote groep." },
             { "title": "Focusgroep met deelnemers", "description": "Geeft direct inzicht in wat deelnemers onduidelijk vinden." }
         ],
-        "participantFeedback": "De 'koekebakkers' reageren verheugd op de nieuwe, simpelere communicatievormen. De animatievideo's worden veelvuldig gedeeld op het forum. Men voelt minder afstand tot het bestuur.",
-        "regulatorFeedback": "De AFM ziet een grote stap voorwaarts in de begrijpelijkheid van de informatie. DNB benadrukt dat eenvoud niet ten koste mag gaan van de correctheid van de financiële projecties.",
-        "afmScore": 5,
+        "afmScore": 4,
         "dnbScore": 0
     }
 ]

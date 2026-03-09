@@ -45,7 +45,7 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
   participantBehavior: z.object({
     generalSentiment: z.string().describe('A rich, descriptive summary of current participant sentiment.'),
     specificIncidents: z.array(z.string()),
-    communicationImpact: z.string().describe('Assessment of how previous communication efforts were received.')
+    communicationImpact: z.string().describe('Assessment of how the SPECIFIC previous decision (in previousFundStateSummary) was received by participants.')
   }),
   eventDescription: z.string().describe('Concise textual summary of the most significant event of the current month.'),
   dnbFeedback: z.string().describe('Potential feedback or a question from regulator DNB.'),
@@ -54,8 +54,8 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     title: z.string(),
     description: z.string()
   })).optional(),
-  participantFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of participants and employers.").optional(),
-  regulatorFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of regulators (AFM/DNB).").optional(),
+  participantFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of participants and employers. MUST be dynamic based on the decision.").optional(),
+  regulatorFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of regulators (AFM/DNB). MUST be dynamic based on the decision.").optional(),
   afmScore: z.number().describe("Score from -10 to +10 for AFM perspective.").optional(),
   dnbScore: z.number().describe("Score from -10 to +10 for DNB perspective.").optional()
 });
@@ -79,10 +79,12 @@ Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
-Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFeedback', 'afmScore' en 'dnbScore' genereren.
-- 'participantFeedback': Hoe reageren de koekebakkers (werknemers) en hun werkgevers op het specifieke besluit in 'previousFundStateSummary'? Zijn ze gerustgesteld, verward of boos?
-- 'regulatorFeedback': Wat vinden de AFM en DNB van dit besluit? Is het professioneel, transparant en in lijn met de zorgplicht (AFM) en financiële stabiliteit (DNB)?
-- 'afmScore' & 'dnbScore': Geef een getal tussen -10 en +10 dat de impact op de reputatie bij deze toezichthouder weergeeft.
+Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFeedback', 'afmScore', 'dnbScore' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
+- Wees streng: als het bestuur 'niets doen' koos bij een probleem, moeten de reacties negatief zijn.
+- Wees specifiek: noem elementen uit het besluit.
+- 'communicationImpact': Hoe voelen de deelnemers zich NU over de communicatie van de vorige maand?
+- 'participantFeedback': Reactie van de werkvloer (de bakkerijen) en werkgevers op het besluit.
+- 'regulatorFeedback': Oordeel van AFM (zorgplicht/transparantie) en DNB (stabiliteit/beheersing).
 
 **VOORKOM DUPLICATIE:**
 Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer.
