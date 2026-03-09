@@ -34,6 +34,52 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
+// Feedback pools for Predefined mode to avoid repetition
+const FEEDBACK_POOLS = {
+    proactive: {
+        participants: [
+            "De koekebakkers waarderen de actieve rol van het bestuur. 'Eindelijk een fonds dat echt praat met ons,' klinkt het op het forum.",
+            "Uw proactieve houding wordt geprezen in de bakkerijen. Men voelt zich serieus genomen door de open communicatie.",
+            "De inzet van moderne communicatiemiddelen werpt vruchten af. Het vertrouwen onder de jongere garde groeit zichtbaar.",
+            "Het bestuur toont leiderschap door niet af te wachten. Deelnemers voelen dat er grip is op de situatie."
+        ],
+        regulators: [
+            "De AFM is positief gestemd over de transparante koers. Het fonds toont aan de zorgplicht serieus te nemen.",
+            "De toezichthouders waarderen de proactieve communicatie. Het versterkt het beeld van een bestuur dat 'in control' is.",
+            "Positief oordeel van de AFM: de gekozen strategie draagt bij aan een eerlijke en duidelijke informatievoorziening.",
+            "DNB ziet dat de rust in de tent wordt bewaard door tijdig in te grijpen. Dit is essentieel voor de stabiliteit."
+        ]
+    },
+    minimal: {
+        participants: [
+            "Er heerst onbegrip in de bakkerijen. Men vindt de informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich verschuilt.",
+            "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse.",
+            "Deelnemers voelen zich aan hun lot overgelaten. 'Horen we nog wat van het bestuur?' is een veelgehoorde kreet.",
+            "De radiostilte zorgt voor een vacuüm dat nu wordt ingevuld door speculaties en geruchten op sociale media."
+        ],
+        regulators: [
+            "De AFM plaatst een kritische kanttekening bij de reactieve houding. Men verwacht meer sturing op sentiment.",
+            "Toezichthouders uiten hun zorgen: het gebrek aan actie kan leiden tot een onbeheersbare reputatieschade.",
+            "DNB benadrukt dat rust in de tent essentieel is. De huidige passiviteit draagt daar niet aan bij.",
+            "Kritisch oordeel: het bestuur lijkt de ernst van de zorgen bij de achterban te onderschatten."
+        ]
+    },
+    neutral: {
+        participants: [
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er vragen hangen.",
+            "Deelnemers hebben de informatie ontvangen, maar de echte betrokkenheid blijft nog achter.",
+            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading voor de meeste koekebakkers.",
+            "Men is gematigd tevreden. De informatie is duidelijk, maar mist soms de persoonlijke 'touch' waar men op hoopte."
+        ],
+        regulators: [
+            "De toezichthouders zien een stabiel beleid, al wordt er geen extra mijl gelopen op het gebied van zorgplicht.",
+            "Een voldoende beoordeling: het bestuur voldoet aan de normen, maar toont geen uitgesproken ambitie.",
+            "De AFM vindt de koers acceptabel. De informatievoorziening is op orde, maar kan proactiever.",
+            "DNB ziet dat de basisbeheersing aanwezig is. Het bestuur houdt vast aan de gebaande paden."
+        ]
+    }
+};
+
 function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array];
   for (let i = newArray.length - 1; i > 0; i--) {
@@ -46,32 +92,32 @@ function shuffleArray<T>(array: T[]): T[] {
 /**
  * Helper to generate dynamic impact and feedback for Predefined mode based on the previous decision.
  */
-function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null): GenerateMonthlyScenarioOutput {
+function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null, round: number): GenerateMonthlyScenarioOutput {
     if (!prevDecision) return scenario;
 
     const decisionLower = prevDecision.toLowerCase();
-    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog');
-    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq');
+    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend');
+
+    const poolType = isProactive ? 'proactive' : isMinimal ? 'minimal' : 'neutral';
+    const index = round % 4; // Use round to pick a variation
 
     // Dynamic Impact Section
     if (isProactive) {
-        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt vruchten af. Deelnemers voelen zich serieus genomen en de extra uitleg over de situatie van vorige maand heeft veel kou uit de lucht gehaald.`;
+        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt vruchten af. Deelnemers voelen zich serieus genomen en de extra uitleg heeft veel kou uit de lucht gehaald.`;
     } else if (isMinimal) {
-        scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers op het forum geïnterpreteerd als onzekerheid of desinteresse. De roep om meer transparantie groeit.`;
+        scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit.`;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn gevolgen van de keuzes.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
     }
 
     // Dynamic Feedback Sections (for the transition screen)
-    if (isProactive) {
-        scenario.participantFeedback = `De koekebakkers waarderen de actieve rol van het bestuur. "Eindelijk een fonds dat echt praat met ons," klinkt het op het forum. De werkgevers zien een hogere betrokkenheid bij de medewerkers.`;
-        scenario.regulatorFeedback = `De AFM is positief gestemd over de transparante koers. Het fonds toont aan de zorgplicht serieus te nemen door complexe materie toegankelijk te maken.`;
-        scenario.afmScore = (scenario.afmScore || 0) + 3;
-    } else if (isMinimal) {
-        scenario.participantFeedback = `Er heerst onbegrip in de bakkerijen. Men vindt de informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich verschuilt achter technische termen.`;
-        scenario.regulatorFeedback = `De AFM plaatst een kritische kanttekening bij de reactieve houding. DNB benadrukt dat rust in de tent essentieel is voor de langetermijnstabiliteit en dat actieve sturing op sentiment ontbreekt.`;
-        scenario.afmScore = (scenario.afmScore || 0) - 3;
-    }
+    scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
+    scenario.regulatorFeedback = FEEDBACK_POOLS[poolType].regulators[index];
+    
+    // Adjust scores
+    if (isProactive) scenario.afmScore = (scenario.afmScore || 0) + 3;
+    if (isMinimal) scenario.afmScore = (scenario.afmScore || 0) - 3;
 
     return scenario;
 }
@@ -91,7 +137,6 @@ export default function MonthlyScreen() {
     const isFetchingRef = useRef<boolean>(false);
 
     const roundData = useMemo(() => {
-        // Find the report specifically by its stored round number
         return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
@@ -162,8 +207,8 @@ export default function MonthlyScreen() {
             setScenario(roundData);
             setIsLoading(false);
 
-            // Determine if we should show evaluation or intro
-            if ((roundData.participantFeedback || roundData.regulatorFeedback) && currentRound > 2) {
+            // Determine step - ensure it stays on evaluation if round > 2
+            if (currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
@@ -185,8 +230,12 @@ export default function MonthlyScreen() {
             return;
         }
 
-        // If data already exists in DB, don't fetch
-        if (roundData) return;
+        // If data already exists in DB, don't fetch but ensure loading is false
+        if (roundData) {
+            setScenario(roundData);
+            setIsLoading(false);
+            return;
+        }
 
         async function fetchScenario() {
             if (gameState.user?.uid !== gameState.chairpersonId || isFetchingRef.current) return;
@@ -199,6 +248,10 @@ export default function MonthlyScreen() {
 
             isFetchingRef.current = true;
             setIsLoading(true);
+            
+            // Immediate transition step for whole team (via synced state eventually, but local first for chairperson)
+            if (currentRound > 2) setTransitionStep('evaluation');
+            else setTransitionStep('intro');
 
             // Get last decision text for dynamic feedback
             const lastDecisionObj = gameState.history.filter(h => h.round === gameState.round - 1 && h.type === 'decision').pop();
@@ -209,7 +262,7 @@ export default function MonthlyScreen() {
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports)));
                     
                     // Inject dynamic feedback based on the board's previous action
-                    newScenario = enhanceScenarioWithDynamicFeedback(newScenario, lastDecisionText);
+                    newScenario = enhanceScenarioWithDynamicFeedback(newScenario, lastDecisionText, currentRound);
 
                     // Add slight random variations based on fund settings
                     if (gameState.fundSettings?.communicatieBeleid.begeleiding === 'weinig' && gameState.fundSettings?.communicatieBeleid.personalisatie === 'weinig') {
@@ -264,8 +317,8 @@ export default function MonthlyScreen() {
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
-            // Update transition step locally FIRST to avoid flickering
-            if ((newScenario.participantFeedback || newScenario.regulatorFeedback) && currentRound > 2) {
+            // Ensure step is set immediately to prevent dashboard flashing
+            if (currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
@@ -418,50 +471,58 @@ export default function MonthlyScreen() {
                             <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door verschillende belanghebbenden.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            <div className="grid gap-6">
-                                {scenario.participantFeedback && (
-                                    <div className="space-y-2">
-                                        <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                            <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
-                                            Deelnemers & Werkgevers
+                            {!scenario.participantFeedback && !scenario.regulatorFeedback && isLoading ? (
+                                <div className="py-12 flex flex-col items-center justify-center space-y-4">
+                                    <Loader text="Impactanalyse wordt geladen..." />
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="grid gap-6">
+                                        {(scenario.participantFeedback || !isLoading) && (
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                                    <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
+                                                    Deelnemers & Werkgevers
+                                                </div>
+                                                <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
+                                                    <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {(scenario.regulatorFeedback || !isLoading) && (
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                                    <Landmark className="h-3.5 w-3.5 text-amber-600" />
+                                                    Toezichthouders (AFM/DNB)
+                                                </div>
+                                                <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
+                                                    <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-2 gap-4 md:gap-6">
+                                        <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
+                                            <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
+                                            <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
+                                            </span>
                                         </div>
-                                        <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
-                                            <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback}"</p>
+                                        <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
+                                            <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
+                                            <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
+                                                {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
+                                            </span>
                                         </div>
                                     </div>
-                                )}
 
-                                {scenario.regulatorFeedback && (
-                                    <div className="space-y-2">
-                                        <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                            <Landmark className="h-3.5 w-3.5 text-amber-600" />
-                                            Toezichthouders (AFM/DNB)
-                                        </div>
-                                        <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
-                                            <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback}"</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4 md:gap-6">
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
-                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
-                                    </span>
-                                </div>
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
-                                    <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
-                                    <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
-                                    </span>
-                                </div>
-                            </div>
-
-                            <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
-                                Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
-                            </Button>
+                                    <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg" disabled={isLoading && !scenario.participantFeedback}>
+                                        Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
+                                    </Button>
+                                </>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

@@ -54,10 +54,10 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     title: z.string(),
     description: z.string()
   })).optional(),
-  participantFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of participants and employers. MUST be dynamic based on the decision.").optional(),
-  regulatorFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of regulators (AFM/DNB). MUST be dynamic based on the decision.").optional(),
-  afmScore: z.number().describe("Score from -10 to +10 for AFM perspective.").optional(),
-  dnbScore: z.number().describe("Score from -10 to +10 for DNB perspective.").optional()
+  participantFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of participants and employers. MUST be dynamic and descriptive based on the decision.").optional(),
+  regulatorFeedback: z.string().describe("Evaluation of the previous round's decision from the perspective of regulators (AFM/DNB). MUST be professional and provide clear rationale.").optional(),
+  afmScore: z.number().describe("Score from -10 to +10 for AFM perspective based on the previous decision.").optional(),
+  dnbScore: z.number().describe("Score from -10 to +10 for DNB perspective based on the previous decision.").optional()
 });
 export type GenerateMonthlyScenarioOutput = z.infer<typeof GenerateMonthlyScenarioOutputSchema>;
 
@@ -87,7 +87,7 @@ Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback', 'regulatorFee
 - 'regulatorFeedback': Oordeel van AFM (zorgplicht/transparantie) en DNB (stabiliteit/beheersing).
 
 **VOORKOM DUPLICATIE:**
-Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer.
+Onderstaande vragen zijn al eerder gesteld. Stel NOOIT dezelfde vraag nog een keer of geef dezelfde feedback.
 {{#each askedQuestions}}
 - {{this}}
 {{/each}}
