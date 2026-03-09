@@ -1,3 +1,4 @@
+
 [
     {
         "fundPopulation": { "totalParticipantsChange": 120, "employersChange": 3 },
@@ -148,5 +149,35 @@
         "evaluation": "Door direct te desinvesteren en dit krachtig te communiceren, heeft u de reputatieschade beperkt, hoewel dit op korte termijn ten koste ging van het rendement.",
         "afmScore": 4,
         "dnbScore": -3
+    },
+    {
+        "fundPopulation": { "totalParticipantsChange": 15, "employersChange": 0 },
+        "marketConditions": {
+            "investmentReturns": { "aandelen": 0.005, "obligaties": 0.002, "vastgoed": -0.01 },
+            "interestRateChange": 0.001,
+            "generalMarketDevelopments": "De huizenmarkt koelt af, wat druk zet op de vastgoedportefeuille van het fonds. Andere markten blijven zijwaarts bewegen."
+        },
+        "financialMetrics": {
+            "totalPensionAssets": 4510,
+            "averageExpectedPensionPerCohort": { "Jongeren": 15100, "Middengroep": 20200, "Ouderen": 25000 }
+        },
+        "participantBehavior": {
+            "generalSentiment": "Er is een lichte mate van 'beleggingsvermoeidheid' merkbaar op het forum. De koekebakkers hebben het gevoel dat ze stilstaan. Er wordt veel geklaagd over de administratieve rompslomp van de nieuwe regeling. De roep om meer eenvoud en minder 'bestuurlijk gedoe' klinkt luider. Men wil vooral weten: waar ben ik nu echt aan toe?",
+            "specificIncidents": ["Deelnemers klagen over de complexiteit van de nieuwe jaaropgave.", "Vragen over de impact van de afkoelende huizenmarkt op hun individuele potje."],
+            "communicationImpact": "De poging om de vastgoedstrategie technisch uit te leggen is grotendeels genegeerd. Deelnemers willen geen details over 'LTV-ratio's', maar over hun eigen toekomst. Het bestuur moet oppassen dat het contact met de basis niet verliest door te veel in jargon te blijven hangen."
+        },
+        "eventDescription": "Afkoelende Markten en Behoefte aan Eenvoud",
+        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "afmFeedback": "We zien een toename in klachten over de onduidelijkheid van het pensioenoverzicht. Hoe zorgt u ervoor dat de verstrekte informatie voor alle deelnemers begrijpelijk en transparant is?",
+        "decisionOptions": [
+            { "title": "Standaard antwoord sturen", "description": "Voordeel: Minimale belasting voor het apparaat. Nadeel: Beantwoordt de onderliggende behoefte aan eenvoud niet, wat de irritatie vergroot." },
+            { "title": "Verklarende woordenlijst toevoegen", "description": "Voordeel: Helpt bij het begrijpen van termen met relatief weinig inspanning. Nadeel: Lost de complexiteit van het overzicht zelf niet op." },
+            { "title": "Informatie-animatie maken", "description": "Voordeel: Maakt pensioen visueel en begrijpelijk voor een grote groep. Nadeel: Kost tijd om te ontwikkelen." },
+            { "title": "Focusgroep met deelnemers", "description": "Voordeel: Geeft direct inzicht in wat deelnemers onduidelijk vinden, wat leidt tot betere oplossingen. Nadeel: Intensief proces voor het bestuur." },
+            { "title": "Volledig nieuw ontwerp overzicht", "description": "Voordeel: Pakt het probleem bij de wortel aan en toont echte veranderbereidheid. Nadeel: Grote en kostbare operatie met risico op nieuwe onduidelijkheden." }
+        ],
+        "evaluation": "Door te kiezen voor een animatievideo heeft u een complex onderwerp toegankelijk gemaakt voor de gemiddelde koekebakker. Dit werd zeer positief ontvangen.",
+        "afmScore": 5,
+        "dnbScore": 0
     }
 ]

@@ -67,13 +67,18 @@ export type ChatMessage = {
   roundNumber: number;
 };
 
+export type StoredMonthlyReport = GenerateMonthlyScenarioOutput & {
+  round: number;
+  decision?: Decision | null;
+};
+
 export type GameState = {
   round: number; 
   viewingRound: number | null; 
   fundName: string;
   fundSettings: FundSettings | null;
   history: TimelineEvent[];
-  monthlyReports: (GenerateMonthlyScenarioOutput & { decision: Decision | null })[];
+  monthlyReports: StoredMonthlyReport[];
   regulatoryStrikes: number;
   activeRegulatoryQuestion: RegulatoryQuestion | null;
   lastRegulatoryEvaluation: { isSatisfactory: boolean; evaluationResult: string } | null;

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore } from '@/lib/types';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore, StoredMonthlyReport } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
@@ -15,7 +15,7 @@ interface GameContextType {
   gameState: GameState;
   startGame: () => void;
   setFundSettings: (settings: FundSettings) => void;
-  addMonthlyReport: (report: GenerateMonthlyScenarioOutput) => void;
+  addMonthlyReport: (report: GenerateMonthlyScenarioOutput, round: number) => void;
   advanceRound: () => void;
   addHistoryEvent: (event: Omit<TimelineEvent, 'round'>) => void;
   addRoundScore: (round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => void;
@@ -44,7 +44,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const db = useFirestore();
   const auth = useAuth();
 
-  // Load basic team/session info from localStorage on mount
   useEffect(() => {
     const savedTeamId = localStorage.getItem('pm_teamId');
     const savedTeamName = localStorage.getItem('pm_teamName');
@@ -66,7 +65,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, user: firebaseUser }));
   }, [firebaseUser]);
 
-  // Handle Firebase Realtime Updates
   useEffect(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
 
@@ -77,7 +75,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         if (snapshot.exists()) {
           const data = snapshot.data();
           setGameState(prev => {
-            // Reset local hide if a NEW question or evaluation arrives
             const questionChanged = JSON.stringify(data.activeRegulatoryQuestion) !== JSON.stringify(prev.activeRegulatoryQuestion);
             const evalChanged = JSON.stringify(data.lastRegulatoryEvaluation) !== JSON.stringify(prev.lastRegulatoryEvaluation);
             const shouldResetHide = questionChanged || evalChanged;
@@ -316,12 +313,17 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput) => {
+  const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput, round: number) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
+    const storedReport: StoredMonthlyReport = {
+      ...report,
+      round
+    };
+
     updateDoc(sessionRef, {
-        monthlyReports: arrayUnion({ ...report, decision: null })
+        monthlyReports: arrayUnion(storedReport)
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -467,8 +469,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.regulatoryStrikes, gameState.totalScore, gameState.teamName]);
 
   const resetGame = useCallback(() => {
-    // Clear the current session ID to force the Game component to return to TeamScreen.
-    // This allows the user to re-select the team and start a fresh session correctly.
     localStorage.removeItem('pm_sessionId');
     setGameState(prev => ({ 
         ...prev, 

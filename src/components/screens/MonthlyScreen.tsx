@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -33,7 +34,6 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
-// Helper to shuffle array
 function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array];
   for (let i = newArray.length - 1; i > 0; i--) {
@@ -55,13 +55,13 @@ export default function MonthlyScreen() {
     const isReviewMode = gameState.viewingRound !== null;
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
     const lastSeenRoundRef = useRef<number | null>(null);
+    const isFetchingRef = useRef<boolean>(false);
 
     const roundData = useMemo(() => {
-        const report = gameState.monthlyReports[currentRound - 2];
+        const report = gameState.monthlyReports.find(r => r.round === currentRound);
         return { hasData: !!report, report };
     }, [currentRound, gameState.monthlyReports]);
 
-    // Ensure we scroll to top on transitions
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
@@ -78,7 +78,6 @@ export default function MonthlyScreen() {
         return {};
     }, [gameState.pendingDecision, gameState.scenarioMode]);
 
-    // Shuffle options when scenario changes
     useEffect(() => {
         if (scenario?.decisionOptions) {
             setShuffledOptions(shuffleArray(scenario.decisionOptions));
@@ -121,19 +120,16 @@ export default function MonthlyScreen() {
         updatePendingDecision(value);
     };
 
-    // Logic to trigger transitions when data arrives for all users
     useEffect(() => {
         if (!roundData.hasData || isReviewMode) return;
 
         const currentReport = roundData.report;
-        
-        // Only trigger transition if we haven't shown it for THIS round's report yet
         if (lastSeenRoundRef.current !== currentRound) {
             lastSeenRoundRef.current = currentRound;
-            setScenario(currentReport);
+            setScenario(currentReport!);
             setIsLoading(false);
 
-            if (currentReport.evaluation && currentRound > 2) {
+            if (currentReport!.evaluation && currentRound > 2) {
                 setTransitionStep('evaluation');
             } else {
                 setTransitionStep('intro');
@@ -145,7 +141,7 @@ export default function MonthlyScreen() {
         if (isReviewMode) {
             setTransitionStep('none');
             if (roundData.hasData) {
-                setScenario(roundData.report);
+                setScenario(roundData.report!);
                 setIsLoading(false);
             } else {
                 setError("Gegevens voor deze ronde zijn niet beschikbaar.");
@@ -154,7 +150,6 @@ export default function MonthlyScreen() {
             return;
         }
 
-        // Handle round change: reset state for AI fetch if round advanced
         if (lastSeenRoundRef.current !== null && lastSeenRoundRef.current !== currentRound && !roundData.hasData) {
             setScenario(null);
             setIsLoading(true);
@@ -162,13 +157,19 @@ export default function MonthlyScreen() {
         }
 
         if (roundData.hasData) {
-            // Handled by the other effect above to enable transitions for all
             return;
         }
 
         const handleNewScenario = (newScenario: GenerateMonthlyScenarioOutput) => {
+            if (newScenario.evaluation && currentRound > 2) {
+                setTransitionStep('evaluation');
+            } else {
+                setTransitionStep('intro');
+            }
+
             setScenario(newScenario);
-            addMonthlyReport(newScenario);
+            addMonthlyReport(newScenario, currentRound);
+            
             addHistoryEvent({
                 title: `Maandrapportage Ronde ${currentRound}`,
                 description: newScenario.eventDescription,
@@ -197,18 +198,10 @@ export default function MonthlyScreen() {
                     });
                 }
             }
-
-            // CRITICAL: Set transition step immediately here to avoid dashboard flash
-            if (newScenario.evaluation && currentRound > 2) {
-                setTransitionStep('evaluation');
-            } else {
-                setTransitionStep('intro');
-            }
         }
 
         async function fetchScenario() {
-            // Only the chairperson initiates the fetch
-            if (gameState.user?.uid !== gameState.chairpersonId) return;
+            if (gameState.user?.uid !== gameState.chairpersonId || isFetchingRef.current) return;
 
             if (!gameState.fundSettings) {
                 setError("Fondsinstellingen niet gevonden.");
@@ -216,6 +209,7 @@ export default function MonthlyScreen() {
                 return;
             }
 
+            isFetchingRef.current = true;
             setIsLoading(true);
 
             if (gameState.scenarioMode === 'Predefined') {
@@ -227,6 +221,7 @@ export default function MonthlyScreen() {
                     }
                     handleNewScenario(newScenario);
                     setIsLoading(false);
+                    isFetchingRef.current = false;
                 }, 1000);
                 return;
             }
@@ -267,6 +262,7 @@ export default function MonthlyScreen() {
                 toast({ variant: "destructive", title: "AI Fout", description: result.error });
             }
             setIsLoading(false);
+            isFetchingRef.current = false;
         }
 
         fetchScenario();
@@ -324,10 +320,10 @@ export default function MonthlyScreen() {
                             </CardHeader>
                             <CardContent className="pt-12 pb-12 flex flex-col items-center justify-center space-y-6">
                                 <div className="p-4 rounded-full bg-primary/5">
-                                    <Loader text="De AI analyseert de impact van uw besluit op het fonds en de deelnemers..." className="text-primary" />
+                                    <Loader text="De toezichthouders analyseren de impact van uw besluit..." className="text-primary" />
                                 </div>
                                 <p className="text-sm text-muted-foreground text-center max-w-md italic">
-                                    "Een moment geduld alstublieft. De toezichthouders (AFM en DNB) verwerken de signalen van de markt en de koekebakkers..."
+                                    "Een moment geduld alstublieft. De AFM en DNB verwerken de signalen van de markt en de koekebakkers..."
                                 </p>
                             </CardContent>
                         </Card>
@@ -351,7 +347,7 @@ export default function MonthlyScreen() {
                         </CardHeader>
                         <CardContent className="p-12 flex flex-col items-center justify-center space-y-6">
                             <div className="p-4 rounded-full bg-accent/5">
-                                <Loader text="Het scenario voor deze maand wordt gegenereerd door de AI..." className="text-accent" />
+                                <Loader text="De situatie voor deze maand wordt voorbereid..." className="text-accent" />
                             </div>
                             <p className="text-sm text-muted-foreground text-center max-w-md italic">
                                 "We halen de laatste beurskoersen en forum-updates van de koekebakkers op..."
@@ -388,13 +384,13 @@ export default function MonthlyScreen() {
                             </div>
                             
                             <div className="grid grid-cols-2 gap-4 md:gap-6">
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner">
+                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
                                     <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact AFM</span>
                                     <span className={cn("text-2xl md:text-3xl font-black", (scenario.afmScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
                                         {(scenario.afmScore || 0) > 0 ? '+' : ''}{scenario.afmScore || 0}
                                     </span>
                                 </div>
-                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner">
+                                <div className="p-4 md:p-5 rounded-xl border-2 bg-muted/30 shadow-inner text-center">
                                     <span className="text-[9px] md:text-[10px] font-bold text-muted-foreground uppercase block mb-1 md:mb-2 tracking-widest">Impact DNB</span>
                                     <span className={cn("text-2xl md:text-3xl font-black", (scenario.dnbScore || 0) >= 0 ? "text-primary" : "text-destructive")}>
                                         {(scenario.dnbScore || 0) > 0 ? '+' : ''}{scenario.dnbScore || 0}
@@ -416,8 +412,8 @@ export default function MonthlyScreen() {
         return (
             <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Een nieuwe situatie dient zich aan">
                 <div className="flex items-center justify-center py-2 md:py-4">
-                    <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                        <CardHeader className="bg-accent/5 text-center py-4 md:py-8">
+                    <Card className="w-full max-w-2xl border-accent/50 shadow-xl border-2 animate-in fade-in zoom-in-95 duration-500 overflow-hidden text-center">
+                        <CardHeader className="bg-accent/5 py-4 md:py-8">
                             <div className="flex justify-center mb-3 md:mb-4">
                                 <div className="p-2 md:p-3 rounded-full bg-accent/10">
                                     <Sparkles className="h-6 w-6 md:h-10 md:w-10 text-accent-foreground" />
@@ -426,7 +422,7 @@ export default function MonthlyScreen() {
                             <CardDescription className="text-accent-foreground font-black uppercase tracking-[0.2em] mb-1 text-[9px] md:text-xs">Ronde {currentRound} / 14</CardDescription>
                             <CardTitle className="text-lg md:text-2xl font-bold leading-tight px-2">{scenario.eventDescription}</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-4 md:p-8 text-center space-y-4 md:space-y-6">
+                        <CardContent className="p-4 md:p-8 space-y-4 md:space-y-6">
                             <p className="text-muted-foreground text-xs md:text-base leading-relaxed">
                                 Er zijn nieuwe marktontwikkelingen en belangrijke signalen van uw deelnemers binnengekomen voor deze maand.
                             </p>
