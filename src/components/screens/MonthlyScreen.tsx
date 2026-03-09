@@ -37,44 +37,44 @@ const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 const FEEDBACK_POOLS = {
     proactive: {
         participants: [
-            "De koekebakkers waarderen de actieve rol van het bestuur. 'Eindelijk een fonds dat echt praat met ons,' klinkt het op het forum.",
-            "Uw proactieve houding wordt geprezen in de bakkerijen. Men voelt zich serieus genomen door de open communicatie.",
-            "De inzet van moderne communicatiemiddelen werpt vruchten af. Het vertrouwen onder de jongere garde groeit zichtbaar.",
-            "Het bestuur toont leiderschap door niet af te wachten. Deelnemers voelen dat er grip is op de situatie."
+            "De koekebakkers waarderen de proactieve en open houding van het bestuur enorm. 'Eindelijk een fonds dat echt praat met ons,' klinkt het op de werkvloer van de bakkerijen.",
+            "Uw inzet op moderne communicatie werpt vruchten af. Men voelt zich serieus genomen door de heldere uitleg, wat de rust in de organisatie aanzienlijk vergroot.",
+            "Het bestuur toont echt leiderschap door niet af te wachten maar de dialoog op te zoeken. Deelnemers geven aan dat dit type bestuur vertrouwen wekt voor de toekomst.",
+            "De transparante koers wordt geprezen op het forum. De koekebakkers voelen dat zij onderdeel zijn van het fonds en niet slechts een nummer in een database."
         ],
         regulators: [
-            "De AFM is positief gestemd over de transparante koers. Het fonds toont aan de zorgplicht serieus te nemen.",
-            "De toezichthouders waarderen de proactieve communicatie. Het versterkt het beeld van een bestuur dat 'in control' is.",
-            "Positief oordeel van de AFM: de gekozen strategie draagt bij aan een eerlijke en duidelijke informatievoorziening.",
-            "DNB ziet dat de rust in de tent wordt bewaard door tijdig in te grijpen. Dit is essentieel voor de stabiliteit."
+            "De AFM is zeer positief gestemd over deze proactieve koers. Het fonds toont hiermee aan de zorgplicht en transparantie-eisen uiterst serieus te nemen.",
+            "De toezichthouders waarderen de snelle en duidelijke informatievoorziening. Het versterkt het beeld van een bestuur dat 'in control' is en risico's tijdig adresseert.",
+            "Een uitstekend oordeel van de AFM: de gekozen strategie draagt bij aan een eerlijke en begrijpelijke informatievoorziening die de norm overstijgt.",
+            "DNB ziet dat de stabiliteit wordt bewaard door tijdig en transparant in te grijpen. Dit type preventieve beheersing is essentieel voor een gezonde pensioenregeling."
         ]
     },
     minimal: {
         participants: [
-            "Er heerst onbegrip in de bakkerijen. Men vindt de informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich verschuilt.",
-            "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse.",
-            "Deelnemers voelen zich aan hun lot overgelaten. 'Horen we nog wat van het bestuur?' is een veelgehoorde kreet.",
-            "De radiostilte zorgt voor een vacuüm dat nu wordt ingevuld door speculaties en geruchten op sociale media."
+            "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich liever verschuilt.",
+            "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
+            "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
+            "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en wilde geruchten op sociale media, wat het vertrouwen geen goed doet."
         ],
         regulators: [
-            "De AFM plaatst een kritische kanttekening bij de reactieve houding. Men verwacht meer sturing op sentiment.",
-            "Toezichthouders uiten hun zorgen: het gebrek aan actie kan leiden tot een onbeheersbare reputatieschade.",
-            "DNB benadrukt dat rust in de tent essentieel is. De huidige passiviteit draagt daar niet aan bij.",
-            "Kritisch oordeel: het bestuur lijkt de ernst van de zorgen bij de achterban te onderschatten."
+            "De AFM plaatst een kritische kanttekening bij deze reactieve houding. Er wordt van een modern bestuur meer sturing op het sentiment en de begrijpelijkheid verwacht.",
+            "Toezichthouders uiten hun zorgen: het gebrek aan proactieve actie kan leiden tot een onbeheersbare reputatieschade voor het fonds en de sector als geheel.",
+            "DNB benadrukt dat rust en beheersing essentieel zijn. De huidige passieve houding draagt daar niet aan bij en roept vragen op over de effectiviteit van de governance.",
+            "Een kritisch oordeel: het bestuur lijkt de ernst van de zorgen bij de achterban te onderschatten, wat een risico vormt voor de sociale stabiliteit van de regeling."
         ]
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er vragen hangen.",
-            "Deelnemers hebben de informatie ontvangen, maar de echte betrokkenheid blijft nog achter.",
-            "Een degelijke reactie van het bestuur. Niet verrassend, maar het dekt de lading voor de meeste koekebakkers.",
-            "Men is gematigd tevreden. De informatie is duidelijk, maar mist soms de persoonlijke 'touch' waar men op hoopte."
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
+            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
+            "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
         ],
         regulators: [
-            "De toezichthouders zien een stabiel beleid, al wordt er geen extra mijl gelopen op het gebied van zorgplicht.",
-            "Een voldoende beoordeling: het bestuur voldoet aan de normen, maar toont geen uitgesproken ambitie.",
-            "De AFM vindt de koers acceptabel. De informatievoorziening is op orde, maar kan proactiever.",
-            "DNB ziet dat de basisbeheersing aanwezig is. Het bestuur houdt vast aan de gebaande paden."
+            "De toezichthouders zien een stabiel en voorspelbaar beleid, al wordt er geen extra inspanning geleverd op het gebied van de actieve zorgplicht.",
+            "Een voldoende beoordeling: het bestuur voldoet aan de minimale normen en richtlijnen, maar toont geen uitgesproken ambitie om de transparantie te maximaliseren.",
+            "De AFM vindt de huidige koers acceptabel. De informatievoorziening is op orde en feitelijk juist, maar zou voor de begrijpelijkheid meer proactiviteit mogen tonen.",
+            "DNB ziet dat de basisbeheersing van het fonds aanwezig is. Het bestuur houdt vast aan de gebaande paden en vermijdt hiermee grote operationele risico's."
         ]
     }
 };
@@ -92,25 +92,26 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     if (!prevDecision) return scenario;
 
     const decisionLower = prevDecision.toLowerCase();
-    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne');
-    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend');
+    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces');
 
     const poolType = isProactive ? 'proactive' : isMinimal ? 'minimal' : 'neutral';
     const index = round % 4;
 
     if (isProactive) {
-        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt vruchten af. Deelnemers voelen zich serieus genomen en de extra uitleg heeft veel kou uit de lucht gehaald.`;
+        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
     } else if (isMinimal) {
-        scenario.participantBehavior.communicationImpact = `De afwachtende houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit.`;
+        scenario.participantBehavior.communicationImpact = `De afwachtende en minimale houding van het bestuur wordt door de deelnemers geïnterpreteerd als onzekerheid. De roep om meer transparantie groeit op het forum.`;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust, maar er blijven vragen hangen over de lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
     }
 
     scenario.participantFeedback = FEEDBACK_POOLS[poolType].participants[index];
     scenario.regulatorFeedback = FEEDBACK_POOLS[poolType].regulators[index];
     
-    if (isProactive) scenario.afmScore = (scenario.afmScore || 0) + 3;
-    if (isMinimal) scenario.afmScore = (scenario.afmScore || 0) - 3;
+    // Set dynamic scores for fixed mode
+    scenario.afmScore = isProactive ? 4 : isMinimal ? -4 : 1;
+    scenario.dnbScore = isProactive ? 2 : isMinimal ? -2 : 1;
 
     return scenario;
 }
@@ -240,9 +241,11 @@ export default function MonthlyScreen() {
                     const lastDnb = dnbScores.length > 0 ? (dnbScores[dnbScores.length - 1].score || 0) : 0;
 
                     let pref: 'AFM' | 'DNB' | 'NONE' = 'NONE';
+                    // Strategy: if score was bad, trigger a question from that regulator
                     if (qCount < 4 && currentRound >= 4) {
                         if (lastAfm < 0) pref = 'AFM';
                         else if (lastDnb < 0) pref = 'DNB';
+                        // Fallback: trigger questions at specific intervals if they haven't happened
                         else if (currentRound === 10 && !gameState.history.some(h => h.regulator === 'AFM')) pref = 'AFM';
                         else if (currentRound === 12 && !gameState.history.some(h => h.regulator === 'DNB')) pref = 'DNB';
                     }
@@ -305,6 +308,7 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
+            // Trigger question logic (min 4, max 14)
             if (currentRound >= 4) {
                 const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
                 if (qCount < 4) {
@@ -425,7 +429,7 @@ export default function MonthlyScreen() {
                                 <Star className="h-5 w-5 md:h-6 md:w-6 fill-primary" />
                                 <CardTitle className="text-lg md:text-xl">Evaluatie Vorige Maand</CardTitle>
                             </div>
-                            <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door verschillende belanghebbenden.</CardDescription>
+                            <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door de achterban en de toezichthouder.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
                             <div className="grid gap-6">
@@ -687,7 +691,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Wat communiceert u deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">
@@ -707,26 +711,26 @@ export default function MonthlyScreen() {
                                                     <div 
                                                         key={index} 
                                                         className={cn(
-                                                            "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
+                                                            "flex flex-col rounded-md border-2 p-3 transition-all shadow-sm",
                                                             isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
                                                         )}
                                                     >
-                                                        <div className="flex items-start space-x-2">
+                                                        <div className="flex items-start space-x-3">
                                                             <Checkbox
                                                                 id={`option-${index}`}
                                                                 onCheckedChange={(checked) => handleOptionToggle(option.title, !!checked)}
                                                                 checked={isSelected}
-                                                                className="h-3.5 w-3.5 mt-0.5"
+                                                                className="h-4 w-4 mt-1"
                                                             />
-                                                            <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                                                                <Label htmlFor={`option-${index}`} className="font-semibold text-[13px] cursor-pointer leading-tight">{option.title}</Label>
-                                                                <p className="text-[11px] text-muted-foreground leading-snug">{option.description}</p>
+                                                            <div className="flex flex-col gap-1 flex-1 min-w-0">
+                                                                <Label htmlFor={`option-${index}`} className="font-bold text-sm cursor-pointer leading-tight text-foreground">{option.title}</Label>
+                                                                <p className="text-[12px] text-muted-foreground leading-relaxed">{option.description}</p>
                                                             </div>
                                                         </div>
                                                         
                                                         {isSelected && (
                                                             <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Inzetten voor:</span>
+                                                                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Richt deze strategie op:</span>
                                                                 <div className="flex flex-wrap gap-1.5">
                                                                     {COHORTS.map(cohort => (
                                                                         <Button
@@ -751,7 +755,7 @@ export default function MonthlyScreen() {
                                         <Textarea 
                                             value={typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : ""}
                                             onChange={(e) => handleTextChange(e.target.value)}
-                                            placeholder="Beschrijf hier uw communicatie actie(s)..." 
+                                            placeholder="Beschrijf hier uw communicatie actie(s) en de doelgroepen..." 
                                             rows={4}
                                         />
                                     )}
