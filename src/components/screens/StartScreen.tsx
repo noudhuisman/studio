@@ -62,43 +62,49 @@ export default function StartScreen() {
 
   return (
     <div className="flex items-center justify-center min-h-svh bg-background p-4">
-      <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500">
-        <div className="absolute top-4 right-4 flex items-center gap-2">
-            <Button asChild variant="ghost" size="icon" title="Topscores">
+      <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
+        {/* Top Navigation Row - Responsive */}
+        <div className="flex justify-end items-center gap-1 p-2 sm:p-4 bg-muted/10 border-b">
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2" title="Topscores">
                 <Link href="/leaderboard">
-                    <Trophy className="h-5 w-5 text-amber-500 hover:text-amber-600" />
+                    <Trophy className="h-4 w-4 text-amber-500" />
+                    <span className="hidden sm:inline ml-1.5 text-xs">Topscores</span>
                 </Link>
             </Button>
-            <Button asChild variant="ghost" size="icon" title="Over het Spel">
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2" title="Over het Spel">
                 <Link href="/about">
-                    <Info className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                    <Info className="h-4 w-4 text-muted-foreground" />
+                    <span className="hidden sm:inline ml-1.5 text-xs">Over de app</span>
                 </Link>
             </Button>
             {isAdmin && (
-                <Button asChild variant="ghost" size="icon" title="Content Editor">
+                <Button asChild variant="ghost" size="sm" className="h-8 px-2" title="Content Editor">
                     <Link href="/admin">
-                        <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                        <Wrench className="h-4 w-4 text-muted-foreground" />
+                        <span className="hidden sm:inline ml-1.5 text-xs">Editor</span>
                     </Link>
                 </Button>
             )}
-            <Button variant="ghost" size="icon" title="Terug naar Inloggen" onClick={handleLogout}>
-                <LogOut className="h-5 w-5 text-destructive hover:text-destructive/80" />
+            <Button variant="ghost" size="sm" className="h-8 px-2 text-destructive hover:text-destructive/80 hover:bg-destructive/5" title="Terug naar Inloggen" onClick={handleLogout}>
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline ml-1.5 text-xs">Uitloggen</span>
             </Button>
         </div>
-        <CardHeader>
-          <CardTitle className="font-headline text-3xl">Klaar voor de start?</CardTitle>
-          <CardDescription>
+
+        <CardHeader className="pt-6 sm:pt-8">
+          <CardTitle className="font-headline text-2xl sm:text-3xl">Klaar voor de start?</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
             Team: <span className="font-bold text-foreground">{gameState.teamName}</span> | Modus: <span className="font-bold text-foreground">{gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}</span>
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <p className="text-sm text-muted-foreground">
+        <CardContent className="space-y-6 pb-8">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed px-2">
             Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord. Bent u klaar om de toekomst van pensioen te beheren?
           </p>
 
-          <div className="p-6 bg-muted/30 rounded-xl border border-dashed text-left space-y-3">
-            <h4 className="font-semibold text-sm">Wat u gaat doen:</h4>
-            <ul className="text-xs text-muted-foreground space-y-2 list-disc pl-4">
+          <div className="p-4 sm:p-6 bg-muted/30 rounded-xl border border-dashed text-left space-y-3 mx-2">
+            <h4 className="font-semibold text-xs sm:text-sm">Wat u gaat doen:</h4>
+            <ul className="text-[10px] sm:text-xs text-muted-foreground space-y-2 list-disc pl-4">
               <li>De regeling inrichten (Ronde 1)</li>
               <li>12 maanden lang het fonds besturen onder wisselende marktomstandigheden</li>
               <li>Reageren op het sentiment en gedrag van uw deelnemers</li>
@@ -107,12 +113,12 @@ export default function StartScreen() {
             </ul>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={handleStart} className="px-12" disabled={isStarting}>
-              {isStarting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2" />}
+          <div className="flex flex-col md:flex-row gap-3 justify-center px-4">
+            <Button size="lg" onClick={handleStart} className="w-full md:w-auto px-12 font-bold" disabled={isStarting}>
+              {isStarting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
               Start de Simulatie
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="outline" asChild className="w-full md:w-auto font-semibold">
               <Link href="/leaderboard">
                 <Trophy className="mr-2 h-4 w-4 text-amber-500" />
                 Bekijk Topscores
@@ -121,7 +127,7 @@ export default function StartScreen() {
           </div>
 
           <div className="pt-2">
-            <Button variant="link" onClick={handleLogout} className="text-muted-foreground text-xs hover:text-destructive">
+            <Button variant="link" onClick={handleLogout} className="text-muted-foreground text-[10px] sm:text-xs hover:text-destructive">
                 Terug naar Inlogscherm
             </Button>
           </div>
