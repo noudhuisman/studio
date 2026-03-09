@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -298,7 +297,7 @@ function AdminPage() {
                                   <SelectValue placeholder="Kies een gebruiker" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {allUsers?.filter(u => !team.members?.[u.id]).map(userItem => (
+                                  {allUsers?.filter(u => !team.members?.[u.id] && u.email !== 'gast@pm.sim').map(userItem => (
                                     <SelectItem key={userItem.id} value={userItem.id}>
                                       {userItem.displayName} ({userItem.email})
                                     </SelectItem>
