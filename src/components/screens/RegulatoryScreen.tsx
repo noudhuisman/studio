@@ -56,9 +56,17 @@ export default function RegulatoryScreen() {
   const isUpdatingFromSync = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
 
+  // Sanitize the initial value based on mode to prevent [object Object]
   const initialFormValue = useMemo(() => {
-    if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
-        return gameState.pendingDecision;
+    const current = gameState.pendingDecision;
+    if (current !== undefined && current !== null) {
+        if (gameState.scenarioMode === 'AI' && typeof current === 'object') {
+            return "";
+        }
+        if (gameState.scenarioMode === 'Predefined' && typeof current !== 'object') {
+            return {};
+        }
+        return current;
     }
     return gameState.scenarioMode === 'Predefined' ? {} : "";
   }, [gameState.pendingDecision, gameState.scenarioMode]);
@@ -74,20 +82,27 @@ export default function RegulatoryScreen() {
   const evaluation = gameState.lastRegulatoryEvaluation;
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
-  // Sync shared state FROM server to local form
+  // Sync shared state FROM server to local form with type protection
   useEffect(() => {
     if (isEvaluating) return;
 
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
+        let sanitizedValue = gameState.pendingDecision;
+        if (gameState.scenarioMode === 'AI' && typeof sanitizedValue === 'object') {
+            sanitizedValue = "";
+        } else if (gameState.scenarioMode === 'Predefined' && typeof sanitizedValue !== 'object') {
+            sanitizedValue = {};
+        }
+
         const currentVal = JSON.stringify(form.getValues('answer'));
-        const remoteVal = JSON.stringify(gameState.pendingDecision);
+        const remoteVal = JSON.stringify(sanitizedValue);
         if (remoteVal !== currentVal) {
             isUpdatingFromSync.current = true;
-            form.setValue('answer', gameState.pendingDecision, { shouldValidate: true });
+            form.setValue('answer', sanitizedValue, { shouldValidate: true });
             setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
         }
     }
-  }, [gameState.pendingDecision, form, isEvaluating]);
+  }, [gameState.pendingDecision, form, isEvaluating, gameState.scenarioMode]);
 
   // Shuffle options and reset form/intro when question changes
   useEffect(() => {
@@ -384,6 +399,7 @@ export default function RegulatoryScreen() {
                                                     placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
                                                     className="flex-grow min-h-[250px] text-sm md:text-sm resize-none"
                                                     {...field}
+                                                    value={typeof field.value === 'string' ? field.value : ""}
                                                     onChange={(e) => handleTextareaChange(e.target.value)}
                                                 />
                                             )}

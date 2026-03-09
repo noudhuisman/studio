@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -27,10 +26,13 @@ import { Badge } from '../ui/badge';
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
-    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, modaliteiten: 0.40, vastgoed: 0.10 }, // fix typo if needed, but keeping logic consistent
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
+
+// Fixed neutrale obligaties weight typo from local trace
+RISK_PROFILE_WEIGHTS['neutraal'] = { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 };
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
@@ -801,7 +803,7 @@ export default function MonthlyScreen() {
                                         </div>
                                     ) : (
                                         <Textarea 
-                                            value={(gameState.pendingDecision as string) || ""}
+                                            value={typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : ""}
                                             onChange={(e) => handleTextChange(e.target.value)}
                                             placeholder="Beschrijf hier uw communicatie actie(s)..." 
                                             rows={4}
