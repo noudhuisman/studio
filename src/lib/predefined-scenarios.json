@@ -11,22 +11,23 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15200, "Middengroep": 20300, "Ouderen": 25100 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er waait een frisse wind door het 'Koekebakkers-forum'. Deelnemers reageren verheugd op de groene cijfers op de beurs. Vooral de jongere generatie ziet hun fictieve pensioenpotjes voor het eerst serieus groeien en deelt screenshots van hun portalen. Bij de gepensioneerden heerst een voorzichtige tevredenheid; zij hopen vooral dat deze groei de basis legt voor toekomstige indexaties.",
-            "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling."],
-            "communicationImpact": "De recente update over de economische voorspoed is ingeslagen als een warme wafel. Het heeft de angst weggenomen dat de overstap naar het nieuwe stelsel alleen maar onzekerheid zou brengen. Deelnemers voelen zich voor het eerst in lange tijd weer positief verbonden met hun fonds."
+            "generalSentiment": "Er waait een frisse wind door het 'Koekebakkers-forum'. Deelnemers reageren verheugd op de groene cijfers op de beurs. De 'jong-bakkers' op het forum delen enthousiast screenshots van hun groeiende pensioenpotjes en vragen zich af of ze nu eerder kunnen stoppen. Bij de gepensioneerden heerst een voorzichtige tevredenheid; zij hopen vooral dat deze groei eindelijk weer eens gaat leiden tot een echte verhoging van hun maandelijkse uitkering na jaren van stilstand.",
+            "specificIncidents": ["Toenemende vragen over de mogelijkheid om extra 'bij te sparen' in de nieuwe regeling.", "Veel gedeelde berichten op social media over de goede rendementen van het fonds."],
+            "communicationImpact": "De recente update over de economische voorspoed is ingeslagen als een warme wafel. Het heeft de diepgewortelde angst weggenomen dat de overstap naar het nieuwe stelsel alleen maar onzekerheid en verlies zou brengen. Deelnemers voelen zich voor het eerst in lange tijd weer positief verbonden met hun fonds en hebben het gevoel dat hun geld in goede handen is."
         },
-        "eventDescription": "Een onverwacht sterke economische groei biedt kansen voor het beleggingsrendement.",
+        "eventDescription": "Zonnige Vooruitzichten op de Markt",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "Niets doen", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Gemiste kans om het vertrouwen van deelnemers te versterken en hen te betrekken." },
-            { "title": "Kort bericht op website", "description": "Voordeel: Minimale inspanning, toont transparantie. Nadeel: Bereikt alleen de proactieve deelnemers die de website bezoeken." },
-            { "title": "Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
-            { "title": "Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
-            { "title": "Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
+            { "title": "Niets doen", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Gemiste kans om het vertrouwen van deelnemers te versterken en hen te betrekken bij het succes." },
+            { "title": "Kort bericht op website", "description": "Voordeel: Minimale inspanning, toont transparantie over de resultaten. Nadeel: Bereikt alleen de proactieve deelnemers die zelf de website bezoeken." },
+            { "title": "Neutrale nieuwsbrief", "description": "Voordeel: Informeert alle deelnemers actief en beheerst de verwachtingen voor de toekomst. Nadeel: Kan als standaard of onpersoonlijk worden ervaren." },
+            { "title": "Proactieve nieuwsbrief & webinar", "description": "Voordeel: Verhoogt de betrokkenheid aanzienlijk, bouwt aan een sterke vertrouwensband door uitleg te geven. Nadeel: Vereist meer tijd en middelen, kan hoge verwachtingen creëren." },
+            { "title": "Brede mediacampagne", "description": "Voordeel: Maximale positieve zichtbaarheid voor het fonds in de sector. Nadeel: Zeer kostbaar en kan als overdreven worden gezien, wat risico's meebrengt voor de reputatie als de markt omslaat." }
         ],
         "evaluation": "Uw proactieve communicatie werd gewaardeerd en heeft het vertrouwen van de deelnemers versterkt.",
-        "score": 5
+        "afmScore": 5,
+        "dnbScore": 0
     },
     {
         "fundPopulation": { "totalParticipantsChange": -50, "employersChange": -1 },
@@ -40,22 +41,23 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 14800, "Middengroep": 19900, "Ouderen": 24800 }
         },
         "participantBehavior": {
-            "generalSentiment": "De sfeer is omgeslagen naar 'code rood'. Op sociale media uiten koekebakkers hun zorgen over de veiligheid van hun opgebouwde rechten nu de wereld in brand lijkt te staan. Vooral deelnemers die bijna met pensioen gaan, maken zich grote zorgen dat deze dip hun startkapitaal blijvend gaat aantasten. Er wordt zelfs geroepen om 'terug naar het oude stelsel' te gaan.",
-            "specificIncidents": ["Veel deelnemers loggen in op het pensioenportaal om hun actuele vermogen te controleren.", "Sociale media berichten speculeren over de veiligheid van pensioenen."],
-            "communicationImpact": "De algemene FAQ over marktschommelingen werd door de meeste deelnemers als 'een pleister op een houten been' ervaren. Men mist een duidelijke, menselijke stem vanuit het bestuur die uitlegt wat het fonds concreet doet om deze storm te doorstaan."
+            "generalSentiment": "De sfeer is omgeslagen naar 'code rood'. Op het forum uiten koekebakkers hun diepe zorgen over de veiligheid van hun opgebouwde rechten nu de wereld in brand lijkt te staan. Er heerst een sentiment van 'daar gaan we weer'. Vooral deelnemers die bijna met pensioen gaan, maken zich grote zorgen dat deze dip hun startkapitaal blijvend gaat aantasten. De toon op het forum is grimmig; er wordt zelfs geroepen om de hele WTP-transitie terug te draaien naar het vertrouwde oude stelsel.",
+            "specificIncidents": ["Recordaantal deelnemers logt in op het pensioenportaal om hun actuele vermogen te controleren.", "Sociale media berichten speculeren over een mogelijke korting op pensioenen."],
+            "communicationImpact": "De algemene FAQ over marktschommelingen werd door de meeste deelnemers als 'een pleister op een houten been' ervaren. Men ervaart dit als een ontwijkend antwoord. Deelnemers missen een duidelijke, menselijke stem vanuit het bestuur die eerlijk uitlegt wat het fonds concreet doet om deze storm te doorstaan en wat de echte risico's zijn."
         },
-        "eventDescription": "Plotselinge geopolitieke spanningen veroorzaken een scherpe daling op de aandelenmarkten.",
+        "eventDescription": "Geopolitieke Storm op de Beurs",
         "dnbFeedback": "Gelet op de huidige marktvolatiliteit, kunt u toelichten hoe de huidige risicobuffers worden gemonitord en of deze adequaat zijn?",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "Niets doen", "description": "Voordeel: Geen paniek zaaien door extra aandacht te vestigen op de daling. Nadeel: Kan worden geïnterpreteerd als het negeren van zorgen, wat leidt tot meer onrust en wantrouwen." },
-            { "title": "Geruststellende e-mail", "description": "Voordeel: Erkent de situatie en stelt deelnemers snel gerust met een kernboodschap. Nadeel: Kan te simplistisch zijn voor deelnemers die diepgaandere informatie zoeken." },
-            { "title": "Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het bereikt niet iedereen proactief." },
-            { "title": "Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen. Nadeel: De productie kost tijd en middelen die mogelijk direct nodig zijn." },
-            { "title": "Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor alle deelnemers." }
+            { "title": "Niets doen", "description": "Voordeel: Geen paniek zaaien door extra aandacht te vestigen op de daling. Nadeel: Wordt geïnterpreteerd als het negeren van zorgen, wat leidt tot meer wantrouwen." },
+            { "title": "Geruststellende e-mail", "description": "Voordeel: Erkent de situatie en stelt deelnemers snel gerust met een heldere kernboodschap. Nadeel: Kan te simplistisch overkomen voor deelnemers die diepgaande info zoeken." },
+            { "title": "Uitgebreid artikel op website", "description": "Voordeel: Biedt gedetailleerde context en duiding voor wie het zoekt. Nadeel: Deelnemers moeten zelf de informatie vinden; het stelt de grote massa niet actief gerust." },
+            { "title": "Video met eenvoudige uitleg", "description": "Voordeel: Zeer toegankelijk en kan complexe zaken visueel en simpel uitleggen voor alle niveaus. Nadeel: De productie kost tijd en middelen die op dit moment schaars zijn." },
+            { "title": "Persoonlijke benadering", "description": "Voordeel: De meest effectieve manier om grote zorgen bij de meest kwetsbare groepen weg te nemen. Nadeel: Operationeel zeer intensief en kostbaar; niet schaalbaar voor het hele fonds." }
         ],
-        "evaluation": "Door niets te doen in een onrustige markt, is het sentiment onder deelnemers verder verslechterd.",
-        "score": -5
+        "evaluation": "Door niets te doen in een onrustige markt, is het sentiment onder deelnemers verder verslechterd. Stilte wordt hier uitgelegd als onkunde of desinteresse.",
+        "afmScore": -5,
+        "dnbScore": -2
     },
     {
         "fundPopulation": { "totalParticipantsChange": 80, "employersChange": 1 },
@@ -69,22 +71,23 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 14900, "Middengroep": 20000, "Ouderen": 24700 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er heerst verwarring over de 'rente-paradox'. Deelnemers lezen dat de rente stijgt (wat goed zou moeten zijn), maar zien tegelijkertijd hun boodschappen en hun obligatie-waarden onder druk staan. Vooral de middengroep, die zowel met pensioenopbouw als met hun eigen hypotheekrente bezig is, vraagt zich af wat dit onder de streep betekent voor hun koopkracht later.",
-            "specificIncidents": ["Oudere deelnemers maken zich zorgen over de impact van inflatie op hun toekomstige koopkracht.", "Er is een duidelijke vraag naar simpele uitleg over de relatie tussen rente, inflatie en pensioen."],
-            "communicationImpact": "De eerdere, technische uitleg over rente en inflatie is door de meerderheid terzijde geschoven. Deelnemers geven aan dat ze 'door de bomen het bos niet meer zien' en behoefte hebben aan concrete voorbeelden in plaats van macro-economische theorieën."
+            "generalSentiment": "Er heerst totale verwarring over de 'rente-paradox'. De koekebakkers lezen in de krant dat de rente stijgt (wat goed zou moeten zijn voor pensioen), maar zien tegelijkertijd hun dagelijkse boodschappen fors duurder worden. Vooral de middengroep, die zowel met pensioenopbouw als met hun eigen stijgende hypotheekrente bezig is, vraagt zich af wat dit onder de streep betekent. Ze voelen zich gevangen tussen stijgende kosten nu en onzekere beloftes voor later.",
+            "specificIncidents": ["Oudere deelnemers maken zich grote zorgen over de impact van inflatie op de koopkracht van hun pensioen.", "Er is een duidelijke roep om een 'Jip-en-Janneke' uitleg over rente, inflatie en pensioen."],
+            "communicationImpact": "De eerdere, technische uitleg over rente en inflatie is door de meerderheid terzijde geschoven als 'onbegrijpelijk jargon'. Deelnemers geven aan dat ze 'door de bomen het bos niet meer zien' en behoefte hebben aan concrete voorbeelden uit de praktijk in plaats van macro-economische theorieën."
         },
-        "eventDescription": "Een onverwachte renteverhoging door de centrale bank leidt tot onzekerheid en complexe vragen.",
+        "eventDescription": "De Rente-Paradox en Koopkracht",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Hoe zorgt u ervoor dat deelnemers, met name degenen dicht bij pensioen, de impact van de huidige inflatie en renteverhogingen op hun specifieke situatie begrijpen?",
         "decisionOptions": [
-            { "title": "Verwijzen naar bestaande FAQ", "description": "Voordeel: Geen extra werk. Nadeel: Negeert het signaal dat de huidige informatie niet volstaat en kan tot frustratie leiden." },
-            { "title": "Update FAQ met details", "description": "Voordeel: Verbetert de bestaande informatie met lage inspanning. Nadeel: Nog steeds een reactieve aanpak; deelnemers moeten de info zelf zoeken." },
-            { "title": "Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren." },
-            { "title": "Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot interactie en vragen stellen. Nadeel: Vereist aanzienlijke voorbereiding en bereikt alleen degenen die tijd vrijmaken." },
-            { "title": "Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen situatie. Nadeel: Zeer complex, kostbaar en potentieel risicovol als de indicaties verkeerd worden geïnterpreteerd." }
+            { "title": "Verwijzen naar bestaande FAQ", "description": "Voordeel: Geen extra werk of kosten. Nadeel: Negeert het expliciete signaal dat de huidige informatie tekortschiet, wat leidt tot frustratie." },
+            { "title": "Update FAQ met details", "description": "Voordeel: Verbetert de bestaande informatie met relatief lage inspanning. Nadeel: Blijft een reactieve aanpak; deelnemers moeten de info nog steeds zelf gaan zoeken." },
+            { "title": "Korte video met uitleg", "description": "Voordeel: Maakt het complexe onderwerp visueel en toegankelijk voor een breed publiek. Nadeel: Kost tijd om te produceren en biedt geen ruimte voor interactie." },
+            { "title": "Webinar over rente & inflatie", "description": "Voordeel: Biedt diepgang en de mogelijkheid tot directe interactie en het beantwoorden van specifieke vragen. Nadeel: Vereist aanzienlijke voorbereiding van het bestuur." },
+            { "title": "Gepersonaliseerde indicaties", "description": "Voordeel: Geeft deelnemers het meest relevante inzicht in hun eigen toekomstige koopkracht. Nadeel: Extreem complex en kostbaar; risico op verkeerde interpretatie door de deelnemer." }
         ],
-        "evaluation": "Door een webinar te organiseren, heeft u de zorgen van veel deelnemers op een effectieve manier weggenomen.",
-        "score": 7
+        "evaluation": "Door een webinar te organiseren, heeft u de zorgen van veel deelnemers op een effectieve manier weggenomen door de dialoog aan te gaan.",
+        "afmScore": 7,
+        "dnbScore": 0
     },
     {
         "fundPopulation": { "totalParticipantsChange": 200, "employersChange": 5 },
@@ -98,22 +101,23 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15500, "Middengroep": 20500, "Ouderen": 25300 }
         },
         "participantBehavior": {
-            "generalSentiment": "Er hangt een jubelstemming in de bakkerijen. De instroom van nieuwe collega's geeft een gevoel van stabiliteit en trots. Op het forum worden nieuwe koekebakkers hartelijk verwelkomd. Deze positieve dynamiek vertaalt zich direct naar een groter vertrouwen in het fonds; men ziet de groei als een bevestiging dat de sector (en daarmee het pensioen) een gezonde toekomst heeft.",
-            "specificIncidents": ["Nieuwe, jonge werknemers melden zich aan, met veel vragen over de pensioenregeling.", "Werkgevers vragen om voorlichtingssessies voor hun nieuwe personeel."],
-            "communicationImpact": "De verwelkoming van nieuwe deelnemers is zeer positief ontvangen. Het fonds wordt door de nieuwkomers gezien als een moderne, transparante partner in plaats van een stoffig instituut. Dit heeft de drempel voor jongeren om zich in hun pensioen te verdiepen aanzienlijk verlaagd."
+            "generalSentiment": "Er hangt een echte jubelstemming in de bakkerijen en op het forum. De massale instroom van nieuwe, vaak jonge collega's geeft een sterk gevoel van stabiliteit en trots op de sector. Op het Koekebakkers-forum worden de nieuwkomers hartelijk verwelkomd met 'bak-tips'. Deze positieve groepsdynamiek vertaalt zich direct naar een groter vertrouwen in het fonds; men ziet de groei als een bevestiging dat hun pensioen een gezonde toekomst heeft.",
+            "specificIncidents": ["Nieuwe, jonge werknemers melden zich massaal aan bij het portaal, vaak met vragen over 'groen beleggen'.", "Werkgevers vragen om voorlichtingssessies om hun nieuwe personeel goed te onboarden."],
+            "communicationImpact": "De verwelkoming van nieuwe deelnemers is zeer positief ontvangen. Het fonds wordt door de nieuwkomers gezien als een moderne, transparante partner die met de tijd meegaat in plaats van een stoffig instituut. Dit heeft de drempel voor jongeren om zich echt in hun pensioen te verdiepen aanzienlijk verlaagd."
         },
-        "eventDescription": "Onverwachte groei in de sector leidt tot een instroom van nieuwe, jonge deelnemers.",
+        "eventDescription": "Groei in de Sector: De Nieuwe Garde",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "Standaard informatiepakket", "description": "Voordeel: Voldoet aan de wettelijke plicht met minimale inspanning. Nadeel: Onpersoonlijk, lage effectiviteit en een gemiste kans om nieuwe deelnemers te binden." },
-            { "title": "Digitale welkomstmodule", "description": "Voordeel: Efficiënt, schaalbaar and biedt basisinformatie op een interactieve manier. Nadeel: Minder persoonlijk, bereikt mogelijk niet iedereen." },
-            { "title": "Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module, biedt ruimte voor vragen. Nadeel: Vereist actieve deelname en planning." },
-            { "title": "Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en persoonlijke aandacht. Nadeel: Hoge kosten en logistiek complex, niet voor alle werkgevers haalbaar." },
-            { "title": "Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk. Nadeel: Extreem kostbaar en operationeel zeer uitdagend om op grote schaal uit te voeren." }
+            { "title": "Standaard informatiepakket", "description": "Voordeel: Voldoet aan de minimale wettelijke plicht met zeer weinig inspanning. Nadeel: Onpersoonlijk en een gemiste kans om nieuwe deelnemers echt te binden." },
+            { "title": "Digitale welkomstmodule", "description": "Voordeel: Efficiënt en biedt basisinformatie op een eigentijdse, interactieve manier. Nadeel: Minder persoonlijk en wordt soms als 'spam' ervaren." },
+            { "title": "Online welkomstbijeenkomsten", "description": "Voordeel: Persoonlijker dan een module en biedt direct ruimte voor vragen en dialoog. Nadeel: Vereist actieve planning en aanwezigheid van het bestuur." },
+            { "title": "Fysieke bijeenkomsten bij werkgevers", "description": "Voordeel: Zeer hoge betrokkenheid en maximale persoonlijke aandacht voor de nieuwe werknemers. Nadeel: Hoge kosten en logistiek complex om te organiseren." },
+            { "title": "Persoonlijke onboarding gesprekken", "description": "Voordeel: Maximale begeleiding en maatwerk voor elke individu. Nadeel: Extreem kostbaar en operationeel onmogelijk om op grote schaal voor iedereen uit te voeren." }
         ],
-        "evaluation": "De keuze voor online bijeenkomsten was een kosteneffectieve manier om de betrokkenheid van nieuwe deelnemers te verhoogden.",
-        "score": 6
+        "evaluation": "De keuze voor online bijeenkomsten was een slimme, kosteneffectieve manier om de betrokkenheid van nieuwe deelnemers direct bij de start te verhogen.",
+        "afmScore": 6,
+        "dnbScore": 0
     },
     {
         "fundPopulation": { "totalParticipantsChange": -30, "employersChange": 0 },
@@ -127,21 +131,22 @@
             "averageExpectedPensionPerCohort": { "Jongeren": 15000, "Middengroep": 20100, "Ouderen": 24900 }
         },
         "participantBehavior": {
-            "generalSentiment": "De verontwaardiging op het 'Koekebakkers-forum' is tastbaar en bitter. Vooral jongere deelnemers voelen zich verraden; zij verwachten dat hun pensioengeld bijdraagt aan een betere wereld, niet aan milieuschade. De sfeer is activistisch geworden, met oproepen tot een collectieve boycot van de portalen. Oudere deelnemers zijn kritisch over het mogelijke verlies aan rendement door deze reputatieschade.",
-            "specificIncidents": ["Een online petitie die het fonds oproept te desinvesteren gaat rond.", "Kritische vragen tijdens de jaarvergadering over het ESG-beleid."],
-            "communicationImpact": "Het huidige duurzaamheidsverslag wordt op sociale media weggezet als 'greenwashing'. Deelnemers pikken het niet langer dat er alleen in algemeenheden wordt gesproken terwijl er een concreet schandaal speelt. Ze eisen onmiddellijke actie en transparantie over de keuzes van het bestuur."
+            "generalSentiment": "De verontwaardiging op het 'Koekebakkers-forum' is tastbaar en bitter. Vooral de jongere generatie voelt zich verraden door het eigen fonds; zij verwachten dat hun geld bijdraagt aan een betere wereld, niet aan milieuschade. De sfeer op het forum is activistisch geworden, met oproepen tot een boycot en zelfs petities. Oudere deelnemers zijn kritischer op het mogelijke verlies aan rendement door de reputatieschade en vragen zich af of het bestuur wel 'in control' is.",
+            "specificIncidents": ["Een online petitie die het fonds oproept per direct te desinvesteren gaat viraal onder deelnemers.", "Kritische en boze vragen tijdens de jaarvergadering over het ESG-beleid."],
+            "communicationImpact": "Het huidige duurzaamheidsverslag wordt op sociale media door deelnemers weggezet als 'greenwashing'. Men pikt het niet langer dat er alleen in vage algemeenheden wordt gesproken terwijl er een concreet schandaal speelt. Deelnemers eisen nu volledige transparantie over alle beleggingen van het fonds."
         },
-        "eventDescription": "Reputatiecrisis door een milieuschandaal bij een belangrijke belegging.",
+        "eventDescription": "Reputatiecrisis: ESG onder Vuur",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
         "afmFeedback": "Hoe adresseert u de zorgen van deelnemers over de duurzaamheid van de beleggingen en de transparantie van uw ESG-beleid?",
         "decisionOptions": [
-            { "title": "Geen commentaar geven", "description": "Voordeel: Voorkomt verdere speculatie door stil te blijven. Nadeel: Wordt gezien als het negeren van de kwestie, wat het wantrouwen en de verontwaardiging kan vergroten." },
-            { "title": "Een kort statement publiceren", "description": "Voordeel: Erkent de situatie en toont dat het bestuur op de hoogte is. Nadeel: Kan te summier zijn en de indruk wekken dat de ernst wordt onderschat." },
-            { "title": "Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt transparantie en context over het bestaande beleid. Nadeel: Kan als defensief worden opgevat en niet direct ingaan op de specieke casus." },
-            { "title": "Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont bereidheid om te luisteren en de dialoog aan te gaan, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare en negatieve confrontaties." },
-            { "title": "Direct desinvesteren en dit proactief communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen serieus neemt en direct handelt. Nadeel: Kan een financieel ongunstige beslissing zijn en de deur openen voor meer druk bij toekomstige controverses." }
+            { "title": "Geen commentaar geven", "description": "Voordeel: Voorkomt verdere speculatie door stil te blijven in de media. Nadeel: Wordt gezien als het negeren van de kwestie, wat het wantrouwen en de woede vergroot." },
+            { "title": "Een kort statement publiceren", "description": "Voordeel: Erkent de situatie en toont dat het bestuur op de hoogte is. Nadeel: Kan te summier overkomen en de indruk wekken dat de ernst niet wordt begrepen." },
+            { "title": "Een uitgebreid artikel met het ESG-beleid", "description": "Voordeel: Biedt volledige transparantie en context over het bestaande beleid van het fonds. Nadeel: Kan als te defensief worden opgevat door boze deelnemers." },
+            { "title": "Een openbare dialoogsessie organiseren", "description": "Voordeel: Toont een oprechte bereidheid om te luisteren naar de zorgen, wat vertrouwen kan herstellen. Nadeel: Risicovol; kan leiden tot onvoorspelbare confrontaties." },
+            { "title": "Direct desinvesteren en dit communiceren", "description": "Voordeel: Krachtig signaal dat het fonds de zorgen van deelnemers serieus neemt. Nadeel: Kan een financieel ongunstige beslissing zijn op basis van emotie in de markt." }
         ],
-        "evaluation": "Door direct te desinvesteren en dit te communiceren, heeft u de reputatieschade beperkt, maar dit ging wel ten koste van het rendement.",
-        "score": 0
+        "evaluation": "Door direct te desinvesteren en dit krachtig te communiceren, heeft u de reputatieschade beperkt, hoewel dit op korte termijn ten koste ging van het rendement.",
+        "afmScore": 4,
+        "dnbScore": -3
     }
 ]

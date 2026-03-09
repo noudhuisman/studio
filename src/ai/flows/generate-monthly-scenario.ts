@@ -79,7 +79,7 @@ Communicatiebeleid: {{{communicationPolicySummary}}}
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
 Als de huidige ronde 3 of hoger is, MOET je een 'evaluation', 'afmScore' en 'dnbScore' genereren.
 - Analyseer het besluit van de speler in 'previousFundStateSummary'. 
-- Geef een korte, scherpe evaluatie van de impact van dat specifieke besluit op het fonds en de deelnemers.
+- Geef een korte, scherpe evaluatie van de impact van dat specifieke besluit op het fonds en de deelnemers. Wees eerlijk en kritisch waar nodig. Dit is een leer-app!
 - 'afmScore' (-10 tot +10): Impact op deelnemersvertrouwen en communicatie.
 - 'dnbScore' (-10 tot +10): Impact op financiële stabiliteit en risicobeheer.
 

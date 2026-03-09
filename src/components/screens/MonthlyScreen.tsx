@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -62,6 +61,7 @@ export default function MonthlyScreen() {
         return { hasData: !!report, report };
     }, [currentRound, gameState.monthlyReports]);
 
+    // Ensure we scroll to top on transitions
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
