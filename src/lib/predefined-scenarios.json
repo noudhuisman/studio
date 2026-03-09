@@ -22,7 +22,7 @@
         "decisionOptions": [
             { "title": "Niets doen", "description": "Geen extra actie. Risico op gemiste kans om vertrouwen te verankeren." },
             { "title": "Kort bericht op website", "description": "Minimale transparantie over de resultaten om verwachtingen te managen." },
-            { "title": "Neutrale nieuwsbrief", "description": "Informeert alle deelnemers actief en legt de basis voor realistisch optimisme." },
+            { "title": "Neutrale nieuwsbrief", "description": "Informeert alle deelnemers actief en legt de basis for realistisch optimisme." },
             { "title": "Proactieve nieuwsbrief & webinar", "description": "Bouwt aan een sterke vertrouwensband door actieve uitleg over de koers van het fonds." }
         ],
         "afmScore": 2,
@@ -33,7 +33,7 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.03, "obligaties": 0.01, "vastgoed": -0.005 },
             "interestRateChange": -0.002,
-            "generalMarketDevelopments": "Geopolitieke spanningen in Oost-Europa zorgen voor onrust op de aandelenmarkten. Veilige havens zoals staatsobligaties zijn in trek."
+            "generalMarketDevelopments": "Geopolitieke spanningen in Oost-Europa zorgen for onrust op de aandelenmarkten. Veilige havens zoals staatsobligaties zijn in trek."
         },
         "financialMetrics": {
             "totalPensionAssets": 4450,
@@ -50,8 +50,8 @@
         "decisionOptions": [
             { "title": "Niets doen", "description": "Stil blijven om geen paniek te zaaien. Wordt vaak gezien als desinteresse of onkunde." },
             { "title": "Geruststellende e-mail", "description": "Erkent de situatie kort en stelt deelnemers snel gerust met algemene feiten." },
-            { "title": "Uitgebreid artikel op website", "description": "Biedt diepgaande context en cijfers voor de kritische en ongeruste volger." },
-            { "title": "Video met eenvoudige uitleg", "description": "Maakt de situatie visueel en begrijpelijk voor iedereen, en toont leiderschap." }
+            { "title": "Uitgebreid artikel op website", "description": "Biedt diepgaande context en cijfers for de kritische en ongeruste volger." },
+            { "title": "Video met eenvoudige uitleg", "description": "Maakt de situatie visueel en begrijpelijk for iedereen, en toont leiderschap." }
         ],
         "afmScore": -3,
         "dnbScore": -1
@@ -78,7 +78,7 @@
         "decisionOptions": [
             { "title": "Verwijzen naar FAQ", "description": "Lage inspanning, maar negeert de expliciete roep om meer actieve hulp." },
             { "title": "Korte video met uitleg", "description": "Maakt complexe materie (rente vs inflatie) visueel toegankelijk." },
-            { "title": "Webinar over rente & inflatie", "description": "Biedt ruimte voor dialoog en de kans om specifieke zorgen direct te adresseren." },
+            { "title": "Webinar over rente & inflatie", "description": "Biedt ruimte for dialoog en de kans om specifieke zorgen direct te adresseren." },
             { "title": "Gepersonaliseerde indicaties", "description": "Toont per cohort de impact, meest relevant maar technisch het meest complex." }
         ],
         "afmScore": 3,
@@ -101,12 +101,12 @@
             "communicationImpact": "De moderne uitstraling van het fonds bij de start van de deelnemersreis wordt gewaardeerd."
         },
         "eventDescription": "Groei in de Sector: De Nieuwe Garde",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
+        "dnbFeedback": "De toezichthouder ziet de snelle groei van het fonds en monitort de operationele beheersbaarheid.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
-            { "title": "Digitale welkomstmodule", "description": "Efficiënte basisinformatie op een eigentijdse manier voor alle nieuwkomers." },
-            { "title": "Online welkomstbijeenkomsten", "description": "Biedt ruimte voor vragen en geeft direct een gezicht bij het bestuur." },
-            { "title": "Social media campagne voor jongeren", "description": "Richt zich specifiek op de nieuwe generatie met hapklare informatie over hun potje." },
+            { "title": "Digitale welkomstmodule", "description": "Efficiënte basisinformatie op een eigentijdse manier for alle nieuwkomers." },
+            { "title": "Online welkomstbijeenkomsten", "description": "Biedt ruimte for vragen en geeft direct een gezicht bij het bestuur." },
+            { "title": "Social media campagne for jongeren", "description": "Richt zich specifiek op de nieuwe generatie met hapklare informatie over hun potje." },
             { "title": "Fysieke bijeenkomsten bij grote bakkerijen", "description": "Maximale aandacht, maar zeer hoge kosten en logistiek complex." }
         ],
         "afmScore": 4,
@@ -117,7 +117,7 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.01, "obligaties": 0.005, "vastgoed": 0.01 },
             "interestRateChange": 0,
-            "generalMarketDevelopments": "Milieuschandaal bij een grote positie in de portefeuille zorgt voor negatieve media-aandacht."
+            "generalMarketDevelopments": "Milieuschandaal bij een grote positie in de portefeuille zorgt for negatieve media-aandacht."
         },
         "financialMetrics": {
             "totalPensionAssets": 4490,
@@ -129,10 +129,10 @@
             "communicationImpact": "Eerdere uitingen over duurzaamheid worden nu kritisch tegen het licht gehouden."
         },
         "eventDescription": "Reputatiecrisis: ESG onder Vuur",
-        "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Hoe adresseert u de zorgen over duurzaamheid en de transparantie van uw beleid?",
+        "dnbFeedback": "De toezichthouder volgt de berichtgeving over de beleggingsportefeuille nauwgezet.",
+        "afmFeedback": "De AFM verwacht een heldere toelichting op hoe het fonds omgaat met deze onvoorziene reputatierisico's.",
         "decisionOptions": [
-            { "title": "Kort statement", "description": "Erkent de situatie zakelijk, maar riskeert te weinig diepgang te bieden voor activisten." },
+            { "title": "Kort statement", "description": "Erkent de situatie zakelijk, maar riskeert te weinig diepgang te bieden for activisten." },
             { "title": "Dialoogsessie organiseren", "description": "Toont bereidheid om te luisteren naar de zorgen van de koekebakkers, maar is onvoorspelbaar." },
             { "title": "Expertpanel instellen", "description": "Laat onafhankelijke experts naar het beleid kijken en publiceert de bevindingen." },
             { "title": "Direct desinvesteren en communiceren", "description": "Krachtig, proactief signaal, maar mogelijk financieel ongunstig op korte termijn." }
@@ -158,11 +158,11 @@
         },
         "eventDescription": "Afkoelende Markten en Behoefte aan Eenvoud",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Hoe zorgt u dat de verstrekte informatie begrijpelijk en transparant is?",
+        "afmFeedback": "De AFM herhaalt het belang van duidelijke en transparante informatievoorziening.",
         "decisionOptions": [
             { "title": "Verklarende woordenlijst publiceren", "description": "Helpt bij vaktermen, maar lost de fundamentele complexiteit niet op." },
-            { "title": "Informatie-animatie maken", "description": "Maakt de werking van het fonds visueel en begrijpelijk voor een grote groep." },
-            { "title": "Focusgroep met deelnemers", "description": "Geeft direct inzicht in wat deelnemers onduidelijk vinden voor een herontwerp." },
+            { "title": "Informatie-animatie maken", "description": "Maakt de werking van het fonds visueel en begrijpelijk for een grote groep." },
+            { "title": "Focusgroep met deelnemers", "description": "Geeft direct inzicht in wat deelnemers onduidelijk vinden for een herontwerp." },
             { "title": "Persoonlijke spreekuren aanbieden", "description": "Proactieve, hoog-drempelige service die direct onduidelijkheid wegneemt bij de individu." }
         ],
         "afmScore": 4,
@@ -173,14 +173,14 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": -0.005, "obligaties": -0.01, "vastgoed": 0.005 },
             "interestRateChange": 0.003,
-            "generalMarketDevelopments": "Stijgende kapitaalmarktrente zorgt voor waardedaling van vastrentende waarden. De economie vertraagt."
+            "generalMarketDevelopments": "Stijgende kapitaalmarktrente zorgt for waardedaling van vastrentende waarden. De economie vertraagt."
         },
         "financialMetrics": {
             "totalPensionAssets": 4480,
             "averageExpectedPensionPerCohort": { "Jongeren": 14950, "Middengroep": 20050, "Ouderen": 24850 }
         },
         "participantBehavior": {
-            "generalSentiment": "Scepsis voert de boventoon. Deelnemers zien dat hun pensioenkapitaal licht daalt terwijl de rente stijgt. Dit voelt tegennatuurlijk aan voor de gemiddelde koekebakker.",
+            "generalSentiment": "Scepsis voert de boventoon. Deelnemers zien dat hun pensioenkapitaal licht daalt terwijl de rente stijgt. Dit voelt tegennatuurlijk aan for de gemiddelde koekebakker.",
             "specificIncidents": ["Kritische vragen over de renterisico-afdekking.", "Toename in het aantal klachten over het 'gebrek aan rendement'."],
             "communicationImpact": "Het bestuur wordt uitgedaagd om de technische kant van rentestijgingen simpel uit te leggen."
         },
@@ -191,7 +191,7 @@
             { "title": "Alleen technische rapportage", "description": "Voldoet aan de regels, maar laat de deelnemer in onwetendheid." },
             { "title": "FAQ over rente en rendement", "description": "Biedt basisantwoorden op de meest gestelde vragen op de website." },
             { "title": "Interactieve rekentool lanceren", "description": "Laat deelnemers zelf zien hoe rente hun toekomstige uitkering beïnvloedt." },
-            { "title": "Proactieve cohort-specifieke mail", "description": "Legt per leeftijdsgroep uit wat deze rentestijging voor hún specifieke situatie betekent." }
+            { "title": "Proactieve cohort-specifieke mail", "description": "Legt per leeftijdsgroep uit wat deze rentestijging for hún specifieke situatie betekent." }
         ],
         "afmScore": 2,
         "dnbScore": 3
@@ -201,7 +201,7 @@
         "marketConditions": {
             "investmentReturns": { "aandelen": 0.04, "obligaties": 0.005, "vastgoed": 0.01 },
             "interestRateChange": -0.001,
-            "generalMarketDevelopments": "Doorbraak in AI zorgt voor een koersexplosie in de techsector. De beurzen staan op recordhoogte."
+            "generalMarketDevelopments": "Doorbraak in AI zorgt for een koersexplosie in de techsector. De beurzen staan op recordhoogte."
         },
         "financialMetrics": {
             "totalPensionAssets": 4650,
@@ -213,11 +213,11 @@
             "communicationImpact": "De eerdere communicatie over voorzichtigheid wordt nu door deelnemers ter discussie gesteld."
         },
         "eventDescription": "Tech-Boom en Recordrendementen",
-        "dnbFeedback": "Hoe bewaakt het bestuur de risicogrenzen bij deze extreme marktstijgingen?",
+        "dnbFeedback": "DNB waarschuwt voor overmatig optimisme en het belang van een langetermijnvisie in deze markten.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
             { "title": "Stilzwijgend meeliften", "description": "Geen actie, risico dat deelnemers te optimistisch worden." },
-            { "title": "Kort juichbericht", "description": "Bevestigt de winst, maar negeert de noodzaak voor realisme." },
+            { "title": "Kort juichbericht", "description": "Bevestigt de winst, maar negeert de noodzaak for realisme." },
             { "title": "Educatief artikel over volatiliteit", "description": "Legt uit dat koersen ook weer kunnen dalen, om verwachtingen te temperen." },
             { "title": "Proactief bericht over risicobeheersing", "description": "Legt uit hoe winsten worden veiliggesteld en dat we vasthouden aan de lange termijn." }
         ],
@@ -245,9 +245,9 @@
         "afmFeedback": "Hoe zorgt u voor een eerlijke en duidelijke weergave van alle beleggingskosten?",
         "decisionOptions": [
             { "title": "Minimale verplichte opgave", "description": "Voldoet aan de wet, maar neemt het wantrouwen niet weg." },
-            { "title": "Factsheet kosten opstellen", "description": "Geeft een overzichtelijk beeld van de kostenstructuur voor de geinteresseerde." },
+            { "title": "Factsheet kosten opstellen", "description": "Geeft een overzichtelijk beeld van de kostenstructuur for de geinteresseerde." },
             { "title": "Benchmark-vergelijking publiceren", "description": "Toont aan hoe we presteren ten opzichte van andere fondsen op kostengebied." },
-            { "title": "Proactieve video over 'waarde voor je geld'", "description": "Legt uit waarom we bepaalde kosten maken en wat dit oplevert aan rendement." }
+            { "title": "Proactieve video over 'waarde for je geld'", "description": "Legt uit waarom we bepaalde kosten maken en wat dit oplevert aan rendement." }
         ],
         "afmScore": 5,
         "dnbScore": 2
@@ -270,7 +270,7 @@
         },
         "eventDescription": "Pensioen als Talent-Magneet",
         "dnbFeedback": "Geen specifieke feedback van DNB deze maand.",
-        "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
+        "afmFeedback": "De AFM ziet kansen voor het fonds om de waarde van de regeling beter uit te leggen aan nieuwe deelnemers.",
         "decisionOptions": [
             { "title": "Niets extra's doen", "description": "Laat een kans liggen om de waarde van het fonds te tonen." },
             { "title": "Toolkit voor werkgevers", "description": "Biedt presentaties en folders die bakkerijen kunnen gebruiken bij werving." },
@@ -297,7 +297,7 @@
             "communicationImpact": "Het vertrouwen in de stabiliteit van de beleggingen staat licht onder druk."
         },
         "eventDescription": "Vastgoed in Zwaar Weer",
-        "dnbFeedback": "Kunt u de concentratierisico's in de vastgoedportefeuille toelichten?",
+        "dnbFeedback": "De toezichthouder monitort de blootstelling van het fonds aan commercieel vastgoed en de bijbehorende waarderingsrisico's.",
         "afmFeedback": "Geen specifieke feedback van AFM deze maand.",
         "decisionOptions": [
             { "title": "Geen commentaar", "description": "Voedt de geruchtenstroom op het forum." },

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -56,20 +57,22 @@ export default function RegulatoryScreen() {
   const isUpdatingFromSync = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
 
+  const isFixedMode = gameState.scenarioMode === 'Predefined';
+
   // Sanitize the initial value based on mode to prevent [object Object]
   const initialFormValue = useMemo(() => {
     const current = gameState.pendingDecision;
     if (current !== undefined && current !== null) {
-        if (gameState.scenarioMode === 'AI' && typeof current === 'object') {
+        if (!isFixedMode && typeof current === 'object') {
             return "";
         }
-        if (gameState.scenarioMode === 'Predefined' && typeof current !== 'object') {
+        if (isFixedMode && typeof current !== 'object') {
             return {};
         }
         return current;
     }
-    return gameState.scenarioMode === 'Predefined' ? {} : "";
-  }, [gameState.pendingDecision, gameState.scenarioMode]);
+    return isFixedMode ? {} : "";
+  }, [gameState.pendingDecision, isFixedMode]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -88,9 +91,9 @@ export default function RegulatoryScreen() {
 
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
         let sanitizedValue = gameState.pendingDecision;
-        if (gameState.scenarioMode === 'AI' && typeof sanitizedValue === 'object') {
+        if (!isFixedMode && typeof sanitizedValue === 'object') {
             sanitizedValue = "";
-        } else if (gameState.scenarioMode === 'Predefined' && typeof sanitizedValue !== 'object') {
+        } else if (isFixedMode && typeof sanitizedValue !== 'object') {
             sanitizedValue = {};
         }
 
@@ -102,14 +105,14 @@ export default function RegulatoryScreen() {
             setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
         }
     }
-  }, [gameState.pendingDecision, form, isEvaluating, gameState.scenarioMode]);
+  }, [gameState.pendingDecision, form, isEvaluating, isFixedMode]);
 
   // Shuffle options and reset form/intro when question changes
   useEffect(() => {
     if (question && question.question !== lastQuestionRef.current) {
         lastQuestionRef.current = question.question;
         setShowIntro(true);
-        const initialVal = gameState.scenarioMode === 'Predefined' ? {} : "";
+        const initialVal = isFixedMode ? {} : "";
         form.reset({ answer: initialVal });
         
         const options = answerMap[question.question];
@@ -119,7 +122,7 @@ export default function RegulatoryScreen() {
             setShuffledOptions([]);
         }
     }
-  }, [question, form, gameState.scenarioMode]);
+  }, [question, form, isFixedMode]);
 
   const currentAnswerValue = form.watch('answer');
 
@@ -206,7 +209,7 @@ export default function RegulatoryScreen() {
 
     setIsEvaluating(true);
     let answerText = "";
-    if (gameState.scenarioMode === 'Predefined') {
+    if (isFixedMode) {
         const val = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
         answerText = Object.entries(val)
             .map(([opt, cohorts]) => `${opt} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
@@ -343,7 +346,7 @@ export default function RegulatoryScreen() {
                                     <FormItem className="h-full flex flex-col">
                                         <FormLabel className="font-bold text-[11px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
                                         <FormControl className="flex-grow">
-                                            {gameState.scenarioMode === 'Predefined' && shuffledOptions.length > 0 ? (
+                                            {isFixedMode && shuffledOptions.length > 0 ? (
                                             <div className="space-y-2 overflow-y-auto pr-1">
                                                 {shuffledOptions.map((option, index) => {
                                                     const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
@@ -372,7 +375,7 @@ export default function RegulatoryScreen() {
                                                             
                                                             {isSelected && (
                                                                 <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
+                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen for:</span>
                                                                     <div className="flex flex-wrap gap-1.5">
                                                                         {COHORTS.map(cohort => (
                                                                             <Button
