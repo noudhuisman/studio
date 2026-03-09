@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -139,12 +140,6 @@ export default function AuthScreen() {
               <Link href="/about">
                 <Info className="h-3 w-3 mr-1" />
                 Over de app
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[10px] text-muted-foreground hover:text-foreground">
-              <Link href="/admin">
-                <Wrench className="h-3 w-3 mr-1" />
-                Editor
               </Link>
             </Button>
           </div>

@@ -9,11 +9,18 @@ import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
 
+const ALLOWED_ADMIN_EMAILS = [
+  'noud.huisman@apg.nl',
+  'remco.rijntjes@apg.nl',
+  'freke.manschot@apg.nl'
+];
 
 export default function StartScreen() {
   const { startGame, gameState, logout } = useGame();
   const [showSetup, setShowSetup] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
+
+  const isAdmin = gameState.user?.email && ALLOWED_ADMIN_EMAILS.includes(gameState.user.email.toLowerCase());
 
   const handleStart = () => {
     // Only proceed if we have a valid session context
@@ -67,11 +74,13 @@ export default function StartScreen() {
                     <Info className="h-5 w-5 text-muted-foreground hover:text-foreground" />
                 </Link>
             </Button>
-            <Button asChild variant="ghost" size="icon" title="Content Editor">
-                <Link href="/admin">
-                    <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
-                </Link>
-            </Button>
+            {isAdmin && (
+                <Button asChild variant="ghost" size="icon" title="Content Editor">
+                    <Link href="/admin">
+                        <Wrench className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                    </Link>
+                </Button>
+            )}
             <Button variant="ghost" size="icon" title="Terug naar Inloggen" onClick={handleLogout}>
                 <LogOut className="h-5 w-5 text-destructive hover:text-destructive/80" />
             </Button>

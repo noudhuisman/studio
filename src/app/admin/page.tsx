@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -24,6 +25,12 @@ import regulatoryAnswersData from '@/lib/predefined-regulatory-answers.json';
 // Type assertion for the imported JSON
 const answerMap: Record<string, string[]> = regulatoryAnswersData;
 
+const ALLOWED_ADMIN_EMAILS = [
+  'noud.huisman@apg.nl',
+  'remco.rijntjes@apg.nl',
+  'freke.manschot@apg.nl'
+];
+
 function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
@@ -39,11 +46,14 @@ function AdminPage() {
   const [inviteEmail, setInviteEmail] = useState<Record<string, string>>({});
   const [selectedUserToAdd, setSelectedUserToAdd] = useState<Record<string, string>>({});
 
-  // Firestore Data - Only query if user is logged in to avoid permission errors/crashes
-  const teamsQuery = useMemoFirebase(() => (db && user ? collection(db, 'teams') : null), [db, user]);
+  // Auth check
+  const isAuthorized = user?.email && ALLOWED_ADMIN_EMAILS.includes(user.email.toLowerCase());
+
+  // Firestore Data - Only query if user is authorized to avoid permission errors
+  const teamsQuery = useMemoFirebase(() => (db && isAuthorized ? collection(db, 'teams') : null), [db, isAuthorized]);
   const { data: teams, isLoading: isLoadingTeams } = useCollection(teamsQuery);
 
-  const usersQuery = useMemoFirebase(() => (db && user ? collection(db, 'users') : null), [db, user]);
+  const usersQuery = useMemoFirebase(() => (db && isAuthorized ? collection(db, 'users') : null), [db, isAuthorized]);
   const { data: allUsers } = useCollection(usersQuery);
 
   // Set mounted and initialize local state from static data
@@ -52,7 +62,6 @@ function AdminPage() {
     setScenarioTexts((scenariosData as any[]).map(s => JSON.stringify(s, null, 2)));
     setLocalRiskReports(riskReportsData);
     
-    // Convert array of answers back to a form manageable by the editor
     const initialAnswers: Record<string, any> = {};
     Object.entries(answerMap).forEach(([q, a]) => {
         initialAnswers[q] = a;
@@ -105,25 +114,24 @@ function AdminPage() {
     const userId = selectedUserToAdd[teamId];
     if (!db || !userId || !allUsers) return;
     
-    const user = allUsers.find(u => u.id === userId);
-    if (!user) return;
+    const userToFind = allUsers.find(u => u.id === userId);
+    if (!userToFind) return;
 
     try {
       const teamRef = doc(db, 'teams', teamId);
       await updateDoc(teamRef, {
         [`members.${userId}`]: true,
         [`memberProfiles.${userId}`]: {
-          displayName: user.displayName || 'Anoniem',
-          email: user.email
+          displayName: userToFind.displayName || 'Anoniem',
+          email: userToFind.email
         }
       });
       
-      // Also update the user's document to link back to the team
       await updateDoc(doc(db, 'users', userId), {
         teamId: teamId
       });
 
-      toast({ title: "Lid toegevoegd", description: `${user.displayName} is nu onderdeel van het team.` });
+      toast({ title: "Lid toegevoegd", description: `${userToFind.displayName} is nu onderdeel van het team.` });
       setSelectedUserToAdd({ ...selectedUserToAdd, [teamId]: '' });
     } catch (e) {
       toast({ variant: 'destructive', title: "Fout", description: "Kon lid niet direct toevoegen." });
@@ -168,8 +176,7 @@ function AdminPage() {
 
   if (!mounted) return null;
 
-  // If not logged in, show access denied instead of crashing
-  if (!user) {
+  if (!isAuthorized) {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4">
             <Card className="w-full max-w-md text-center">
@@ -180,11 +187,11 @@ function AdminPage() {
                         </div>
                     </div>
                     <CardTitle>Toegang Geweigerd</CardTitle>
-                    <CardDescription>U moet zijn ingelogd om de editor te kunnen gebruiken.</CardDescription>
+                    <CardDescription>U heeft geen toestemming om de editor te gebruiken.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-4">
                     <Button asChild className="w-full">
-                        <Link href="/">Terug naar Inloggen</Link>
+                        <Link href="/">Terug naar het Spel</Link>
                     </Button>
                 </CardContent>
             </Card>
@@ -291,9 +298,9 @@ function AdminPage() {
                                   <SelectValue placeholder="Kies een gebruiker" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {allUsers?.filter(u => !team.members?.[u.id]).map(user => (
-                                    <SelectItem key={user.id} value={user.id}>
-                                      {user.displayName} ({user.email})
+                                  {allUsers?.filter(u => !team.members?.[u.id]).map(userItem => (
+                                    <SelectItem key={userItem.id} value={userItem.id}>
+                                      {userItem.displayName} ({userItem.email})
                                     </SelectItem>
                                   ))}
                                 </SelectContent>

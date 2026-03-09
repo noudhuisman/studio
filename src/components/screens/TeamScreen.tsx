@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -14,6 +15,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScenarioMode } from '@/lib/types';
 import Link from 'next/link';
 
+const ALLOWED_ADMIN_EMAILS = [
+  'noud.huisman@apg.nl',
+  'remco.rijntjes@apg.nl',
+  'freke.manschot@apg.nl'
+];
+
 export default function TeamScreen() {
   const { gameState, setTeam, setGameSession, logout } = useGame();
   const db = useFirestore();
@@ -26,6 +33,7 @@ export default function TeamScreen() {
   const [isFetchingTeams, setIsFetchingTeams] = useState(true);
 
   const isGuest = gameState.user?.isAnonymous;
+  const isAdmin = gameState.user?.email && ALLOWED_ADMIN_EMAILS.includes(gameState.user.email.toLowerCase());
 
   // Fetch teams the user is already a member of
   useEffect(() => {
@@ -246,7 +254,7 @@ export default function TeamScreen() {
               Over de app
             </Link>
           </Button>
-          {!isGuest && (
+          {isAdmin && (
             <Button variant="ghost" size="sm" asChild>
               <Link href="/admin">
                 <Wrench className="h-4 w-4 mr-2" />
