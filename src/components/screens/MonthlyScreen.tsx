@@ -133,6 +133,7 @@ export default function MonthlyScreen() {
         return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
+    // Ensure page is at the top when switching steps
     useEffect(() => {
         if (transitionStep !== 'none') {
             const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
@@ -141,6 +142,14 @@ export default function MonthlyScreen() {
             }
         }
     }, [transitionStep]);
+
+    // Reset scenario state when round changes and no data is available
+    useEffect(() => {
+        if (!isReviewMode && !roundData && lastSeenRoundRef.current !== currentRound) {
+            setScenario(null);
+            setIsLoading(true);
+        }
+    }, [currentRound, isReviewMode, roundData]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -237,6 +246,7 @@ export default function MonthlyScreen() {
 
             isFetchingRef.current = true;
             setIsLoading(true);
+            setScenario(null); // Explicitly clear scenario to avoid seeing old data
             
             if (currentRound > 2) setTransitionStep('evaluation');
             else setTransitionStep('intro');
@@ -462,36 +472,32 @@ export default function MonthlyScreen() {
                             <CardDescription className="text-xs md:text-sm">Uw keuzes zijn beoordeeld door verschillende belanghebbenden.</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            {!scenario.participantFeedback && !scenario.regulatorFeedback && isLoading ? (
+                            {isLoading || (!scenario.participantFeedback && !scenario.regulatorFeedback) ? (
                                 <div className="py-12 flex flex-col items-center justify-center space-y-4">
                                     <Loader text="Impactanalyse wordt geladen..." />
                                 </div>
                             ) : (
                                 <>
                                     <div className="grid gap-6">
-                                        {(scenario.participantFeedback || !isLoading) && (
-                                            <div className="space-y-2">
-                                                <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                    <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
-                                                    Deelnemers & Werkgevers
-                                                </div>
-                                                <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
-                                                    <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
-                                                </div>
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                                <UserRoundCheck className="h-3.5 w-3.5 text-primary" />
+                                                Deelnemers & Werkgevers
                                             </div>
-                                        )}
+                                            <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-primary">
+                                                <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
+                                            </div>
+                                        </div>
 
-                                        {(scenario.regulatorFeedback || !isLoading) && (
-                                            <div className="space-y-2">
-                                                <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                    <Landmark className="h-3.5 w-3.5 text-amber-600" />
-                                                    Toezichthouders (AFM/DNB)
-                                                </div>
-                                                <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
-                                                    <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
-                                                </div>
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                                <Landmark className="h-3.5 w-3.5 text-amber-600" />
+                                                Toezichthouders (AFM/DNB)
                                             </div>
-                                        )}
+                                            <div className="p-4 rounded-xl bg-muted/30 border-l-4 border-amber-600">
+                                                <p className="text-sm md:text-base leading-relaxed italic text-foreground/90">"{scenario.regulatorFeedback || "De toezichthouders monitoren uw beleid."}"</p>
+                                            </div>
+                                        </div>
                                     </div>
                                     
                                     <div className="grid grid-cols-2 gap-4 md:gap-6">
@@ -509,7 +515,7 @@ export default function MonthlyScreen() {
                                         </div>
                                     </div>
 
-                                    <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg" disabled={isLoading && !scenario.participantFeedback}>
+                                    <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
                                         Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
                                     </Button>
                                 </>
