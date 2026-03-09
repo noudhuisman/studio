@@ -157,8 +157,8 @@
             "communicationImpact": "Snel en daadkrachtig handelen is essentieel om verlies van vertrouwen te voorkomen."
         },
         "eventDescription": "Cyberdreiging en Digitale Weerbaarheid",
-        "dnbFeedback": "DNB vraagt naar de continuïteitsplannen voor de IT-infrastructuur?",
         "afmFeedback": "De AFM eist dat u onmiddellijk communiceert over de veiligheid van de data en rechten van uw koekebakkers.",
+        "dnbFeedback": "DNB vraagt naar de continuïteitsplannen voor de IT-infrastructuur?",
         "decisionOptions": [
             { "title": "Standaard 'Monitoring' bericht", "description": "We plaatsen een algemene melding op de website dat we de situatie in de sector monitoren en dat onze eigen systemen op dit moment geen onregelmatigheden vertonen." },
             { "title": "Persoonlijke 'Veiligheidsgarantie' Mail", "description": "We sturen een mail naar alle deelnemers waarin we expliciet uitleggen welke veiligheidsmaatregelen wij hebben genomen en dat hun geld bij ons veilig staat." },
@@ -244,7 +244,7 @@
         "dnbFeedback": "DNB vraagt naar de actuele waarderingsgrondslagen van de vastgoedportefeuille.",
         "afmFeedback": "Worden de risico's van alternatieve beleggingen voldoende transparant gedeeld?",
         "decisionOptions": [
-            { "title": "Status Quo handhaven", "description": "We vertrouwen op onze professionele vastgoedbeheerders en doen geen uitspraken over individuele beleggingen om speculatie te voorkomen." },
+            { "title": "Status Quo handhaven", "description": "We vertrouwen op onze professionele vastgoedbeheerders and doen geen uitspraken over individuele beleggingen om speculatie te voorkomen." },
             { "title": "Thematische 'Vastgoed-Update' publiceren", "description": "We geven een specifieke toelichting op de keuzes binnen de vastgoedportefeuille en leggen uit hoe we de risico's in de kantoormarkt beperken." },
             { "title": "Focus op Diversificatie uitleggen", "description": "We sturen een bericht waarin we tonen dat de daling in vastgoed volledig wordt opgevangen door de winsten in aandelen, wat het belang van spreiding bewijst." },
             { "title": "Webinar over de 'Woningbouw-Ambitie'", "description": "We presenteren onze plannen om een deel van het kapitaal te verschuiven van kantoren naar woningbouw, wat zowel sociaal als financieel gunstig is op de lange termijn." }
@@ -354,7 +354,7 @@
         },
         "eventDescription": "De Rente-Paradox deel 2: Schommelende Fondsen",
         "dnbFeedback": "DNB ziet kansen voor de dekkingsgraad maar waarschuwt voor de negatieve herwaardering van obligaties.",
-        "afmFeedback": "AFM constateert dat de informatievoorziening over rente-effecten bij veel fondsen tekortschiet.",
+        "afmFeedback": "AFM constateert dat de informatievoorziening over rente-effecten bij veel fondsen tekortschiet. Hoe verbetert u dit?",
         "decisionOptions": [
             { "title": "Technische Verantwoording in het Verslag", "description": "We leggen de werking van de afdekking vast in de maandelijkse managementrapportage voor de interne stakeholders, maar doen geen externe uitingen." },
             { "title": "FAQ-update op de website over Rente", "description": "We breiden de veelgestelde vragen uit met een sectie: 'Waarom mijn pensioen stijgt terwijl mijn kapitaal daalt'. We gebruiken heldere voorbeelden." },
@@ -382,7 +382,7 @@
         },
         "eventDescription": "Maatschappelijke Spanning en Solidariteit",
         "dnbFeedback": "DNB monitort de stabiliteit van de premie-inkomsten onder druk.",
-        "afmFeedback": "Hoe borgt u dat het principe van solidariteit binnen het fonds goed wordt uitgelegd?",
+        "afmFeedback": "Hoe borgt u dat de solidariteit binnen het fonds goed wordt uitgelegd?",
         "decisionOptions": [
             { "title": "Focus op Financiële Kerncijfers", "description": "We blijven zakelijk en concentreren ons puur op het vermogensbeheer. We mengen ons niet in de maatschappelijke discussie om neutraal te blijven." },
             { "title": "Themapagina over 'Samen Risico Delen'", "description": "We lanceren een speciale pagina op de website over de kracht van het collectief en hoe de solidariteitsreserve bescherming biedt aan iedereen." },
@@ -414,7 +414,7 @@
         "decisionOptions": [
             { "title": "Beheerst blijven en niet reageren", "description": "We laten de cijfers voor zich spreken in de jaarcijfers en doen geen specifieke uitingen over de sector-ontwikkelingen." },
             { "title": "Inspirerende 'Bakkerij-Toekomst' Nieuwsbrief", "description": "We koppelen het succes van de bakkerijen aan de groei van het fondsvermogen en vieren de gezamenlijke vooruitgang met onze deelnemers." },
-            { "title": "Artikel over het 'Groeipotentieel' van het Fonds", "description": "We tonen aan hoe onze beleggingen in innovatie bijdragen aan een beter pensioenresultaat en wat de kansen zijn voor de komende jaren." },
+            { "title": "Artikel over het 'Groeipotentieel' van het Fonds", "description": "We tonen aan hoe onze beleggingen in innovatie bijdragen aan een beter pensioen resultaat en wat de kansen zijn voor de komende jaren." },
             { "title": "Focusgroep voor Jonge Koekebakkers", "description": "We organiseren een sessie met de nieuwe generatie om te horen wat hun wensen zijn voor een modern fonds en hoe we innovatie nog beter kunnen inzetten." }
         ],
         "afmScore": 3,

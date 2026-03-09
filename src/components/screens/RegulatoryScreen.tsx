@@ -115,10 +115,12 @@ export default function RegulatoryScreen() {
         const initialVal = isFixedMode ? {} : "";
         form.reset({ answer: initialVal });
         
+        // Exact string lookup from predefined-regulatory-answers.json
         const options = answerMap[question.question];
-        if (options) {
+        if (options && Array.isArray(options)) {
             setShuffledOptions(shuffleArray(options));
         } else {
+            console.warn(`No predefined answers found for question: "${question.question}"`);
             setShuffledOptions([]);
         }
     }
@@ -209,7 +211,7 @@ export default function RegulatoryScreen() {
 
     setIsEvaluating(true);
     let answerText = "";
-    if (isFixedMode) {
+    if (isFixedMode && shuffledOptions.length > 0) {
         const val = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
         answerText = Object.entries(val)
             .map(([opt, cohorts]) => `${opt} (${Array.isArray(cohorts) ? cohorts.join(', ') : ''})`)
@@ -417,7 +419,7 @@ export default function RegulatoryScreen() {
                             <div className="px-4 md:px-6 py-3 md:py-4 border-t bg-muted/5 shrink-0">
                                 <ConsensusControl 
                                     onAllApproved={handleConsensusReached} 
-                                    disabled={isEvaluating || !form.formState.isValid} 
+                                    disabled={isEvaluating || (isFixedMode ? Object.keys(currentAnswerValue || {}).length === 0 : !currentAnswerValue)} 
                                 />
                             </div>
                         )}
