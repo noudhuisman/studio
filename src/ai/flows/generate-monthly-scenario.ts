@@ -81,13 +81,13 @@ Communicatiebeleid: {{{communicationPolicySummary}}}
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
 Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
 
-**WEEEG DE BALANS IN COMMUNICATIE:**
-- **Te weinig:** Als het bestuur niets doet bij grote marktschokken, reageren deelnemers angstig en wantrouwend. (Lage AFM score).
-- **Proportioneel:** Heldere uitleg bij relevante events wordt zeer gewaardeerd. (Hoge AFM/DNB score).
-- **OVERKILL (Te veel):** Als het bestuur buitensporig veel doet (bv. webinars + video's + brieven voor een klein event), of extreem dure kanalen kiest zonder noodzaak, reageer dan NEGATIEF.
-    - 'participantFeedback': Deelnemers zijn geïrriteerd door de spam en verward door de overdaad aan info.
-    - 'afmScore': Lager (verwarring).
-    - 'dnbScore': Lager (onvoldoende oog voor uitvoeringskosten/efficiency).
+**WEEG DE BALANS IN COMMUNICATIE:**
+- **Passiviteit:** Als het bestuur "Niets doet" of zwijgt bij grote marktveranderingen, reageren deelnemers angstig en wantrouwend. (AFM score: -4).
+- **Proportioneel:** Heldere uitleg bij relevante events wordt zeer gewaardeerd. (AFM score: +4, DNB score: +2).
+- **OVERKILL (Informatie-overload):** Als het bestuur buitensporig veel doet (bv. meerdere webinars + video's + campagnes tegelijk), of extreem dure kanalen kiest zonder noodzaak, reageer dan NEGATIEF.
+    - 'participantFeedback': Deelnemers zijn geïrriteerd door de spam en verward door de overdaad aan info. "Ik wil gewoon bakken," klinkt het.
+    - 'afmScore': Lager (-2) vanwege verwarring.
+    - 'dnbScore': Lager (-4) vanwege onvoldoende oog voor uitvoeringskosten/efficiency.
 
 **INTERVENTIES (Vragen DNB/AFM):**
 Stel pas kritische vragen (eindigend met een vraagteken ?) vanaf ronde 4.

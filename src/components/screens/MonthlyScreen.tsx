@@ -43,34 +43,34 @@ const COHORT_KEY_MAP: Record<string, keyof RisicoBeleid> = {
 const FEEDBACK_POOLS = {
     proactive: {
         participants: [
-            "De koekebakkers waarderen de proactieve en open houding van het bestuur enorm. 'Eindelijk een fonds dat echt praat met ons,' klinkt het op de werkvloer van de bakkerijen.",
+            "De koekebakkers waarderen de proactieve en open houding van het bestuur enorm. 'Eindelijk een fonds dat echt praat met ons,' klinkt het op de werkvloer.",
             "Uw inzet op moderne communicatie werpt vruchten af. Men voelt zich serieus genomen door de heldere uitleg, wat de rust in de organisatie aanzienlijk vergroot.",
-            "Het bestuur toont echt leiderschap door niet af te wachten maar de dialoog op te zoeken. Deelnemers geven aan dat dit type bestuur vertrouwen wekt voor de toekomst.",
-            "De transparante koers wordt geprezen op het forum. De koekebakkers voelen dat zij onderdeel zijn van het fonds en niet slechts een nummer in een database."
+            "Het bestuur toont echt leiderschap door niet af te wachten maar de dialoog op te zoeken. Deelnemers geven aan dat dit type bestuur vertrouwen wekt.",
+            "De transparante koers wordt geprezen op het forum. De koekebakkers voelen dat zij onderdeel zijn van het fonds en niet slechts een nummer."
         ]
     },
     minimal: {
         participants: [
-            "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich liever verschuilt.",
+            "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur liever zwijgt.",
             "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
             "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
-            "De radiostilte zorgt for een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en wilde geruchten op sociale media, wat het vertrouwen geen goed doet."
+            "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en geruchten, wat het vertrouwen geen goed doet."
         ]
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
-            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading for de meeste koekebakkers op dit moment.",
-            "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
+            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
+            "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch'."
         ]
     },
     overkill: {
         participants: [
-            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik wil gewoon bakken,' klinkt het geagiteerd.",
-            "Er ontstaat irritatie in de bakkerijen. De koekebakkers vinden de constante stroom aan video's en webinars overdreven en vragen zich af wat dit allemaal wel niet kost.",
-            "De overdaad aan communicatie werkt averechts: mensen raken in de war door de vele details en beginnen juist meer vragen te stellen aan de klantenservice.",
-            "Het bestuur lijkt door te schieten in transparantie. De achterban ervaart de constante updates als paniekerig of onnodig duur, wat het vertrouwen juist schaadt."
+            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik wil gewoon bakken,' klinkt het.",
+            "Er ontstaat irritatie in de bakkerijen. De koekebakkers vinden de constante stroom aan video's en webinars overdreven en vragen zich af wat dit allemaal kost.",
+            "De overdaad aan communicatie werkt averechts: mensen raken in de war door de vele details en de roep om eenvoud groeit.",
+            "Het bestuur lijkt door te schieten in transparantie. De achterban ervaart de constante updates als paniekerig, wat het vertrouwen juist schaadt."
         ]
     }
 };
@@ -89,13 +89,16 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
     const decisionLower = prevDecision.toLowerCase();
     
-    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten');
-    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum');
+    // Exact logic for Proactive vs Minimal
+    const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten') || decisionLower.includes('podcast') || decisionLower.includes('infolijn');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum') || decisionLower.includes('beperken') || decisionLower.includes('geen actie') || decisionLower.includes('beheerst blijven');
     
+    // Count selected options (each ends with ;)
     const optionCount = prevDecision.split('; ').length;
     const highImpactKeywords = ['webinar', 'video', 'campagne', 'bijeenkomsten', 'podcast', 'audit'].filter(k => decisionLower.includes(k));
     
-    const isOverkill = optionCount > 2 || highImpactKeywords.length >= 2;
+    // Overkill logic: too many options OR too many high-impact resources
+    const isOverkill = (optionCount >= 3) || highImpactKeywords.length >= 2;
 
     let poolType: 'proactive' | 'minimal' | 'neutral' | 'overkill' = 'neutral';
     
@@ -111,11 +114,11 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const index = round % pool.length;
 
     if (poolType === 'overkill') {
-        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de kosten for deze brede inzet drukken zwaar op de efficiëntie-normen van DNB.`;
+        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de hoge kosten voor deze brede inzet drukken zwaar op de efficiency-normen van DNB.`;
         scenario.afmScore = -2;
         scenario.dnbScore = -4;
     } else if (poolType === 'proactive') {
-        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
+        scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat de rust heeft doen terugkeren.`;
         scenario.afmScore = 4;
         scenario.dnbScore = 2;
     } else if (poolType === 'minimal') {
@@ -123,7 +126,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar de echte betrokkenheid bij het fonds blijft nog wat achter.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -167,8 +170,6 @@ export default function MonthlyScreen() {
             setScenario(null);
             setIsLoading(true);
             
-            // If returning from an intervention via manual toggle (localHideRegulatory: true), 
-            // skip the intro steps and go straight to scenario data dashboard.
             if (gameState.activeRegulatoryQuestion) {
                 setTransitionStep('none');
             } else {
@@ -180,8 +181,6 @@ export default function MonthlyScreen() {
     }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion]);
 
     useEffect(() => {
-        // If an intervention becomes active while we're in another state, 
-        // ensure the target dashboard is ready if the user toggles to see the scenario.
         if (gameState.activeRegulatoryQuestion && transitionStep !== 'none') {
             setTransitionStep('none');
         }
@@ -273,7 +272,6 @@ export default function MonthlyScreen() {
                     const lastDnb = dnbScores.length > 0 ? (dnbScores[dnbScores.length - 1].score || 0) : 0;
 
                     let pref: 'AFM' | 'DNB' | 'NONE' = 'NONE';
-                    // Limit to 2 per regulator
                     if (currentRound >= 4) {
                         if (lastAfm < 0 && afmCount < 2) pref = 'AFM';
                         else if (lastDnb < 0 && dnbCount < 2) pref = 'DNB';
@@ -480,7 +478,7 @@ export default function MonthlyScreen() {
                                 </div>
                                 <div className="px-4">
                                     <p className="text-xs text-muted-foreground leading-relaxed">
-                                        De bovenstaande reactie is gebaseerd op het sentiment op het 'Koekebakkers-forum' en signalen van de deelnemersraad na uw besluit.
+                                        De bovenstaande reactie is gebaseerd op het sentiment op het 'Koekebakkers-forum' na uw laatste bestuurlijke afweging.
                                     </p>
                                 </div>
                             </div>
@@ -681,7 +679,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">
