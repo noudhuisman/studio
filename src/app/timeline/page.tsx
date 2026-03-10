@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -49,15 +50,17 @@ export default function TimelinePage() {
             }
         });
 
+        // Add round 1 even if history is empty (should not happen with fix)
+        if (!rounds[1]) {
+            rounds[1] = { round: 1, evaluations: [], regulatory: [], totalScore: 0 };
+        }
+
         return Object.values(rounds).sort((a, b) => a.round - b.round);
     }, [gameState.history]);
 
     const handleEventClick = (round: number) => {
-        if (round >= 2 && round <= gameState.round) {
+        if (round >= 1 && round <= gameState.round) {
             setViewingRound(round);
-            router.push('/');
-        } else if (round === 1) {
-            setViewingRound(null);
             router.push('/');
         }
     };
@@ -80,7 +83,7 @@ export default function TimelinePage() {
                     )}
                 </div>
                 <CardTitle className="text-base pt-2 line-clamp-2">
-                    {group.report?.title || group.decision?.title || `Overzicht Ronde ${group.round}`}
+                    {group.report?.title || group.decision?.title || (group.round === 1 ? "Inrichting van het Fonds" : `Overzicht Ronde ${group.round}`)}
                 </CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-4 flex-1">
@@ -124,15 +127,6 @@ export default function TimelinePage() {
                                 <div className="text-[10px] leading-tight">
                                     <span className="font-bold text-foreground">{reg.regulator}:</span> {reg.description}
                                 </div>
-                                {reg.approvers && reg.approvers.length > 0 && (
-                                    <div className="flex flex-wrap gap-1">
-                                        {reg.approvers.map((name: string, j: number) => (
-                                            <Badge key={j} variant="secondary" className="text-[7px] h-3.5 px-1 bg-primary/5 text-primary/70 border-none">
-                                                {name}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                )}
                             </div>
                         ))}
                     </div>

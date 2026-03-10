@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserRoundCheck } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserCheck } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -53,9 +53,9 @@ const FEEDBACK_POOLS = {
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "De gekozen communicatie heeft gesorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
-            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
+            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading for de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
         ]
     },
@@ -83,13 +83,9 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
     const decisionLower = prevDecision.toLowerCase();
     
-    // Detect communication intensity
     const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten');
     const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('faq') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum');
     
-    // "Overkill" detection logic: 
-    // 1. Selecting more than 2 options in Predefined mode (options are separated by '; ')
-    // 2. Combining very high-impact keywords
     const optionCount = prevDecision.split('; ').length;
     const highImpactKeywords = ['webinar', 'video', 'campagne', 'bijeenkomsten', 'podcast', 'audit'].filter(k => decisionLower.includes(k));
     
@@ -110,8 +106,8 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
     if (poolType === 'overkill') {
         scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de kosten voor deze brede inzet drukken zwaar op de efficiëntie-normen van DNB.`;
-        scenario.afmScore = -2; // Information overload confusion
-        scenario.dnbScore = -4; // High cost / Inefficient management
+        scenario.afmScore = -2;
+        scenario.dnbScore = -4;
     } else if (poolType === 'proactive') {
         scenario.participantBehavior.communicationImpact = `De proactieve inzet van het bestuur werpt duidelijk zijn vruchten af. Deelnemers voelen zich serieus genomen door de extra uitleg, wat veel kou uit de lucht heeft gehaald.`;
         scenario.afmScore = 4;
@@ -121,7 +117,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gesorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gesorgd for een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -332,7 +328,7 @@ export default function MonthlyScreen() {
                     addRoundScore(currentRound - 1, newScenario.afmScore, combinedFeedback, 'AFM');
                     addHistoryEvent({
                         type: 'score',
-                        round: currentRound - 1, // Attribute score to the correct (previous) round
+                        round: currentRound - 1,
                         title: `Evaluatie AFM Ronde ${currentRound - 1}`,
                         description: newScenario.regulatorFeedback || combinedFeedback,
                         score: newScenario.afmScore,
@@ -343,7 +339,7 @@ export default function MonthlyScreen() {
                     addRoundScore(currentRound - 1, newScenario.dnbScore, combinedFeedback, 'DNB');
                     addHistoryEvent({
                         type: 'score',
-                        round: currentRound - 1, // Attribute score to the correct (previous) round
+                        round: currentRound - 1,
                         title: `Evaluatie DNB Ronde ${currentRound - 1}`,
                         description: newScenario.regulatorFeedback || combinedFeedback,
                         score: newScenario.dnbScore,
@@ -397,7 +393,7 @@ export default function MonthlyScreen() {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
             ? "De resultaten van uw besluit worden geanalyseerd..."
-            : "De situatie voor deze maand wordt voorbereid...";
+            : "De situatie for deze maand wordt voorbereid...";
 
         return (
             <GameLayout title={`Ronde ${currentRound}: ${loadingTitle}`} subtitle="Moment geduld...">
@@ -553,13 +549,13 @@ export default function MonthlyScreen() {
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="p-4 rounded-xl border-2 border-primary/20 bg-primary/5">
                                     <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
-                                        <span className="text-primary">Bescherming: {field.value}%</span>
+                                        <span className="text-primary">Bescherming: {gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50}%</span>
                                     </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
                                 </div>
                                 <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
                                     <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
-                                        <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
+                                        <span className="text-accent-foreground">Overrendement: {100 - (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50)}%</span>
                                     </JargonBuster>
                                     <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
                                 </div>
@@ -645,7 +641,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">

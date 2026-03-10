@@ -23,17 +23,18 @@ export default function Game() {
     }
 
     // 2. Team & Session check
-    // If we have no team or no active session ID, we must go back to the team picker
-    // to either pick a team or create/find an active session.
     if (!gameState.teamId || !gameState.gameSessionId) {
       return <TeamScreen />;
     }
 
     // 3. Gameplay flow
     
-    // Priority: If the user is reviewing a past round, show the review view (MonthlyScreen handles isReviewMode)
-    // This ensures history is accessible even after the game is over.
+    // Review Mode: History logic
     if (gameState.viewingRound !== null) {
+      // Special case for reviewing setup
+      if (gameState.viewingRound === 1) {
+        return <SetupScreen />;
+      }
       return <MonthlyScreen />;
     }
 

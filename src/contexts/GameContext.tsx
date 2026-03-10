@@ -236,8 +236,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .map(([_, profile]) => profile.displayName);
 
     const historyEvent: TimelineEvent = {
-        round: gameState.round, // Default to current round
-        ...event, // Overwrite with provided values (e.g. specific round)
+        round: event.round || gameState.round, // Allow specific round override
+        ...event,
         approvers: event.approvers || approvers,
         nonApprovers: event.nonApprovers || nonApprovers
     } as TimelineEvent;
@@ -300,11 +300,21 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const setFundSettings = useCallback((settings: FundSettings) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    
+    // Add history event for the setup phase
+    const setupEvent: TimelineEvent = {
+        round: 1,
+        title: "Inrichting Pensioenfonds",
+        description: `Het bestuur heeft de fundamenten gelegd. Regeling: ${settings.financieleOpzet.regeling}, Doelstelling: ${settings.financieleOpzet.pensioenDoelstelling}, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%.`,
+        type: 'decision'
+    };
+
     updateDoc(sessionRef, { 
         currentRoundNumber: 2, 
         fundSettings: settings,
         pendingDecision: null,
-        approvals: {}
+        approvals: {},
+        history: arrayUnion(setupEvent)
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
