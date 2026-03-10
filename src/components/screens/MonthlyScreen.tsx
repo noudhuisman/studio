@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -27,7 +26,7 @@ import { Badge } from '../ui/badge';
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
-    'neutraal': { aandelen: 0.50, optimisme: 0.40, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
@@ -53,7 +52,7 @@ const FEEDBACK_POOLS = {
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gesorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
             "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend of vernieuwend, maar het dekt de lading for de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch' waar men op had gehoopt."
@@ -117,7 +116,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gesorgd for een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -160,10 +159,21 @@ export default function MonthlyScreen() {
         if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {
             setScenario(null);
             setIsLoading(true);
-            if (currentRound > 2) setTransitionStep('evaluation');
-            else setTransitionStep('intro');
+            
+            if (gameState.activeRegulatoryQuestion) {
+                setTransitionStep('none');
+            } else {
+                if (currentRound > 2) setTransitionStep('evaluation');
+                else setTransitionStep('intro');
+            }
         }
-    }, [currentRound, isReviewMode]);
+    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion]);
+
+    useEffect(() => {
+        if (gameState.activeRegulatoryQuestion && transitionStep !== 'none') {
+            setTransitionStep('none');
+        }
+    }, [gameState.activeRegulatoryQuestion, transitionStep]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -404,7 +414,7 @@ export default function MonthlyScreen() {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
             ? "De resultaten van uw besluit worden geanalyseerd..."
-            : "De situatie for deze maand wordt voorbereid...";
+            : "De situatie voor deze maand wordt voorbereid...";
 
         return (
             <GameLayout title={`Ronde ${currentRound}: ${loadingTitle}`} subtitle="Moment geduld...">
@@ -652,7 +662,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">
