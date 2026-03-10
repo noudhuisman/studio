@@ -1,9 +1,10 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, updateDoc, arrayUnion, collection, query, orderBy } from 'firebase/firestore';
+import { doc, updateDoc, collection, query, orderBy } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
 import { Input } from './ui/input';
@@ -27,8 +28,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [isInviting, setIsInviteOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Fetch all sessions for this team
@@ -88,21 +87,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     if (gameState.teamId) {
       navigator.clipboard.writeText(gameState.teamId);
       toast({ title: "Team Code gekopieerd!", description: "Deel deze code met je teamgenoten." });
-    }
-  };
-
-  const handleInvite = async () => {
-    if (!db || !gameState.teamId || !inviteEmail) return;
-    try {
-        const teamRef = doc(db, 'teams', gameState.teamId);
-        await updateDoc(teamRef, {
-            invitedUserEmails: arrayUnion(inviteEmail)
-        });
-        toast({ title: "Uitnodiging verstuurd!", description: `${inviteEmail} is uitgenodigd voor het team.` });
-        setInviteEmail('');
-        setIsInviteOpen(false);
-    } catch (e) {
-        toast({ variant: 'destructive', title: "Fout bij uitnodigen", description: "Kon de uitnodiging niet opslaan." });
     }
   };
 
@@ -222,7 +206,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     {!gameState.user?.isAnonymous && (
                         <Button variant="ghost" size="icon" className="h-4 w-4" onClick={() => setIsSettingsOpen(true)}><Settings className="h-2.5 w-2.5" /></Button>
                     )}
-                    <Button variant="ghost" size="icon" className="h-4 w-4" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-2.5 w-2.5" /></Button>
                 </div>
             </SidebarGroupLabel>
             <SidebarGroupContent className="space-y-1">
@@ -453,21 +436,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     </Select>
                 </div>
             </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isInviting} onOpenChange={setIsInviteOpen}>
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>Teamlid Uitnodigen</DialogTitle>
-                <DialogDescription>Voer het e-mailadres in voor {gameState.teamName}.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-                <Input type="email" placeholder="naam@voorbeeld.nl" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
-            </div>
-            <DialogFooter>
-                <Button onClick={handleInvite} disabled={!inviteEmail}>Uitnodigen</Button>
-            </DialogFooter>
         </DialogContent>
       </Dialog>
     </SidebarProvider>

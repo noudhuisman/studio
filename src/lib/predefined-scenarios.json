@@ -20,7 +20,7 @@
         "dnbFeedback": "DNB ziet dat de financiële buffers groeien door de marktontwikkelingen, maar waarschuwt voor overmoed bij toekomstige verplichtingen.",
         "afmFeedback": "De AFM monitort nauwlettend of het fonds de positieve resultaten niet te rooskleurig presenteert.",
         "decisionOptions": [
-            { "title": "Beheerst Niets Doen", "description": "We kiezen voor een afwachtende houding. De huidige kwartaalcijfers spreken voor zich en we willen geen valse verwachtingen wekken over directe indexatie in deze fase van het jaar." },
+            { "title": "Beheerst Niets Doen", "description": "We kiezen voor een afwachtende houding. De huidige kwartaalcijfers spreken voor zich en we willen geen valse verwachtingen wekken over directe indexatie in deze fase van het year." },
             { "title": "Standaard Rapportage via het Portaal", "description": "We updaten de rendementscijfers op de persoonlijke omgeving van de koekebakkers en plaatsen een kort, feitelijk nieuwsbericht op de website zonder extra duiding of feestelijke toon." },
             { "title": "Informatieve Nieuwsbrief over Rendement & Risico", "description": "We sturen een nieuwsbrief waarin we de goede resultaten vieren, maar tegelijkertijd uitgebreid uitleggen hoe de buffers werken en waarom goede maanden nodig zijn om slechte maanden op te vangen." },
             { "title": "Grootschalige 'Koekebakkers-Update' Campagne", "description": "We lanceren een reeks korte video's en een webinar waarin we de verbinding leggen tussen de marktwinsten en de koopkracht van later. We tonen expliciet aan hoe de nieuwe WTP-regeling deze winsten sneller zichtbaar maakt." }
@@ -74,10 +74,10 @@
         },
         "eventDescription": "De Rente-Paradox en Dalende Koopkracht",
         "dnbFeedback": "DNB monitort de langetermijnimpact van de aanhoudende inflatie op de koopkrachtambitie.",
-        "afmFeedback": "Hoe zorgt u ervoor dat deelnemers de impact van inflatie op hun specifieke situatie begrijpen?",
+        "afmFeedback": "Hoe zorgt u ervoor dat deelnemers the impact van inflatie op hun specifieke situatie begrijpen?",
         "decisionOptions": [
             { "title": "Verwijzen naar de FAQ sectie", "description": "We sturen een korte link naar onze bestaande veelgestelde vragen over rente en inflatie. Dit is kostenefficiënt en technisch correct, maar mist de persoonlijke touch." },
-            { "title": "Educatieve Animatievideo 'Rente & Uw Brood'", "description": "We laten op een simpele manier zien dat een stijgende rente goed is voor de toekomst, maar dat indexatie pas aan het einde van het jaar wordt besloten op basis van de harde cijfers." },
+            { "title": "Educatieve Animatievideo 'Rente & Uw Brood'", "description": "We laten op een simpele manier zien dat een stijgende rente goed is voor de toekomst, maar dat indexatie pas aan het einde van het year wordt besloten op basis van de harde cijfers." },
             { "title": "Interactieve 'Inflatie-Check' Tool", "description": "We lanceren een tool op het portaal waar koekebakkers kunnen zien wat verschillende inflatiescenario's betekenen voor hun toekomstige koopkracht binnen de nieuwe regeling." },
             { "title": "Regionale Bijeenkomsten in Bakkerijen", "description": "Bestuursleden gaan het land in om direct met de gepensioneerden in gesprek te gaan. We luisteren naar de zorgen over koopkracht en leggen uit hoe de WTP-regeling hierin verschilt van de oude." }
         ],
@@ -216,7 +216,7 @@
         "dnbFeedback": "DNB monitort de reële dekkingsgraad onder aanhoudende inflatiedruk.",
         "afmFeedback": "Kunt u toelichten hoe u de verwachtingen van deelnemers managet?",
         "decisionOptions": [
-            { "title": "Behoedzaam Bericht over 'Woelig Water'", "description": "We sturen een update waarin we eerlijk toegeven dat de markt lastig is, maar benadrukken de stabiliteit van de reserves for de lange termijn." },
+            { "title": "Behoedzaam Bericht over 'Woelig Water'", "description": "We sturen een update waarin we eerlijk toegeven dat the markt lastig is, maar benadrukken de stabiliteit van de reserves for de lange termijn." },
             { "title": "Interne Besparingsagenda presenteren", "description": "We laten aan de deelnemers zien dat wij als bestuur ook op de kleintjes letten door de uitvoeringskosten van het fonds verder te verlagen." },
             { "title": "Video: 'Pensioen in historisch perspectief'", "description": "De voorzitter legt in een video uit dat we vaker door dit soort periodes zijn gegaan en dat de kracht van het fonds juist zit in het vasthouden aan de koers." },
             { "title": "Lancering van een 'Koopkracht-Rekentool'", "description": "We bieden een tool aan die inzicht geeft in de werkelijke waarde van het pensioen, rekening houdend met verschillende inflatiescenario's for de toekomst." }
@@ -245,7 +245,7 @@
         "afmFeedback": "Blijft de informatie over de risicoprofielen nog steeds actueel?",
         "decisionOptions": [
             { "title": "Geen extra communicatie", "description": "We kiezen for rust. De huidige marktsituatie is stabiel for het fonds en we willen geen onnodige ruis toevoegen aan de beleving van de deelnemers." },
-            { "title": "Korte Status-Update op de Homepage", "description": "We bevestigen met een kort bericht dat het fonds goed beschermd is tegen de huidige marktontwikkelingen en dat the buffers solide zijn." },
+            { "title": "Korte Status-Update op de Homepage", "description": "We bevestigen met een kort bericht dat het fonds goed beschermd is tegen de huidige marktontwikkelingen en dat de buffers solide zijn." },
             { "title": "Achtergrondartikel over Risicobeheersing", "description": "We maken inzichtelijk hoe we de klappen opvangen door middel van onze beleggingsstrategie, zonder technisch te worden." },
             { "title": "Brief over Risico-afbouw bij Ouderen", "description": "We sturen een gerichte brief naar de oudere koekebakkers om hen eraan te herinneren hoe hun pensioen extra beschermd is in deze fase van hun leven." }
         ],
@@ -301,7 +301,7 @@
         "afmFeedback": "Is de informatie over de beleggingsvrijheid nog wel transparant genoeg?",
         "decisionOptions": [
             { "title": "Reactieve Houding aannemen", "description": "We wachten af welke vragen er binnenkomen via de klantenservice en beantwoorden deze individueel in plaats van een algemene verklaring uit te brengen." },
-            { "title": "Speciale 'Politieke Nieuwsflits'", "description": "We duiden de politieke gebeurtenissen kort vanuit pensioenperspectief en leggen uit dat we beleggen for de komende 40 jaar, niet for de komende 4 jaar." },
+            { "title": "Speciale 'Politieke Nieuwsflits'", "description": "We duiden de politieke gebeurtenissen kort vanuit pensioenperspectief en leggen uit dat we beleggen for de komende 40 year, niet for de komende 4 year." },
             { "title": "Factsheet Risicobeheer publiceren", "description": "We tonen met harde feiten aan hoe ons vermogen wereldwijd gespreid is, waardoor we niet afhankelijk zijn van de politiek in één specifiek land." },
             { "title": "Podcast van de Voorzitter: 'Koers Houden'", "description": "In een audio-boodschap geeft de voorzitter een persoonlijk en rustig weerwoord op de onrust en legt uit waarom stabiliteit nu ons belangrijkste doel is." }
         ],
@@ -386,7 +386,7 @@
         "decisionOptions": [
             { "title": "Beheerst blijven en niet reageren", "description": "We laten de cijfers for zich spreken in de jaarcijfers en doen geen specifieke uitingen over de sector-ontwikkelingen." },
             { "title": "Inspirerende 'Bakkerij-Toekomst' Nieuwsbrief", "description": "We koppelen het succes van de bakkerijen aan de groei van het fondsvermogen en vieren de gezamenlijke vooruitgang met onze deelnemers." },
-            { "title": "Artikel over het 'Groeipotentieel' van het Fonds", "description": "We tonen aan hoe onze beleggingen in innovatie bijdragen aan een beter pensioen resultaat en wat de kansen zijn for de komende jaren." },
+            { "title": "Artikel over het 'Groeipotentieel' van het Fonds", "description": "We tonen aan hoe onze beleggingen in innovatie bijdragen aan een beter pensioen resultaat en wat de kansen zijn for de komende years." },
             { "title": "Focusgroep voor Jonge Koekebakkers", "description": "We organiseren een sessie met de nieuwe generatie om te horen wat hun wensen zijn for een modern fonds en hoe we innovatie nog beter kunnen inzetten." }
         ],
         "afmScore": 3,

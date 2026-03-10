@@ -91,8 +91,8 @@ Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback' EN 'communicat
 
 **INTERVENTIES (Vragen DNB/AFM):**
 Stel pas kritische vragen (eindigend met een vraagteken ?) vanaf ronde 4.
-Stel maximaal 4 vragen per volledige spelsessie (ronde 1-14). 
-Als er al 4 of meer vragen zijn gesteld in 'askedQuestions', geef dan GEEN nieuwe vraag meer, maar alleen feedback.
+STRIKT: Maximaal 2 vragen per toezichthouder (AFM/DNB) per spelsessie. In totaal dus maximaal 4 vragen.
+Check onderstaande 'askedQuestions' om te zien hoeveel er al gesteld zijn.
 Stel gemiddeld om de 3-4 rondes een vraag. 
 
 **VOORKOM DUPLICATIE:**

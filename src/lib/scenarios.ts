@@ -7,9 +7,8 @@ export const PREDEFINED_SCENARIOS: GenerateMonthlyScenarioOutput[] = scenarios;
 
 /**
  * Selects a random scenario from the predefined list, with support for
- * prioritizing AFM or DNB questions based on performance.
- * Ensures no repeats by checking history and avoids picking the same 
- * scenario twice in a row if the pool resets.
+ * prioritizing AFM or DNB questions based on performance and quotas.
+ * Ensures no repeats by checking history and respects the max 2 questions per body limit.
  */
 export function getRandomScenario(
     excludeHistory: StoredMonthlyReport[],
@@ -27,20 +26,35 @@ export function getRandomScenario(
         pool = PREDEFINED_SCENARIOS.filter(s => s.eventDescription !== lastUsedDesc);
     }
 
-    // 2. Try to satisfy preference if it's a question
-    if (preference === 'AFM') {
-        const afmQs = pool.filter(s => s.afmFeedback?.includes('?'));
+    // 2. Filter pool based on question quotas (max 2 per regulator)
+    // We assume the caller (MonthlyScreen) handles the counts, but we'll also double check here
+    const afmCount = excludeHistory.filter(h => h.afmFeedback?.includes('?')).length;
+    const dnbCount = excludeHistory.filter(h => h.dnbFeedback?.includes('?')).length;
+
+    // Filter out scenarios that would exceed the quota
+    const validPool = pool.filter(s => {
+        if (s.afmFeedback?.includes('?') && afmCount >= 2) return false;
+        if (s.dnbFeedback?.includes('?') && dnbCount >= 2) return false;
+        return true;
+    });
+
+    // Use the valid pool for selection
+    const selectionPool = validPool.length > 0 ? validPool : pool;
+
+    // 3. Try to satisfy preference if it's a question
+    if (preference === 'AFM' && afmCount < 2) {
+        const afmQs = selectionPool.filter(s => s.afmFeedback?.includes('?'));
         if (afmQs.length > 0) return afmQs[Math.floor(Math.random() * afmQs.length)];
-    } else if (preference === 'DNB') {
-        const dnbQs = pool.filter(s => s.dnbFeedback?.includes('?'));
+    } else if (preference === 'DNB' && dnbCount < 2) {
+        const dnbQs = selectionPool.filter(s => s.dnbFeedback?.includes('?'));
         if (dnbQs.length > 0) return dnbQs[Math.floor(Math.random() * dnbQs.length)];
     } else if (preference === 'NONE') {
         // Prefer scenarios WITHOUT questions if we are doing fine
-        const noQs = pool.filter(s => !s.afmFeedback?.includes('?') && !s.dnbFeedback?.includes('?'));
+        const noQs = selectionPool.filter(s => !s.afmFeedback?.includes('?') && !s.dnbFeedback?.includes('?'));
         if (noQs.length > 0) return noQs[Math.floor(Math.random() * noQs.length)];
     }
 
-    // Fallback: simple random from current pool
-    const randomIndex = Math.floor(Math.random() * pool.length);
-    return pool[randomIndex];
+    // Fallback: simple random from selection pool
+    const randomIndex = Math.floor(Math.random() * selectionPool.length);
+    return selectionPool[randomIndex];
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,15 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Mail, Lock } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, doc, deleteDoc, updateDoc, deleteField, arrayUnion } from 'firebase/firestore';
+import { collection, doc, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
 
 // Import the raw JSON data for Content Editor
 import scenariosData from '@/lib/predefined-scenarios.json';
@@ -42,7 +42,6 @@ function AdminPage() {
   const [localAnswers, setLocalAnswers] = useState<Record<string, string>>({});
 
   // Team Management State
-  const [inviteEmail, setInviteEmail] = useState<Record<string, string>>({});
   const [selectedUserToAdd, setSelectedUserToAdd] = useState<Record<string, string>>({});
 
   // Auth check
@@ -91,21 +90,6 @@ function AdminPage() {
       toast({ title: "Lid verwijderd", description: "De gebruiker is uit het team gezet." });
     } catch (e) {
       toast({ variant: 'destructive', title: "Fout", description: "Kon lid niet verwijderen." });
-    }
-  };
-
-  const handleAddMemberByEmail = async (teamId: string) => {
-    const email = inviteEmail[teamId];
-    if (!db || !email) return;
-    try {
-      const teamRef = doc(db, 'teams', teamId);
-      await updateDoc(teamRef, {
-        invitedUserEmails: arrayUnion(email)
-      });
-      toast({ title: "Uitnodiging verstuurd", description: `${email} is toegevoegd aan de wachtlijst.` });
-      setInviteEmail({ ...inviteEmail, [teamId]: '' });
-    } catch (e) {
-      toast({ variant: 'destructive', title: "Fout", description: "Kon uitnodiging niet opslaan." });
     }
   };
 
@@ -271,21 +255,7 @@ function AdminPage() {
                           </div>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-4 pt-4 border-t">
-                          <div className="space-y-2">
-                            <Label className="text-xs font-semibold">Toevoegen via Email</Label>
-                            <div className="flex gap-2">
-                              <Input 
-                                placeholder="naam@voorbeeld.nl" 
-                                className="text-xs h-9" 
-                                value={inviteEmail[team.id] || ''} 
-                                onChange={(e) => setInviteEmail({...inviteEmail, [team.id]: e.target.value})}
-                              />
-                              <Button size="sm" onClick={() => handleAddMemberByEmail(team.id)}>
-                                <Mail className="h-3 w-3 mr-1" /> Uitnodigen
-                              </Button>
-                            </div>
-                          </div>
+                        <div className="pt-4 border-t">
                           <div className="space-y-2">
                             <Label className="text-xs font-semibold">Toevoegen uit Database</Label>
                             <div className="flex gap-2">

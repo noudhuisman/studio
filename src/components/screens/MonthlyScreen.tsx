@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Loader } from '../ui/loader';
 import { getMonthlyScenarioAction } from '@/app/actions';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
-import { FundSettings, StoredMonthlyReport } from '@/lib/types';
+import { FundSettings, StoredMonthlyReport, RisicoBeleid } from '@/lib/types';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
@@ -32,6 +33,12 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
 };
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
+
+const COHORT_KEY_MAP: Record<string, keyof RisicoBeleid> = {
+    'Jongeren': 'jongeren',
+    'Middengroep': 'middelbare',
+    'Ouderen': 'ouderen'
+};
 
 const FEEDBACK_POOLS = {
     proactive: {
@@ -251,7 +258,9 @@ export default function MonthlyScreen() {
 
             if (gameState.scenarioMode === 'Predefined') {
                 setTimeout(() => {
-                    const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
+                    const afmCount = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'regulatory').length;
+                    const dnbCount = gameState.history.filter(h => h.regulator === 'DNB' && h.type === 'regulatory').length;
+                    
                     const afmScores = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'score');
                     const dnbScores = gameState.history.filter(h => h.regulator === 'DNB' && h.type === 'score');
                     
@@ -259,11 +268,14 @@ export default function MonthlyScreen() {
                     const lastDnb = dnbScores.length > 0 ? (dnbScores[dnbScores.length - 1].score || 0) : 0;
 
                     let pref: 'AFM' | 'DNB' | 'NONE' = 'NONE';
-                    if (qCount < 4 && currentRound >= 4) {
-                        if (lastAfm < 0) pref = 'AFM';
-                        else if (lastDnb < 0) pref = 'DNB';
-                        else if (currentRound === 10 && !gameState.history.some(h => h.regulator === 'AFM')) pref = 'AFM';
-                        else if (currentRound === 12 && !gameState.history.some(h => h.regulator === 'DNB')) pref = 'DNB';
+                    // Limit to 2 per regulator
+                    if (currentRound >= 4) {
+                        if (lastAfm < 0 && afmCount < 2) pref = 'AFM';
+                        else if (lastDnb < 0 && dnbCount < 2) pref = 'DNB';
+                        else if (currentRound === 10 && afmCount < 1) pref = 'AFM';
+                        else if (currentRound === 12 && dnbCount < 1) pref = 'DNB';
+                        else if (afmCount < 2 && Math.random() > 0.7) pref = 'AFM';
+                        else if (dnbCount < 2 && Math.random() > 0.7) pref = 'DNB';
                     }
 
                     let newScenario = JSON.parse(JSON.stringify(getRandomScenario(gameState.monthlyReports, pref)));
@@ -324,13 +336,13 @@ export default function MonthlyScreen() {
             });
 
             if (currentRound >= 4) {
-                const qCount = gameState.history.filter(h => h.type === 'regulatory').length;
-                if (qCount < 4) {
-                    if (newScenario.dnbFeedback && newScenario.dnbFeedback.includes('?')) {
-                        openRegulatoryQuestion({ body: 'DNB', question: newScenario.dnbFeedback });
-                    } else if (newScenario.afmFeedback && newScenario.afmFeedback.includes('?')) {
-                        openRegulatoryQuestion({ body: 'AFM', question: newScenario.afmFeedback });
-                    }
+                const afmCount = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'regulatory').length;
+                const dnbCount = gameState.history.filter(h => h.regulator === 'DNB' && h.type === 'regulatory').length;
+
+                if (newScenario.dnbFeedback && newScenario.dnbFeedback.includes('?') && dnbCount < 2) {
+                    openRegulatoryQuestion({ body: 'DNB', question: newScenario.dnbFeedback });
+                } else if (newScenario.afmFeedback && newScenario.afmFeedback.includes('?') && afmCount < 2) {
+                    openRegulatoryQuestion({ body: 'AFM', question: newScenario.afmFeedback });
                 }
             }
 
@@ -534,7 +546,9 @@ export default function MonthlyScreen() {
                                         <div key={cohort} className="p-4 border-2 rounded-xl bg-background shadow-sm">
                                             <div className="flex items-center justify-between mb-1">
                                                 <span className="text-xs font-semibold">{cohort}</span>
-                                                <span className="text-[10px] text-muted-foreground italic">({gameState.fundSettings?.risicoBeleid[cohort.toLowerCase() as keyof typeof gameState.fundSettings.risicoBeleid]})</span>
+                                                <span className="text-[10px] text-muted-foreground italic">
+                                                    ({gameState.fundSettings?.risicoBeleid[COHORT_KEY_MAP[cohort]] || 'neutraal'})
+                                                </span>
                                             </div>
                                             <p className={cn("text-2xl font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
                                                 {(value * 100).toFixed(2)}%
@@ -725,7 +739,7 @@ export default function MonthlyScreen() {
                                     ) : (
                                         <Textarea 
                                             value={typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : ""}
-                                            onChange={(e) => handleTextChange(e.target.value)}
+                                            onChange={(e) => handleTextareaChange(e.target.value)}
                                             placeholder="Beschrijf hier uw communicatie actie(s) en de doelgroepen..." 
                                             rows={4}
                                         />
