@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -22,13 +22,21 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
+  const { gameState, setViewingRound, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
+
+  // Sync internal state when gameState updates
+  useEffect(() => {
+    if (gameState.teamName) {
+        setEditableTeamName(gameState.teamName);
+    }
+  }, [gameState.teamName]);
 
   // Fetch all sessions for this team
   const sessionsRef = useMemoFirebase(() => {
@@ -108,6 +116,13 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     await logout();
     router.push('/');
   }
+
+  const handleSaveTeamName = () => {
+    if (editableTeamName.trim() && editableTeamName !== gameState.teamName) {
+        updateTeamName(editableTeamName);
+        toast({ title: "Teamnaam bijgewerkt" });
+    }
+  };
 
   const scenarioModeText = gameState.scenarioMode === 'AI' ? 'AI' : 'Vast';
 
@@ -424,6 +439,21 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <DialogDescription>Pas de instellingen voor {gameState.teamName} aan.</DialogDescription>
             </DialogHeader>
             <div className="space-y-6 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="team-name">Teamnaam Wijzigen</Label>
+                    <div className="flex gap-2">
+                        <Input 
+                            id="team-name"
+                            value={editableTeamName}
+                            onChange={(e) => setEditableTeamName(e.target.value)}
+                            placeholder="Nieuwe teamnaam..."
+                        />
+                        <Button size="icon" onClick={handleSaveTeamName} disabled={!editableTeamName.trim() || editableTeamName === gameState.teamName}>
+                            <Save className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+
                 <div className="space-y-2">
                     <Label>Voorzitter Aanpassen</Label>
                     <Select 

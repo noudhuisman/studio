@@ -30,6 +30,7 @@ interface GameContextType {
   setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
   setChairperson: (userId: string) => void;
+  updateTeamName: (newName: string) => void;
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
@@ -195,6 +196,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           path: teamRef.path,
           operation: 'update',
           requestResourceData: { chairpersonId: userId }
+        }));
+      });
+  }, [db, gameState.teamId]);
+
+  const updateTeamName = useCallback((newName: string) => {
+    if (!db || !gameState.teamId || !newName.trim()) return;
+    const teamRef = doc(db, 'teams', gameState.teamId);
+    updateDoc(teamRef, { name: newName.trim() })
+      .catch(async (e) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: teamRef.path,
+          operation: 'update',
+          requestResourceData: { name: newName }
         }));
       });
   }, [db, gameState.teamId]);
@@ -569,6 +583,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setTeam,
     setGameSession,
     setChairperson,
+    updateTeamName,
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,
@@ -593,6 +608,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setTeam,
     setGameSession,
     setChairperson,
+    updateTeamName,
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,

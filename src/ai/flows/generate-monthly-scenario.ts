@@ -30,7 +30,7 @@ const GenerateMonthlyScenarioOutputSchema = z.object({
     employersChange: z.number().describe('The change in the number of participating employers.')
   }),
   marketConditions: z.object({
-    investmentReturns: z.record(z.string(), z.number()).describe('Investment returns for different asset classes.'),
+    investmentReturns: z.record(z.string(), z.number()).describe('Investment returns for different asset classes. Expressed as decimals (e.g., 0.015 for 1.5%).'),
     interestRateChange: z.number().describe('The change in the general interest rate.'),
     generalMarketDevelopments: z.string().describe('A textual description of general market developments.')
   }),
@@ -78,12 +78,18 @@ Financiële opzet: {{{financialSetupSummary}}}
 Risicohouding en beleggingsbeleid: {{{riskAttitudeAndInvestmentPolicySummary}}}
 Communicatiebeleid: {{{communicationPolicySummary}}}
 
+**OPDRACHT VOOR RENDEMENTEN (INVESTMENT RETURNS):**
+Genereer realistische MAANDELIJKSE rendementen voor 'aandelen', 'obligaties' en 'vastgoed'. 
+- Normaal bereik: tussen de -0.02 (-2%) en +0.02 (+2%).
+- Extreme gebeurtenissen (alleen als het scenario daar aanleiding toe geeft): maximaal -0.05 (-5%) of +0.05 (+5%).
+- Zorg dat de rendementen logisch passen bij de 'generalMarketDevelopments' die je beschrijft.
+
 **CRUCIAAL: EVALUATIE VORIG BESLUIT (Vanaf Ronde 3)**
 Als de huidige ronde 3 of hoger is, MOET je 'participantFeedback' EN 'communicationImpact' SPECIFIEK baseren op het BESLUIT in 'previousFundStateSummary'.
 
 **WEEG DE BALANS IN COMMUNICATIE:**
-- **Passiviteit:** Als het bestuur "Niets doet" of zwijgt bij grote marktveranderingen, reageren deelnemers angstig en wantrouwend. (AFM score: -4).
-- **Proportioneel:** Heldere uitleg bij relevante events wordt zeer gewaardeerd. (AFM score: +4, DNB score: +2).
+- **Passiviteit:** Als het bestuur "Niets doet" of zwijgt bij grote marktveranderingen, reageer dan negatief (AFM score: -4).
+- **Proportioneel:** Heldere uitleg bij relevante events wordt zeer gewaardeerd (AFM score: +4, DNB score: +2).
 - **OVERKILL (Informatie-overload):** Als het bestuur buitensporig veel doet (bv. meerdere webinars + video's + campagnes tegelijk), of extreem dure kanalen kiest zonder noodzaak, reageer dan NEGATIEF.
     - 'participantFeedback': Deelnemers zijn geïrriteerd door de spam en verward door de overdaad aan info. "Ik wil gewoon bakken," klinkt het.
     - 'afmScore': Lager (-2) vanwege verwarring.
