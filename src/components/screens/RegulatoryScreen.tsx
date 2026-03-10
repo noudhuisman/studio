@@ -337,28 +337,28 @@ export default function RegulatoryScreen() {
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[90vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
-                <CardHeader className="shrink-0 bg-primary/5 border-b py-3 md:py-4 px-4 md:px-6">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-4 px-3 md:px-6">
                     <div className="flex justify-between items-start gap-4 mb-2">
                         <div className="flex items-start gap-3 md:gap-4">
-                            <ShieldAlert className="h-8 w-8 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
+                            <ShieldAlert className="h-7 w-7 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
                             <div>
-                                <CardTitle className="text-base md:text-lg font-bold">Vraag van Toezichthouder: {question.body}</CardTitle>
-                                <CardDescription className="text-[13px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
+                                <CardTitle className="text-sm md:text-lg font-bold leading-tight">Vraag van Toezichthouder: {question.body}</CardTitle>
+                                <CardDescription className="text-[12px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
-                        <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-8 text-[10px]">
+                        <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-7 text-[9px] md:text-[10px]">
                             <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
                         </Button>
                     </div>
 
                     {/* Scenario Context Dashboard */}
                     {currentScenario && (
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-2 md:p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
                             <div className="space-y-0.5">
                                 <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Situatie</div>
                                 <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2 italic">"{currentScenario.eventDescription}"</p>
                             </div>
-                            <div className="space-y-0.5">
+                            <div className="space-y-0.5 hidden sm:block">
                                 <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Markt</div>
                                 <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
                             </div>
@@ -388,7 +388,7 @@ export default function RegulatoryScreen() {
                 </CardHeader>
                 <Form {...form}>
                     <form className="flex flex-col flex-grow overflow-hidden" onSubmit={(e) => e.preventDefault()}>
-                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-4 md:px-6">
+                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-3 md:px-6">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">
                                    <Loader text="Het antwoord wordt beoordeeld door de toezichthouder..." />
@@ -399,10 +399,10 @@ export default function RegulatoryScreen() {
                                     name="answer"
                                     render={({ field }) => (
                                     <FormItem className="h-full flex flex-col">
-                                        <FormLabel className="font-bold text-[11px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
+                                        <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
                                         <FormControl className="flex-grow">
                                             {isFixedMode && shuffledOptions.length > 0 ? (
-                                            <div className="space-y-2 overflow-y-auto pr-1">
+                                            <div className="space-y-2 pr-1">
                                                 {shuffledOptions.map((option, index) => {
                                                     const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
                                                     const isSelected = !!selectedValue[option];
@@ -421,9 +421,9 @@ export default function RegulatoryScreen() {
                                                                     id={`option-${index}`}
                                                                     onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
                                                                     checked={isSelected}
-                                                                    className="h-3.5 w-3.5 mt-0.5"
+                                                                    className="h-4 w-4 mt-0.5"
                                                                 />
-                                                                <Label htmlFor={`option-${index}`} className="font-normal text-[13px] cursor-pointer leading-tight flex-1">
+                                                                <Label htmlFor={`option-${index}`} className="font-normal text-[12px] md:text-[13px] cursor-pointer leading-tight flex-1">
                                                                     {option}
                                                                 </Label>
                                                             </div>
@@ -455,7 +455,7 @@ export default function RegulatoryScreen() {
                                             ) : (
                                                 <Textarea
                                                     placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                    className="flex-grow min-h-[250px] text-sm md:text-sm resize-none"
+                                                    className="flex-grow min-h-[300px] text-sm md:text-sm resize-none"
                                                     {...field}
                                                     value={typeof field.value === 'string' ? field.value : ""}
                                                     onChange={(e) => handleTextareaChange(e.target.value)}
@@ -469,7 +469,7 @@ export default function RegulatoryScreen() {
                            )}
                         </CardContent>
                         {!isEvaluating && (
-                            <div className="px-4 md:px-6 py-3 md:py-4 border-t bg-muted/5 shrink-0">
+                            <div className="px-3 md:px-6 py-2 md:py-4 border-t bg-muted/5 shrink-0">
                                 <ConsensusControl 
                                     onAllApproved={handleConsensusReached} 
                                     disabled={isEvaluating || (isFixedMode ? Object.keys(currentAnswerValue || {}).length === 0 : !currentAnswerValue)} 
