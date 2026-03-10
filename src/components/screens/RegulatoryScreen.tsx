@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info, Calculator, TrendingUp } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -63,6 +63,12 @@ export default function RegulatoryScreen() {
   const currentScenario = useMemo(() => {
     return gameState.monthlyReports.find(r => r.round === gameState.round);
   }, [gameState.monthlyReports, gameState.round]);
+
+  const averageTotalReturn = useMemo(() => {
+    if (!currentScenario) return 0;
+    const returnsList = Object.values(currentScenario.marketConditions.investmentReturns);
+    return returnsList.reduce((a, b) => a + b, 0) / returnsList.length;
+  }, [currentScenario]);
 
   // Sanitize the initial value based on mode to prevent [object Object]
   const initialFormValue = useMemo(() => {
@@ -335,18 +341,28 @@ export default function RegulatoryScreen() {
 
                     {/* Scenario Context Dashboard */}
                     {currentScenario && (
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
                             <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Situatie</div>
-                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2 italic">"{currentScenario.eventDescription}"</p>
+                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Situatie</div>
+                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2 italic">"{currentScenario.eventDescription}"</p>
                             </div>
                             <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Marktontwikkeling</div>
-                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
+                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Markt</div>
+                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
                             </div>
                             <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Sentiment Deelnemers</div>
-                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
+                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Sentiment</div>
+                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
+                            </div>
+                            <div className="space-y-0.5 border-l pl-2">
+                                <div className="flex items-center gap-1 text-[8px] font-bold text-primary uppercase"><Calculator className="h-2 w-2" /> Vermogen</div>
+                                <p className="text-[10px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                            </div>
+                            <div className="space-y-0.5 border-l pl-2">
+                                <div className="flex items-center gap-1 text-[8px] font-bold text-accent-foreground uppercase"><TrendingUp className="h-2 w-2" /> Rendement</div>
+                                <p className={cn("text-[10px] font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
+                                    {(averageTotalReturn * 100).toFixed(2)}%
+                                </p>
                             </div>
                         </div>
                     )}

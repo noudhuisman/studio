@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserCheck } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserCheck, ShieldAlert } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -27,7 +27,7 @@ import { Badge } from '../ui/badge';
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
-    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, optimisme: 0.40, vastgoed: 0.10 },
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
@@ -140,6 +140,8 @@ export default function MonthlyScreen() {
     const currentRound = isReviewMode ? gameState.viewingRound! : gameState.round;
     const lastSeenRoundRef = useRef<number | null>(null);
     const isFetchingRef = useRef<boolean>(false);
+
+    const hasActiveRegulatory = !!gameState.activeRegulatoryQuestion;
 
     const roundData = useMemo(() => {
         return gameState.monthlyReports.find(r => r.round === currentRound);
@@ -355,6 +357,15 @@ export default function MonthlyScreen() {
     const handleNextRound = () => {
         if (isReviewMode) {
             setViewingRound(null);
+            return;
+        }
+
+        if (hasActiveRegulatory) {
+            toast({
+                variant: "destructive",
+                title: "Interventie Vereist",
+                description: "Beantwoord eerst de vraag van de toezichthouder voordat u doorgaat naar de volgende ronde."
+            });
             return;
         }
 
@@ -721,10 +732,20 @@ export default function MonthlyScreen() {
                             <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
                         </Button>
                     ) : (
-                        <div className="w-full">
+                        <div className="w-full space-y-4">
+                            {hasActiveRegulatory && (
+                                <Alert variant="destructive" className="animate-pulse bg-destructive/10 border-destructive/20 text-destructive">
+                                    <ShieldAlert className="h-4 w-4" />
+                                    <AlertTitle className="font-bold">Interventie Vereist</AlertTitle>
+                                    <AlertDescription>
+                                        U moet eerst de vraag van de toezichthouder beantwoorden voordat het bestuur de ronde kan afsluiten.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
                             <ConsensusControl 
                                 onAllApproved={handleNextRound} 
                                 disabled={ 
+                                    hasActiveRegulatory ||
                                     (gameState.scenarioMode === 'Predefined' && Object.keys(currentPredefinedDecision).length === 0) || 
                                     (gameState.scenarioMode === 'AI' && !gameState.pendingDecision) 
                                 }
