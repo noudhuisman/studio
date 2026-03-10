@@ -55,7 +55,7 @@ export default function RegulatoryScreen() {
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
-  const lastQuestionRef = useRef<string | null>(null);
+  const lastQuestionTextRef = useRef<string | null>(null);
 
   const isFixedMode = gameState.scenarioMode === 'Predefined';
 
@@ -130,10 +130,10 @@ export default function RegulatoryScreen() {
     }
   }, [gameState.pendingDecision, form, isEvaluating, isFixedMode]);
 
-  // Shuffle options and reset form/intro when question changes
+  // Shuffle options and reset form/intro ONLY when question TEXT changes
   useEffect(() => {
-    if (question && question.question !== lastQuestionRef.current) {
-        lastQuestionRef.current = question.question;
+    if (question && question.question !== lastQuestionTextRef.current) {
+        lastQuestionTextRef.current = question.question;
         setShowIntro(true);
         const initialVal = isFixedMode ? {} : "";
         form.reset({ answer: initialVal });
@@ -387,7 +387,7 @@ export default function RegulatoryScreen() {
                     )}
                 </CardHeader>
                 <Form {...form}>
-                    <form className="flex flex-col flex-grow overflow-hidden">
+                    <form className="flex flex-col flex-grow overflow-hidden" onSubmit={(e) => e.preventDefault()}>
                         <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-4 md:px-6">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">

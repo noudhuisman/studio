@@ -75,15 +75,23 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         if (snapshot.exists()) {
           const data = snapshot.data();
           setGameState(prev => {
-            const questionChanged = JSON.stringify(data.activeRegulatoryQuestion) !== JSON.stringify(prev.activeRegulatoryQuestion);
-            const evalChanged = JSON.stringify(data.lastRegulatoryEvaluation) !== JSON.stringify(prev.lastRegulatoryEvaluation);
+            // Stable text comparison to prevent flickering when other data syncs
+            const oldQuestionText = prev.activeRegulatoryQuestion?.question;
+            const newQuestionText = data.activeRegulatoryQuestion?.question;
+            const questionTextChanged = oldQuestionText !== newQuestionText;
+
+            const oldEvalStr = JSON.stringify(prev.lastRegulatoryEvaluation);
+            const newEvalStr = JSON.stringify(data.lastRegulatoryEvaluation);
+            const evalChanged = oldEvalStr !== newEvalStr;
             
-            // New logic: if a NEW question arrives, we default to hiding it locally
-            // so the Game.tsx component can manage the 5-second delay.
             let nextHide = prev.localHideRegulatory;
-            if (questionChanged && data.activeRegulatoryQuestion) {
+            
+            // Only force hide if a BRAND NEW question arrives
+            if (questionTextChanged && data.activeRegulatoryQuestion) {
                 nextHide = true;
-            } else if (evalChanged || (questionChanged && !data.activeRegulatoryQuestion)) {
+            } 
+            // Only force show if evaluation changed or question was removed
+            else if (evalChanged || (questionTextChanged && !data.activeRegulatoryQuestion)) {
                 nextHide = false;
             }
 

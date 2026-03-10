@@ -16,20 +16,19 @@ import TeamScreen from './screens/TeamScreen';
 
 export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
-  const lastQuestionRef = useRef<string | null>(null);
+  const lastQuestionTextRef = useRef<string | null>(null);
 
-  // Auto-hide logic: When a new regulatory question appears, 
-  // we ensure it stays hidden for 5 seconds to let the user read the scenario info.
+  // Auto-hide logic: When a BRAND NEW regulatory question text appears, 
+  // it is hidden by default (via GameContext logic) and we show it after 5s.
   useEffect(() => {
-    const question = gameState.activeRegulatoryQuestion?.question;
+    const questionText = gameState.activeRegulatoryQuestion?.question;
     
-    if (question && question !== lastQuestionRef.current) {
-      lastQuestionRef.current = question;
+    // Only manage timer if we have a question and text is different
+    if (questionText && questionText !== lastQuestionTextRef.current) {
+      lastQuestionTextRef.current = questionText;
       
-      // Force hide immediately
-      setLocalHideRegulatory(true);
-      
-      // Auto-show after 5 seconds
+      // The GameContext already set localHideRegulatory to true when it saw the new text.
+      // We set a timer to automatically show it after 5 seconds.
       const timer = setTimeout(() => {
         setLocalHideRegulatory(false);
       }, 5000);
@@ -38,7 +37,7 @@ export default function Game() {
     }
     
     if (!gameState.activeRegulatoryQuestion) {
-      lastQuestionRef.current = null;
+      lastQuestionTextRef.current = null;
     }
   }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory]);
 
