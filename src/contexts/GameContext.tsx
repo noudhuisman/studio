@@ -17,7 +17,7 @@ interface GameContextType {
   setFundSettings: (settings: FundSettings) => void;
   addMonthlyReport: (report: GenerateMonthlyScenarioOutput, round: number) => void;
   advanceRound: () => void;
-  addHistoryEvent: (event: Omit<TimelineEvent, 'round'>) => void;
+  addHistoryEvent: (event: Partial<TimelineEvent> & { title: string; description: string; type: TimelineEvent['type'] }) => void;
   addRoundScore: (round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => void;
   openRegulatoryQuestion: (question: RegulatoryQuestion) => void;
   answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
@@ -222,7 +222,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [db, gameState.user, gameState.teamId, gameState.gameSessionId, gameState.approvals]);
 
-  const addHistoryEvent = useCallback((event: Omit<TimelineEvent, 'round'>) => {
+  const addHistoryEvent = useCallback((event: Partial<TimelineEvent> & { title: string; description: string; type: TimelineEvent['type'] }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
@@ -236,11 +236,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .map(([_, profile]) => profile.displayName);
 
     const historyEvent: TimelineEvent = {
-        ...event,
-        round: gameState.round,
-        approvers,
-        nonApprovers
-    };
+        round: gameState.round, // Default to current round
+        ...event, // Overwrite with provided values (e.g. specific round)
+        approvers: event.approvers || approvers,
+        nonApprovers: event.nonApprovers || nonApprovers
+    } as TimelineEvent;
 
     updateDoc(sessionRef, {
         history: arrayUnion(historyEvent),
