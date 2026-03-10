@@ -15,13 +15,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
-import { AlertCircle, Lightbulb } from 'lucide-react';
+import { AlertCircle, Lightbulb, History } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
 import ConsensusControl from '../ConsensusControl';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
@@ -45,7 +46,7 @@ const formSchema = z.object({
 });
 
 export default function SetupScreen() {
-  const { gameState, setFundSettings, updatePendingDecision } = useGame();
+  const { gameState, setFundSettings, updatePendingDecision, setViewingRound } = useGame();
   const [initialReport, setInitialReport] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,10 +55,12 @@ export default function SetupScreen() {
   const { toast } = useToast();
   const isUpdatingFromSync = useRef(false);
 
+  const isReviewMode = gameState.viewingRound !== null;
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
-    defaultValues: gameState.pendingDecision || {
+    defaultValues: gameState.fundSettings || gameState.pendingDecision || {
       financieleOpzet: {
         premie: 18,
         beschermingsRendementPercentage: 50,
@@ -75,22 +78,24 @@ export default function SetupScreen() {
     }
   }, [showIntro]);
 
-  // 1. Sync FROM server to local form (only if different)
+  // Sync from Global state (Review Mode uses fundSettings, Active Mode uses pendingDecision)
   useEffect(() => {
-    if (gameState.pendingDecision) {
+    const sourceData = isReviewMode ? gameState.fundSettings : gameState.pendingDecision;
+    if (sourceData) {
         const currentValsStr = JSON.stringify(form.getValues());
-        const remoteValsStr = JSON.stringify(gameState.pendingDecision);
+        const remoteValsStr = JSON.stringify(sourceData);
         
         if (currentValsStr !== remoteValsStr) {
             isUpdatingFromSync.current = true;
-            form.reset(gameState.pendingDecision);
+            form.reset(sourceData);
             setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
         }
     }
-  }, [gameState.pendingDecision, form]);
+  }, [gameState.pendingDecision, gameState.fundSettings, isReviewMode, form]);
 
-  // 2. Sync TO server when form values change locally
+  // Sync to server only in Active Mode
   useEffect(() => {
+    if (isReviewMode) return;
     const subscription = form.watch((value) => {
         if (!isUpdatingFromSync.current) {
             const currentGlobal = JSON.stringify(gameState.pendingDecision);
@@ -101,7 +106,7 @@ export default function SetupScreen() {
         }
     });
     return () => subscription.unsubscribe();
-  }, [form.watch, updatePendingDecision, gameState.pendingDecision]);
+  }, [form.watch, updatePendingDecision, gameState.pendingDecision, isReviewMode]);
 
   useEffect(() => {
     async function fetchReport() {
@@ -117,6 +122,7 @@ export default function SetupScreen() {
   }, [gameState.scenarioMode]);
 
   function onAllApproved() {
+    if (isReviewMode) return;
     setFundSettings(form.getValues());
   }
 
@@ -164,7 +170,7 @@ export default function SetupScreen() {
     </TabsTrigger>
   );
 
-  if (showIntro) {
+  if (showIntro && !isReviewMode) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
             <div className="flex flex-col items-center py-2 md:py-8">
@@ -192,380 +198,457 @@ export default function SetupScreen() {
 
   return (
     <GameLayout title="Ronde 1: Voorbereiding" subtitle="Stel de fundering van het pensioenfonds vast.">
-      <div className="flex justify-end mb-4">
-        <Button variant="outline" onClick={handleSuggest}>
-          <Lightbulb className="mr-2 h-4 w-4" />
-          Doe een voorstel
-        </Button>
-      </div>
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full animate-in fade-in duration-500">
-        <TabsList className="grid w-full grid-cols-3 h-auto md:h-10">
-          {renderTabTrigger("financieel", "Financiële Opzet")}
-          {renderTabTrigger("risico", "Risicobeleid")}
-          {renderTabTrigger("communicatie", "Communicatie")}
-        </TabsList>
-        <Form {...form}>
-          <form>
-            <TabsContent value="financieel">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Financiële Opzet</CardTitle>
-                  <CardDescription>Maak hier de fundamentele keuzes for de financiële structuur van het fonds.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-8">
-                  <FormField control={form.control} name="financieleOpzet.regeling" render={({ field }) => (
-                     <FormItem className="space-y-3">
-                      <JargonBuster term={GLOSSARY.Regeling.title} definition={GLOSSARY.Regeling.definition}>
-                        <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
-                      </JargonBuster>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl>
-                                    <RadioGroupItem value="SPR" />
-                                </FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Solidaire Premieregeling (SPR)</FormLabel>
-                                    <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid for de deelnemer.</FormDescription>
-                                </div>
-                           </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl>
-                                    <RadioGroupItem value="FPR" />
-                                </FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Flexibele Premieregeling (FPR)</FormLabel>
-                                    <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen in het pensioenresultaat.</FormDescription>
-                                </div>
-                           </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                       <FormMessage />
-                    </FormItem>
-                  )}/>
-                   <FormField
-                    control={form.control}
-                    name="financieleOpzet.premie"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormLabel className="text-base font-semibold">Premiepercentage ({field.value || '...'}%)</FormLabel>
-                        <FormControl>
-                          <Slider
-                            min={5}
-                            max={30}
-                            step={1}
-                            value={field.value !== undefined ? [field.value] : [18]}
-                            onValueChange={(value) => field.onChange(value[0])}
-                            className={cn(field.value === undefined && "opacity-50")}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten for werkgever en werknemer.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="financieleOpzet.beschermingsRendementPercentage"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <JargonBuster term={GLOSSARY.Rendementverdeling.title} definition={GLOSSARY.Rendementverdeling.definition}>
-                          <FormLabel className="text-base font-semibold">Verdeling Totaalrendement</FormLabel>
-                        </JargonBuster>
-                        <div className="flex items-center justify-between text-xs font-semibold mb-1">
-                            <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
-                                <span className="text-primary">Bescherming: {field.value}%</span>
-                            </JargonBuster>
-                            <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
-                                <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
-                            </JargonBuster>
-                        </div>
-                        <FormControl>
-                          <Slider
-                            min={0}
-                            max={100}
-                            step={5}
-                            value={[field.value || 50]}
-                            onValueChange={(value) => field.onChange(value[0])}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Bepaal hoeveel van het rendement wordt gebruikt for bescherming van de uitkering (stabiliteit) versus overrendement (potentieel for indexatie).
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+      <div className="space-y-6">
+        {isReviewMode && (
+            <Alert className="border-amber-500 bg-amber-50 text-amber-900">
+                <History className="h-4 w-4 text-amber-600" />
+                <AlertTitle className="font-bold">Review Modus: Ronde 1</AlertTitle>
+                <AlertDescription>U bekijkt de initiële inrichting van het fonds. Aanpassingen zijn niet mogelijk.</AlertDescription>
+            </Alert>
+        )}
 
-                  <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
-                     <FormItem className="space-y-3">
-                      <JargonBuster term={GLOSSARY.Pensioendoelstelling.title} definition={GLOSSARY.Pensioendoelstelling.definition}>
-                        <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
-                      </JargonBuster>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
-                                    <FormDescription>Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
-                                </div>
-                            </FormItem>
-                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="neutraal" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
-                                    <FormDescription>Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
-                                </div>
-                            </FormItem>
-                             <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
-                                    <FormDescription>Voordeel: Hoger verwacht pensioen door meer beleggingsrisico. Nadeel: Minder zekerheid en grotere kans op schommelingen.</FormDescription>
-                                </div>
-                            </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                       <FormMessage />
-                    </FormItem>
-                  )}/>
-                   <FormField control={form.control} name="financieleOpzet.langlevenRisico" render={({ field }) => (
-                     <FormItem className="space-y-3">
-                      <JargonBuster term={GLOSSARY.Langlevenrisico.title} definition={GLOSSARY.Langlevenrisico.definition}>
-                        <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
-                      </JargonBuster>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="collectief" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                    <FormDescription>Voordeel: Bescherming for alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt for solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
-                                </div>
-                           </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="individueel" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                    <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' anderen niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
-                                </div>
-                           </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                       <FormMessage />
-                    </FormItem>
-                  )}/>
-                  <FormField control={form.control} name="financieleOpzet.schommelingen" render={({ field }) => (
-                     <FormItem className="space-y-3">
-                      <JargonBuster term={GLOSSARY.Schommelingen.title} definition={GLOSSARY.Schommelingen.definition}>
-                        <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
-                      </JargonBuster>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="gespreid" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
-                                    <FormDescription>Voordeel: Zorgt for een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
-                                </div>
-                           </FormItem>
-                           <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                <FormControl><RadioGroupItem value="individueel" /></FormControl>
-                                <div className="space-y-1">
-                                    <FormLabel className="font-semibold cursor-pointer">Direct Verwerken</FormLabel>
-                                    <FormDescription>Voordeel: U profiteert direct en volledig van beleggingsmeevallers via een hogere uitkering. Nadeel: U voelt ook direct de pijn van tegenvallers; de uitkering kan fors dalen.</FormDescription>
-                                </div>
-                           </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                       <FormMessage />
-                    </FormItem>
-                  )}/>
-                  <div className="flex justify-end mt-4">
-                    <Button type="button" onClick={() => setActiveTab('risico')}>Volgende Stap</Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+        {!isReviewMode && (
+            <div className="flex justify-end mb-4">
+                <Button variant="outline" onClick={handleSuggest}>
+                <Lightbulb className="mr-2 h-4 w-4" />
+                Doe een voorstel
+                </Button>
+            </div>
+        )}
 
-            <TabsContent value="risico">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Risicohouding & Beleggingsbeleid</CardTitle>
-                  <CardDescription>Bepaal het beleggingsbeleid op basis van de risicohouding van de deelnemers.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                        <JargonBuster term={GLOSSARY.Risicohouding.title} definition={GLOSSARY.Risicohouding.definition}>
-                          <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
-                        </JargonBuster>
-                        {isLoading && <Loader text={gameState.scenarioMode === 'AI' ? "AI-rapport wordt gegenereerd..." : "Rapport wordt geladen..."} />}
-                        {error && <p className="text-destructive">{error}</p>}
-                        {initialReport && <div className="p-4 border rounded-lg bg-background/50 max-h-[60vh] overflow-y-auto"><MarkdownReport content={initialReport} /></div>}
-                    </div>
-                    <div className="space-y-8">
-                        <JargonBuster term={GLOSSARY.Risicobeleid.title} definition={GLOSSARY.Risicobeleid.definition}>
-                          <h3 className="text-base font-semibold">Beleggingsmix per Leeftijdscohort</h3>
-                        </JargonBuster>
-                        <FormField control={form.control} name="risicoBeleid.jongeren" render={({ field }) => (
-                            <FormItem className="space-y-3">
-                                <FormLabel>Jongere deelnemers (20-35 jaar)</FormLabel>
-                                 <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
-                                </RadioGroup>
-                                <FormDescription>Een hoger risico kan op lange termijn meer rendement opleveren, maar kent ook grotere schommelingen.</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
-                        <FormField control={form.control} name="risicoBeleid.middelbare" render={({ field }) => (
-                            <FormItem className="space-y-3">
-                                <FormLabel>Middelbare deelnemers (36-55 jaar)</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
-                                </RadioGroup>
-                                <FormDescription>Een gebalanceerde aanpak tussen groei en het beschermen van het opgebouwde vermogen.</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
-                        <FormField control={form.control} name="risicoBeleid.ouderen" render={({ field }) => (
-                           <FormItem className="space-y-3">
-                                <FormLabel>Oudere deelnemers (56+ jaar)</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
-                                </RadioGroup>
-                                <FormDescription>Prioriteit ligt bij het behouden van vermogen en het zekerstellen van een stabiele uitkering.</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
-                         <div className="flex justify-end mt-4">
-                            <Button type="button" onClick={() => setActiveTab('communicatie')}>Volgende Stap</Button>
-                        </div>
-                    </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            
-            <TabsContent value="communicatie">
-                 <Card>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full animate-in fade-in duration-500">
+            <TabsList className="grid w-full grid-cols-3 h-auto md:h-10">
+            {renderTabTrigger("financieel", "Financiële Opzet")}
+            {renderTabTrigger("risico", "Risicobeleid")}
+            {renderTabTrigger("communicatie", "Communicatie")}
+            </TabsList>
+            <Form {...form}>
+            <form>
+                <TabsContent value="financieel">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg font-semibold">Communicatiebeleid</CardTitle>
-                        <CardDescription>Hoe communiceert het fonds met deelnemers en werkgevers? De keuzes beïnvloeden de kosten per deelnemer.</CardDescription>
+                    <CardTitle className="text-lg font-semibold">Financiële Opzet</CardTitle>
+                    <CardDescription>Maak hier de fundamentele keuzes for de financiële structuur van het fonds.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-8">
-                         <FormField control={form.control} name="communicatieBeleid.kanaal" render={({ field }) => (
-                           <FormItem className="space-y-3">
-                                <FormLabel className="text-base font-semibold">Primair Communicatiekanaal</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="post" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Post</FormLabel>
-                                            <FormDescription>Bereikt iedereen, ook niet-digitale deelnemers.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="gemengd" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Gemengd</FormLabel>
-                                            <FormDescription>Goede balans tussen bereik en kosten.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="digitaal" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Digitaal</FormLabel>
-                                            <FormDescription>Lage kosten, snel en interactief.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                </RadioGroup>
-                                <FormMessage />
+                    <FormField control={form.control} name="financieleOpzet.regeling" render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <JargonBuster term={GLOSSARY.Regeling.title} definition={GLOSSARY.Regeling.definition}>
+                            <FormLabel className="text-base font-semibold">Solidaire (SPR) of Flexibele (FPR) Premieregeling?</FormLabel>
+                        </JargonBuster>
+                        <FormControl>
+                            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl>
+                                        <RadioGroupItem value="SPR" />
+                                    </FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Solidaire Premieregeling (SPR)</FormLabel>
+                                        <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid for de deelnemer.</FormDescription>
+                                    </div>
                             </FormItem>
-                        )}/>
-                        <FormField control={form.control} name="communicatieBeleid.begeleiding" render={({ field }) => (
-                           <FormItem className="space-y-3">
-                                <FormLabel className="text-base font-semibold">Mate van begeleiding</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="weinig" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
-                                            <FormDescription>Reactief, basisinformatie op website/portaal.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="basis" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
-                                            <FormDescription>Enkele standaard rekentools en keuzehulpen.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="veel" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
-                                            <FormDescription>Proactieve begeleiding, workshops en webinars.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                </RadioGroup>
-                                <FormMessage />
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl>
+                                        <RadioGroupItem value="FPR" />
+                                    </FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Flexibele Premieregeling (FPR)</FormLabel>
+                                        <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen in het pensioenresultaat.</FormDescription>
+                                    </div>
                             </FormItem>
-                        )}/>
-                        <FormField control={form.control} name="communicatieBeleid.personalisatie" render={({ field }) => (
-                           <FormItem className="space-y-3">
-                                <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
-                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2">
-                                     <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="weinig" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
-                                            <FormDescription>Segmentatie op leeftijdscategorie.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="basis" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
-                                            <FormDescription>Informatie afgestemd op risicoprofiel en vermogen.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                    <FormItem className="flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
-                                        <FormControl><RadioGroupItem value="veel" /></FormControl>
-                                        <div className="space-y-1">
-                                            <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
-                                            <FormDescription>Communicatie gebaseerd op portaalgedrag.</FormDescription>
-                                        </div>
-                                    </FormItem>
-                                </RadioGroup>
-                                <FormMessage />
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}/>
+                    <FormField
+                        control={form.control}
+                        name="financieleOpzet.premie"
+                        render={({ field }) => (
+                        <FormItem className="space-y-3">
+                            <FormLabel className="text-base font-semibold">Premiepercentage ({field.value || '...'}%)</FormLabel>
+                            <FormControl>
+                            <Slider
+                                min={5}
+                                max={30}
+                                step={1}
+                                value={field.value !== undefined ? [field.value] : [18]}
+                                onValueChange={(value) => field.onChange(value[0])}
+                                className={cn(field.value === undefined && "opacity-50")}
+                                disabled={isReviewMode}
+                            />
+                            </FormControl>
+                            <FormDescription>
+                            Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten for werkgever en werknemer.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    
+                    <FormField
+                        control={form.control}
+                        name="financieleOpzet.beschermingsRendementPercentage"
+                        render={({ field }) => (
+                        <FormItem className="space-y-3">
+                            <JargonBuster term={GLOSSARY.Rendementverdeling.title} definition={GLOSSARY.Rendementverdeling.definition}>
+                            <FormLabel className="text-base font-semibold">Verdeling Totaalrendement</FormLabel>
+                            </JargonBuster>
+                            <div className="flex items-center justify-between text-xs font-semibold mb-1">
+                                <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
+                                    <span className="text-primary">Bescherming: {field.value}%</span>
+                                </JargonBuster>
+                                <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
+                                    <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
+                                </JargonBuster>
+                            </div>
+                            <FormControl>
+                            <Slider
+                                min={0}
+                                max={100}
+                                step={5}
+                                value={[field.value || 50]}
+                                onValueChange={(value) => field.onChange(value[0])}
+                                disabled={isReviewMode}
+                            />
+                            </FormControl>
+                            <FormDescription>
+                            Bepaal hoeveel van het rendement wordt gebruikt for bescherming van de uitkering (stabiliteit) versus overrendement (potentieel for indexatie).
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+
+                    <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <JargonBuster term={GLOSSARY.Pensioendoelstelling.title} definition={GLOSSARY.Pensioendoelstelling.definition}>
+                            <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
+                        </JargonBuster>
+                        <FormControl>
+                            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                <FormItem className={cn(
+                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                    isReviewMode && "cursor-default opacity-80"
+                                )}>
+                                    <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
+                                        <FormDescription>Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
+                                    </div>
+                                </FormItem>
+                                <FormItem className={cn(
+                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                    isReviewMode && "cursor-default opacity-80"
+                                )}>
+                                    <FormControl><RadioGroupItem value="neutraal" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
+                                        <FormDescription>Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
+                                    </div>
+                                </FormItem>
+                                <FormItem className={cn(
+                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                    isReviewMode && "cursor-default opacity-80"
+                                )}>
+                                    <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
+                                        <FormDescription>Voordeel: Hoger verwacht pensioen door meer beleggingsrisico. Nadeel: Minder zekerheid en grotere kans op schommelingen.</FormDescription>
+                                    </div>
+                                </FormItem>
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}/>
+                    <FormField control={form.control} name="financieleOpzet.langlevenRisico" render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <JargonBuster term={GLOSSARY.Langlevenrisico.title} definition={GLOSSARY.Langlevenrisico.definition}>
+                            <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
+                        </JargonBuster>
+                        <FormControl>
+                            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl><RadioGroupItem value="collectief" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
+                                        <FormDescription>Voordeel: Bescherming for alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt for solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
+                                    </div>
                             </FormItem>
-                        )}/>
-                        
-                        <ConsensusControl 
-                            onAllApproved={onAllApproved} 
-                            disabled={!form.formState.isValid} 
-                        />
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl><RadioGroupItem value="individueel" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
+                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' anderen niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
+                                    </div>
+                            </FormItem>
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}/>
+                    <FormField control={form.control} name="financieleOpzet.schommelingen" render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <JargonBuster term={GLOSSARY.Schommelingen.title} definition={GLOSSARY.Schommelingen.definition}>
+                            <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
+                        </JargonBuster>
+                        <FormControl>
+                            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl><RadioGroupItem value="gespreid" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
+                                        <FormDescription>Voordeel: Zorgt for een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
+                                    </div>
+                            </FormItem>
+                            <FormItem className={cn(
+                                "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                isReviewMode && "cursor-default opacity-80"
+                            )}>
+                                    <FormControl><RadioGroupItem value="individueel" /></FormControl>
+                                    <div className="space-y-1">
+                                        <FormLabel className="font-semibold cursor-pointer">Direct Verwerken</FormLabel>
+                                        <FormDescription>Voordeel: U profiteert direct en volledig van beleggingsmeevallers via een hogere uitkering. Nadeel: U voelt ook direct de pijn van tegenvallers; de uitkering kan fors dalen.</FormDescription>
+                                    </div>
+                            </FormItem>
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}/>
+                    <div className="flex justify-end mt-4">
+                        <Button type="button" onClick={() => setActiveTab('risico')}>Volgende Stap</Button>
+                    </div>
                     </CardContent>
-                 </Card>
-            </TabsContent>
-          </form>
-        </Form>
-      </Tabs>
+                </Card>
+                </TabsContent>
+
+                <TabsContent value="risico">
+                <Card>
+                    <CardHeader>
+                    <CardTitle className="text-lg font-semibold">Risicohouding & Beleggingsbeleid</CardTitle>
+                    <CardDescription>Bepaal het beleggingsbeleid op basis van de risicohouding van de deelnemers.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid md:grid-cols-2 gap-8">
+                        <div className="space-y-4">
+                            <JargonBuster term={GLOSSARY.Risicohouding.title} definition={GLOSSARY.Risicohouding.definition}>
+                            <h3 className="text-base font-semibold">Analyse Risicohouding</h3>
+                            </JargonBuster>
+                            {isLoading && <Loader text={gameState.scenarioMode === 'AI' ? "AI-rapport wordt gegenereerd..." : "Rapport wordt geladen..."} />}
+                            {error && <p className="text-destructive">{error}</p>}
+                            {initialReport && <div className="p-4 border rounded-lg bg-background/50 max-h-[60vh] overflow-y-auto"><MarkdownReport content={initialReport} /></div>}
+                        </div>
+                        <div className="space-y-8">
+                            <JargonBuster term={GLOSSARY.Risicobeleid.title} definition={GLOSSARY.Risicobeleid.definition}>
+                            <h3 className="text-base font-semibold">Beleggingsmix per Leeftijdscohort</h3>
+                            </JargonBuster>
+                            <FormField control={form.control} name="risicoBeleid.jongeren" render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                    <FormLabel>Jongere deelnemers (20-35 jaar)</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2" disabled={isReviewMode}>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
+                                    </RadioGroup>
+                                    <FormDescription>Een hoger risico kan op lange termijn meer rendement opleveren, maar kent ook grotere schommelingen.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <FormField control={form.control} name="risicoBeleid.middelbare" render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                    <FormLabel>Middelbare deelnemers (36-55 jaar)</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2" disabled={isReviewMode}>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
+                                    </RadioGroup>
+                                    <FormDescription>Een gebalanceerde aanpak tussen groei en het beschermen van het opgebouwde vermogen.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <FormField control={form.control} name="risicoBeleid.ouderen" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                    <FormLabel>Oudere deelnemers (56+ jaar)</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-x-4 gap-y-2" disabled={isReviewMode}>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="defensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Defensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="neutraal" /></FormControl><FormLabel className="font-normal cursor-pointer">Neutraal</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
+                                    </RadioGroup>
+                                    <FormDescription>Prioriteit ligt bij het behouden van vermogen en het zekerstellen van een stabiele uitkering.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <div className="flex justify-end mt-4">
+                                <Button type="button" onClick={() => setActiveTab('communicatie')}>Volgende Stap</Button>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                </TabsContent>
+                
+                <TabsContent value="communicatie">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg font-semibold">Communicatiebeleid</CardTitle>
+                            <CardDescription>Hoe communiceert het fonds met deelnemers en werkgevers? De keuzes beïnvloeden de kosten per deelnemer.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-8">
+                            <FormField control={form.control} name="communicatieBeleid.kanaal" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                    <FormLabel className="text-base font-semibold">Primair Communicatiekanaal</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="post" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Post</FormLabel>
+                                                <FormDescription>Bereikt iedereen, ook niet-digitale deelnemers.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="gemengd" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Gemengd</FormLabel>
+                                                <FormDescription>Goede balans tussen bereik en kosten.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="digitaal" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Digitaal</FormLabel>
+                                                <FormDescription>Lage kosten, snel en interactief.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                    </RadioGroup>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <FormField control={form.control} name="communicatieBeleid.begeleiding" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                    <FormLabel className="text-base font-semibold">Mate van begeleiding</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="weinig" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
+                                                <FormDescription>Reactief, basisinformatie op website/portaal.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="basis" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
+                                                <FormDescription>Enkele standaard rekentools en keuzehulpen.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="veel" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
+                                                <FormDescription>Proactieve begeleiding, workshops en webinars.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                    </RadioGroup>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <FormField control={form.control} name="communicatieBeleid.personalisatie" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                    <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="weinig" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
+                                                <FormDescription>Segmentatie op leeftijdscategorie.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="basis" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
+                                                <FormDescription>Informatie afgestemd op risicoprofiel en vermogen.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="veel" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
+                                                <FormDescription>Communicatie gebaseerd op portaalgedrag.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                    </RadioGroup>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            
+                            <div className="mt-6">
+                                {isReviewMode ? (
+                                    <Button type="button" onClick={() => setViewingRound(null)} className="w-full bg-amber-600 hover:bg-amber-700">
+                                        <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
+                                    </Button>
+                                ) : (
+                                    <ConsensusControl 
+                                        onAllApproved={onAllApproved} 
+                                        disabled={!form.formState.isValid} 
+                                    />
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </form>
+            </Form>
+        </Tabs>
+      </div>
     </GameLayout>
   );
 }

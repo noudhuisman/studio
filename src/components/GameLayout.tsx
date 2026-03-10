@@ -22,7 +22,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout } = useGame();
+  const { gameState, setViewingRound, logout, setChairperson, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -94,6 +94,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     setTeam("", ""); 
     setGameSession("");
     router.push('/');
+  };
+
+  const handleLeaveTeamAction = async () => {
+    if (confirm('Weet u zeker dat u dit team wilt verlaten?')) {
+        await leaveTeam();
+        toast({ title: "Team verlaten" });
+        router.push('/');
+    }
   };
 
   const handleLogoutAction = async () => {
@@ -434,6 +442,15 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             ))}
                         </SelectContent>
                     </Select>
+                </div>
+
+                <div className="pt-4 border-t">
+                    <Button variant="destructive" className="w-full" onClick={handleLeaveTeamAction}>
+                        <LogOut className="mr-2 h-4 w-4" /> Team Verlaten
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground mt-2 text-center italic">
+                        U wordt uit de ledenlijst van dit team verwijderd.
+                    </p>
                 </div>
             </div>
         </DialogContent>

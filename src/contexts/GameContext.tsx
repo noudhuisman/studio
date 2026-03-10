@@ -7,7 +7,7 @@ import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
 import { useFirestore, useUser, useAuth } from '@/firebase';
-import { doc, onSnapshot, updateDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, serverTimestamp, arrayUnion, deleteField } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -34,6 +34,7 @@ interface GameContextType {
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
   failRoundByTimeout: () => void;
+  leaveTeam: () => Promise<void>;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -512,6 +513,29 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }));
   }, []);
 
+  const leaveTeam = useCallback(async () => {
+    if (!db || !gameState.user || !gameState.teamId) return;
+    try {
+      const teamRef = doc(db, 'teams', gameState.teamId);
+      const userRef = doc(db, 'users', gameState.user.uid);
+      
+      // Update team doc
+      await updateDoc(teamRef, {
+        [`members.${gameState.user.uid}`]: deleteField(),
+        [`memberProfiles.${gameState.user.uid}`]: deleteField()
+      });
+      
+      // Update user doc
+      await updateDoc(userRef, { teamId: null });
+      
+      // Local clean up
+      setTeam("", "");
+      setGameSession("");
+    } catch (e) {
+      console.error("Fout bij verlaten team:", e);
+    }
+  }, [db, gameState.user, gameState.teamId, setTeam, setGameSession]);
+
   const logout = useCallback(async () => {
     try {
         await signOut(auth);
@@ -548,7 +572,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,
-    failRoundByTimeout
+    failRoundByTimeout,
+    leaveTeam
   }), [
     gameState,
     startGame,
@@ -571,7 +596,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,
-    failRoundByTimeout
+    failRoundByTimeout,
+    leaveTeam
   ]);
 
   return (

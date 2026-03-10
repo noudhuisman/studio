@@ -134,7 +134,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 }
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision, setLocalHideRegulatory } = useGame();
     const [scenario, setScenario] = useState<StoredMonthlyReport | null>(null);
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -167,20 +167,23 @@ export default function MonthlyScreen() {
             setScenario(null);
             setIsLoading(true);
             
-            if (gameState.activeRegulatoryQuestion) {
+            // If returning from an intervention via manual toggle, we might skip evaluation
+            // but for a true NEW round, we always show evaluation or intro.
+            if (gameState.activeRegulatoryQuestion && !gameState.localHideRegulatory) {
                 setTransitionStep('none');
             } else {
                 if (currentRound > 2) setTransitionStep('evaluation');
-                else setTransitionStep('intro');
+                else if (currentRound === 2) setTransitionStep('intro');
+                else setTransitionStep('none');
             }
         }
-    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion]);
+    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion, gameState.localHideRegulatory]);
 
     useEffect(() => {
-        if (gameState.activeRegulatoryQuestion && transitionStep !== 'none') {
+        if (gameState.activeRegulatoryQuestion && !gameState.localHideRegulatory && transitionStep !== 'none') {
             setTransitionStep('none');
         }
-    }, [gameState.activeRegulatoryQuestion, transitionStep]);
+    }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, transitionStep]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -226,7 +229,7 @@ export default function MonthlyScreen() {
         updatePendingDecision(next);
     };
 
-    const handleTextChange = (value: string) => {
+    const handleTextareaChange = (value: string) => {
         if (isReviewMode) return;
         updatePendingDecision(value);
     };
@@ -758,11 +761,15 @@ export default function MonthlyScreen() {
                     ) : (
                         <div className="w-full space-y-4">
                             {hasActiveRegulatory && (
-                                <Alert variant="destructive" className="animate-pulse bg-destructive/10 border-destructive/20 text-destructive">
+                                <Alert 
+                                    variant="destructive" 
+                                    className="animate-pulse bg-destructive/10 border-destructive/20 text-destructive cursor-pointer hover:bg-destructive/20 transition-colors"
+                                    onClick={() => setLocalHideRegulatory(false)}
+                                >
                                     <ShieldAlert className="h-4 w-4" />
-                                    <AlertTitle className="font-bold">Interventie Vereist</AlertTitle>
+                                    <AlertTitle className="font-bold underline">Interventie Vereist</AlertTitle>
                                     <AlertDescription>
-                                        U moet eerst de vraag van de toezichthouder beantwoorden voordat het bestuur de ronde kan afsluiten.
+                                        U moet eerst de vraag van de toezichthouder beantwoorden. Klik hier om direct naar de vraag te gaan.
                                     </AlertDescription>
                                 </Alert>
                             )}
