@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -58,6 +58,11 @@ export default function RegulatoryScreen() {
   const lastQuestionRef = useRef<string | null>(null);
 
   const isFixedMode = gameState.scenarioMode === 'Predefined';
+
+  // Find the current scenario to show context dashboard
+  const currentScenario = useMemo(() => {
+    return gameState.monthlyReports.find(r => r.round === gameState.round);
+  }, [gameState.monthlyReports, gameState.round]);
 
   // Sanitize the initial value based on mode to prevent [object Object]
   const initialFormValue = useMemo(() => {
@@ -120,7 +125,6 @@ export default function RegulatoryScreen() {
         if (options && Array.isArray(options)) {
             setShuffledOptions(shuffleArray(options));
         } else {
-            console.warn(`No predefined answers found for question: "${question.question}"`);
             setShuffledOptions([]);
         }
     }
@@ -299,11 +303,9 @@ export default function RegulatoryScreen() {
                             Uw antwoord is bepalend voor uw reputatie en de stabiliteit van het fonds.
                         </p>
                         <div className="flex flex-col sm:flex-row justify-center gap-4">
-                            {!isChairperson && (
-                                <Button variant="ghost" onClick={() => setLocalHideRegulatory(true)}>
-                                    Even wachten
-                                </Button>
-                            )}
+                            <Button variant="ghost" onClick={() => setLocalHideRegulatory(true)}>
+                                Scenario bekijken
+                            </Button>
                             <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-12 h-16 text-xl font-bold">
                                 Bekijk Vraag en Beantwoord <ArrowRight className="ml-2 h-6 w-6" />
                             </Button>
@@ -318,7 +320,7 @@ export default function RegulatoryScreen() {
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[90vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
                 <CardHeader className="shrink-0 bg-primary/5 border-b py-3 md:py-4 px-4 md:px-6">
-                    <div className="flex justify-between items-start gap-4">
+                    <div className="flex justify-between items-start gap-4 mb-2">
                         <div className="flex items-start gap-3 md:gap-4">
                             <ShieldAlert className="h-8 w-8 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
                             <div>
@@ -326,12 +328,28 @@ export default function RegulatoryScreen() {
                                 <CardDescription className="text-[13px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
-                        {!isChairperson && (
-                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-8 text-[10px]">
-                                <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
-                            </Button>
-                        )}
+                        <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-8 text-[10px]">
+                            <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
+                        </Button>
                     </div>
+
+                    {/* Scenario Context Dashboard */}
+                    {currentScenario && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
+                            <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Situatie</div>
+                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2 italic">"{currentScenario.eventDescription}"</p>
+                            </div>
+                            <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Marktontwikkeling</div>
+                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
+                            </div>
+                            <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase">Sentiment Deelnemers</div>
+                                <p className="text-[10px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
+                            </div>
+                        </div>
+                    )}
                 </CardHeader>
                 <Form {...form}>
                     <form className="flex flex-col flex-grow overflow-hidden">

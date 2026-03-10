@@ -77,7 +77,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           setGameState(prev => {
             const questionChanged = JSON.stringify(data.activeRegulatoryQuestion) !== JSON.stringify(prev.activeRegulatoryQuestion);
             const evalChanged = JSON.stringify(data.lastRegulatoryEvaluation) !== JSON.stringify(prev.lastRegulatoryEvaluation);
-            const shouldResetHide = questionChanged || evalChanged;
+            
+            // New logic: if a NEW question arrives, we default to hiding it locally
+            // so the Game.tsx component can manage the 5-second delay.
+            let nextHide = prev.localHideRegulatory;
+            if (questionChanged && data.activeRegulatoryQuestion) {
+                nextHide = true;
+            } else if (evalChanged || (questionChanged && !data.activeRegulatoryQuestion)) {
+                nextHide = false;
+            }
 
             return {
               ...prev,
@@ -93,7 +101,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
               activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
               lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
-              localHideRegulatory: shouldResetHide ? false : prev.localHideRegulatory
+              localHideRegulatory: nextHide
             };
           });
         }
@@ -236,7 +244,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .map(([_, profile]) => profile.displayName);
 
     const historyEvent: TimelineEvent = {
-        round: event.round || gameState.round, // Allow specific round override
+        round: event.round || gameState.round, 
         ...event,
         approvers: event.approvers || approvers,
         nonApprovers: event.nonApprovers || nonApprovers
@@ -301,7 +309,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    // Add history event for the setup phase
     const setupEvent: TimelineEvent = {
         round: 1,
         title: "Inrichting Pensioenfonds",
