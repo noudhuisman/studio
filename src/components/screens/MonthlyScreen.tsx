@@ -54,7 +54,7 @@ const FEEDBACK_POOLS = {
             "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur zich liever verschuilt.",
             "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
             "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
-            "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en wilde geruchten op sociale media, wat het vertrouwen geen goed doet."
+            "De radiostilte zorgt for een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en wilde geruchten op sociale media, wat het vertrouwen geen goed doet."
         ]
     },
     neutral: {
@@ -111,7 +111,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const index = round % pool.length;
 
     if (poolType === 'overkill') {
-        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de kosten voor deze brede inzet drukken zwaar op de efficiëntie-normen van DNB.`;
+        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de kosten for deze brede inzet drukken zwaar op de efficiëntie-normen van DNB.`;
         scenario.afmScore = -2;
         scenario.dnbScore = -4;
     } else if (poolType === 'proactive') {
@@ -123,7 +123,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust in de bakkerijen, maar er blijven bij veel deelnemers vragen hangen over de impact op lange termijn.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -167,9 +167,9 @@ export default function MonthlyScreen() {
             setScenario(null);
             setIsLoading(true);
             
-            // If returning from an intervention via manual toggle, we might skip evaluation
-            // but for a true NEW round, we always show evaluation or intro.
-            if (gameState.activeRegulatoryQuestion && !gameState.localHideRegulatory) {
+            // If returning from an intervention via manual toggle (localHideRegulatory: true), 
+            // skip the intro steps and go straight to scenario data dashboard.
+            if (gameState.activeRegulatoryQuestion) {
                 setTransitionStep('none');
             } else {
                 if (currentRound > 2) setTransitionStep('evaluation');
@@ -177,13 +177,15 @@ export default function MonthlyScreen() {
                 else setTransitionStep('none');
             }
         }
-    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion, gameState.localHideRegulatory]);
+    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion]);
 
     useEffect(() => {
-        if (gameState.activeRegulatoryQuestion && !gameState.localHideRegulatory && transitionStep !== 'none') {
+        // If an intervention becomes active while we're in another state, 
+        // ensure the target dashboard is ready if the user toggles to see the scenario.
+        if (gameState.activeRegulatoryQuestion && transitionStep !== 'none') {
             setTransitionStep('none');
         }
-    }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, transitionStep]);
+    }, [gameState.activeRegulatoryQuestion, transitionStep]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -679,7 +681,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">
