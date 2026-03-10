@@ -1,11 +1,10 @@
-
 'use client';
 
 import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp } from 'lucide-react';
+import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -17,143 +16,173 @@ export default function TimelinePage() {
     const { gameState, setViewingRound } = useGame();
     const router = useRouter();
     
-    // Group events by round
-    const groupedRounds = React.useMemo(() => {
-        const rounds: Record<number, {
-            round: number;
-            report?: TimelineEvent;
-            decision?: TimelineEvent;
-            evaluations: TimelineEvent[];
-            regulatory: TimelineEvent[];
-            totalScore: number;
-        }> = {};
+    // Create a flat list of items (Rounds and Interventions)
+    const timelineItems = React.useMemo(() => {
+        const items: any[] = [];
+        const rounds = [...new Set(gameState.history.map(e => e.round))].sort((a, b) => a - b);
 
-        gameState.history.forEach(event => {
-            if (!rounds[event.round]) {
-                rounds[event.round] = {
-                    round: event.round,
-                    evaluations: [],
-                    regulatory: [],
-                    totalScore: 0
-                };
-            }
+        rounds.forEach(r => {
+            const events = gameState.history.filter(e => e.round === r);
             
-            if (event.type === 'report') rounds[event.round].report = event;
-            if (event.type === 'decision') rounds[event.round].decision = event;
-            if (event.type === 'score') {
-                rounds[event.round].evaluations.push(event);
-                rounds[event.round].totalScore += (event.score || 0);
+            // 1. The Monthly Round Card
+            const report = events.find(e => e.type === 'report');
+            const decision = events.find(e => e.type === 'decision');
+            const evaluations = events.filter(e => e.type === 'score');
+            
+            if (report || decision || r === 1) {
+                items.push({
+                    id: `round-${r}`,
+                    type: 'round',
+                    round: r,
+                    report,
+                    decision,
+                    evaluations,
+                    title: report?.title || decision?.title || (r === 1 ? "Inrichting van het Fonds" : `Maandoverzicht Ronde ${r}`),
+                    totalScore: evaluations.reduce((acc, s) => acc + (s.score || 0), 0)
+                });
             }
-            if (event.type === 'regulatory') {
-                rounds[event.round].regulatory.push(event);
-                rounds[event.round].totalScore += (event.score || 0);
-            }
+
+            // 2. Regulatory Interventions as "Intermediate Rounds"
+            const regulatoryEvents = events.filter(e => e.type === 'regulatory');
+            regulatoryEvents.forEach((reg, idx) => {
+                items.push({
+                    id: `reg-${r}-${idx}`,
+                    type: 'intervention',
+                    round: r,
+                    regulator: reg.regulator,
+                    title: `Tussenronde: Interventie ${reg.regulator}`,
+                    description: reg.description,
+                    score: reg.score,
+                    approvers: reg.approvers
+                });
+            });
         });
 
-        // Add round 1 even if history is empty (should not happen with fix)
-        if (!rounds[1]) {
-            rounds[1] = { round: 1, evaluations: [], regulatory: [], totalScore: 0 };
-        }
-
-        return Object.values(rounds).sort((a, b) => a.round - b.round);
+        return items;
     }, [gameState.history]);
 
-    const handleEventClick = (round: number) => {
+    const handleItemClick = (round: number) => {
         if (round >= 1 && round <= gameState.round) {
             setViewingRound(round);
             router.push('/');
         }
     };
 
-    const renderRoundCard = (group: any) => (
-        <Card 
-            className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col"
-            onClick={() => handleEventClick(group.round)}
-        >
-            <CardHeader className="pb-3 border-b bg-muted/10">
-                <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="font-bold">Ronde {group.round}</Badge>
-                    {group.totalScore !== 0 && (
-                        <Badge className={cn(
-                            "font-mono",
-                            group.totalScore > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
-                        )}>
-                            {group.totalScore > 0 ? '+' : ''}{group.totalScore} ptn
-                        </Badge>
-                    )}
-                </div>
-                <CardTitle className="text-base pt-2 line-clamp-2">
-                    {group.report?.title || group.decision?.title || (group.round === 1 ? "Inrichting van het Fonds" : `Overzicht Ronde ${group.round}`)}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-4 flex-1">
-                {group.report && (
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                            <TrendingUp className="h-3 w-3" /> Situatie
+    const renderCard = (item: any) => {
+        if (item.type === 'round') {
+            return (
+                <Card 
+                    className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full"
+                    onClick={() => handleItemClick(item.round)}
+                >
+                    <CardHeader className="pb-3 border-b bg-muted/10">
+                        <div className="flex items-center justify-between">
+                            <Badge variant="outline" className="font-bold">Ronde {item.round}</Badge>
+                            {item.totalScore !== 0 && (
+                                <Badge className={cn(
+                                    "font-mono",
+                                    item.totalScore > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
+                                )}>
+                                    {item.totalScore > 0 ? '+' : ''}{item.totalScore} ptn
+                                </Badge>
+                            )}
                         </div>
-                        <p className="text-xs text-muted-foreground line-clamp-2 italic">{group.report.description}</p>
-                    </div>
-                )}
+                        <CardTitle className="text-base pt-2 line-clamp-2">{item.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-4 space-y-4 flex-1">
+                        {item.report && (
+                            <div className="space-y-1">
+                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                                    <TrendingUp className="h-3 w-3" /> Situatie
+                                </div>
+                                <p className="text-xs text-muted-foreground line-clamp-2 italic">{item.report.description}</p>
+                            </div>
+                        )}
 
-                {group.decision && (
-                    <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                            <Hand className="h-3 w-3" /> Besluit Bestuur
-                        </div>
-                        <div className="p-2 rounded bg-primary/5 border-l-2 border-primary relative">
-                            <Quote className="absolute -top-1 -left-1 h-3 w-3 text-primary/20" />
-                            <p className="text-xs font-medium leading-relaxed italic line-clamp-3">"{group.decision.description}"</p>
-                        </div>
-                        {group.decision.approvers && group.decision.approvers.length > 0 && (
-                            <div className="flex flex-wrap gap-1 pt-1">
-                                {group.decision.approvers.map((name: string, i: number) => (
-                                    <Badge key={i} variant="secondary" className="text-[8px] h-4 px-1.5 bg-primary/10 text-primary border-none">
-                                        {name}
-                                    </Badge>
+                        {item.decision && (
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                                    <Hand className="h-3 w-3" /> Besluit Bestuur
+                                </div>
+                                <div className="p-2 rounded bg-primary/5 border-l-2 border-primary relative">
+                                    <Quote className="absolute -top-1 -left-1 h-3 w-3 text-primary/20" />
+                                    <p className="text-xs font-medium leading-relaxed italic line-clamp-3">"{item.decision.description}"</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {item.evaluations.length > 0 && (
+                            <div className="space-y-2 pt-2 border-t">
+                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                                    <Star className="h-3 w-3 text-amber-500" /> Feedback
+                                </div>
+                                {item.evaluations.map((ev: any, i: number) => (
+                                    <div key={i} className="text-[10px] leading-tight">
+                                        <span className="font-bold text-foreground">{ev.regulator}:</span> {ev.description}
+                                    </div>
                                 ))}
                             </div>
                         )}
-                    </div>
-                )}
+                    </CardContent>
+                </Card>
+            );
+        }
 
-                {group.regulatory.length > 0 && (
-                    <div className="space-y-2 pt-2 border-t">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                            <ShieldCheck className="h-3 w-3 text-primary" /> Toezicht Interactie
+        // Intervention Card
+        return (
+            <Card 
+                className="w-full md:w-96 shrink-0 cursor-pointer transition-all border-destructive/30 hover:border-destructive shadow-sm flex flex-col h-full bg-destructive/5"
+                onClick={() => handleItemClick(item.round)}
+            >
+                <CardHeader className="pb-3 border-b bg-destructive/10">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Badge variant="destructive" className="font-bold">Interventie</Badge>
+                            <span className="text-[10px] font-bold text-destructive/70">RONDE {item.round}</span>
                         </div>
-                        {group.regulatory.map((reg: any, i: number) => (
-                            <div key={i} className="space-y-1.5">
-                                <div className="text-[10px] leading-tight">
-                                    <span className="font-bold text-foreground">{reg.regulator}:</span> {reg.description}
-                                </div>
-                            </div>
-                        ))}
+                        {item.score !== undefined && (
+                            <Badge className={cn(
+                                "font-mono",
+                                item.score === 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
+                            )}>
+                                {item.score > 0 ? '+' : ''}{item.score} ptn
+                            </Badge>
+                        )}
                     </div>
-                )}
-
-                {group.evaluations.length > 0 && (
-                    <div className="space-y-2 pt-2 border-t">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                            <Star className="h-3 w-3 text-amber-500" /> Feedback
+                    <CardTitle className="text-base pt-2 text-destructive flex items-center gap-2">
+                        <Landmark className="h-4 w-4" /> {item.regulator}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-4 flex-1">
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-destructive uppercase">
+                            <ShieldCheck className="h-3 w-3" /> Beoordeling Toezicht
                         </div>
-                        {group.evaluations.map((ev: any, i: number) => (
-                            <div key={i} className="text-[10px] leading-tight">
-                                <span className="font-bold text-foreground">{ev.regulator}:</span> {ev.description}
-                            </div>
-                        ))}
+                        <div className="p-3 rounded-md bg-white/50 border border-destructive/20 text-xs leading-relaxed italic">
+                            "{item.description}"
+                        </div>
                     </div>
-                )}
-            </CardContent>
-        </Card>
-    );
+                    {item.approvers && item.approvers.length > 0 && (
+                        <div className="space-y-1">
+                            <span className="text-[9px] font-bold text-muted-foreground uppercase">Akkoord door:</span>
+                            <div className="flex flex-wrap gap-1">
+                                {item.approvers.map((name: string, i: number) => (
+                                    <Badge key={i} variant="outline" className="text-[8px] h-4 px-1.5 py-0 bg-white/50">{name}</Badge>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        );
+    };
 
     return (
-        <div className="flex flex-col h-screen bg-muted/30 text-foreground">
+        <div className="flex flex-col h-screen bg-muted/30 text-foreground overflow-hidden">
             <header className="flex items-center justify-between p-4 border-b shrink-0 bg-background">
                 <div className="space-y-0.5">
                     <h1 className="text-xl font-semibold">Tijdlijn Bestuur</h1>
-                    <p className="text-xs text-muted-foreground">Bundeling van gebeurtenissen en besluiten per maand.</p>
+                    <p className="text-xs text-muted-foreground">Overzicht van alle rondes en toezichthouder-interventies.</p>
                 </div>
                 <Button asChild variant="outline">
                     <Link href="/">
@@ -163,29 +192,19 @@ export default function TimelinePage() {
                 </Button>
             </header>
 
-            {/* Mobile (Vertical) View */}
-            <main className="flex-grow p-4 md:hidden overflow-y-auto">
-                <div className="relative pl-2 space-y-6">
-                    <div className="absolute left-[1.10rem] top-0 h-full w-0.5 bg-border -translate-x-1/2"></div>
-                    {groupedRounds.map((group, index) => (
-                        <div key={index} className="relative pl-8">
-                            <div className="absolute -left-1.5 top-5 flex items-center justify-center w-8 h-8">
-                                <div className="w-3 h-3 rounded-full ring-4 ring-background bg-primary"></div>
+            {/* Main horizontal scrolling area */}
+            <main className="flex-1 flex items-center min-h-0 bg-muted/10">
+                <ScrollArea className="w-full h-full">
+                    <div className="flex items-stretch gap-6 p-8 h-[calc(100vh-12rem)]">
+                        {timelineItems.map((item, index) => (
+                            <div key={item.id} className="relative flex">
+                                {renderCard(item)}
+                                {index < timelineItems.length - 1 && (
+                                    <div className="absolute -right-6 top-1/2 -translate-y-1/2 w-6 flex items-center justify-center">
+                                        <div className="h-0.5 w-full bg-border"></div>
+                                    </div>
+                                )}
                             </div>
-                            {renderRoundCard(group)}
-                        </div>
-                    ))}
-                </div>
-            </main>
-
-            {/* Desktop (Horizontal) View */}
-            <main className="hidden md:flex flex-grow items-center p-6">
-                <ScrollArea className="w-full">
-                    <div className="flex w-max space-x-6 p-4">
-                        {groupedRounds.map((group, index) => (
-                            <React.Fragment key={index}>
-                                {renderRoundCard(group)}
-                            </React.Fragment>
                         ))}
                     </div>
                     <ScrollBar orientation="horizontal" />

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, UserPlus, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -138,31 +138,48 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const afmSentiment = getRegulatorSentiment('AFM');
 
   const handleEventClick = (round: number) => {
-    if (round >= 2 && round <= gameState.round) {
+    if (round >= 1 && round <= gameState.round) {
         setViewingRound(round);
-    } else if (round === 1) {
-        setViewingRound(null);
     }
   };
 
   const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
 
-  const groupedTimeline = React.useMemo(() => {
-    const rounds: Record<number, any> = {};
-    gameState.history.forEach(event => {
-        if (!rounds[event.round]) {
-            rounds[event.round] = { round: event.round, report: null, decision: null, totalScore: 0, approvers: [] };
+  const flatTimeline = React.useMemo(() => {
+    const items: any[] = [];
+    const rounds = [...new Set(gameState.history.map(e => e.round))].sort((a, b) => b - a);
+
+    rounds.forEach(r => {
+        const events = gameState.history.filter(e => e.round === r);
+        
+        // Add regulatory first (reverse order)
+        const regulatoryEvents = events.filter(e => e.type === 'regulatory').reverse();
+        regulatoryEvents.forEach((reg, idx) => {
+            items.push({
+                id: `reg-${r}-${idx}`,
+                type: 'intervention',
+                round: r,
+                title: `${reg.regulator} Interventie`,
+                score: reg.score,
+                regulator: reg.regulator
+            });
+        });
+
+        const report = events.find(e => e.type === 'report');
+        const decision = events.find(e => e.type === 'decision');
+        const scores = events.filter(e => e.type === 'score');
+        
+        if (report || decision || r === 1) {
+            items.push({
+                id: `round-${r}`,
+                type: 'round',
+                round: r,
+                title: report?.title || (r === 1 ? "Inrichting Fonds" : `Overzicht Ronde ${r}`),
+                totalScore: scores.reduce((acc, s) => acc + (s.score || 0), 0)
+            });
         }
-        if (event.type === 'report') rounds[event.round].report = event;
-        if (event.type === 'decision' || event.type === 'regulatory') {
-            rounds[event.round].decision = event;
-            if (event.approvers) {
-                rounds[event.round].approvers = event.approvers;
-            }
-        }
-        if (event.score) rounds[event.round].totalScore += event.score;
     });
-    return Object.values(rounds).reverse();
+    return items;
   }, [gameState.history]);
 
   return (
@@ -250,7 +267,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
                 {sortedSessions.slice(0, 5).map((session, idx) => {
-                  // Fallback: If sessionNumber is missing, use index logic
                   const simNumber = session.sessionNumber || (sortedSessions.length - idx);
                   return (
                     <SidebarMenuItem key={session.id}>
@@ -302,42 +318,38 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             
             <div className="relative px-4 pb-4 group-data-[collapsible=icon]:hidden flex-1 overflow-y-auto min-h-0">
                 <div className="absolute left-[0.6rem] top-0 h-full w-0.5 bg-sidebar-border -translate-x-1/2"></div>
-                {groupedTimeline.map((group, index) => (
+                {flatTimeline.map((item) => (
                   <button 
-                    key={index} 
+                    key={item.id} 
                     className={cn(
                         "relative pl-4 pb-4 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-0.5",
-                        gameState.viewingRound === group.round && "bg-sidebar-accent/30"
+                        gameState.viewingRound === item.round && item.type === 'round' && "bg-sidebar-accent/30",
+                        item.type === 'intervention' && "py-1"
                     )}
-                    onClick={() => handleEventClick(group.round)}
+                    onClick={() => handleEventClick(item.round)}
                   >
                     <div className="absolute -left-1.5 top-1 flex items-center justify-center w-3 h-3">
                         <div className={cn(
                           "w-1.5 h-1.5 rounded-full ring-2 ring-sidebar",
-                          group.totalScore < 0 ? 'bg-destructive' : 'bg-primary',
-                          gameState.viewingRound === group.round && "ring-amber-500 scale-125"
+                          item.type === 'intervention' ? 'bg-destructive' : 'bg-primary',
+                          gameState.viewingRound === item.round && "ring-amber-500 scale-125"
                         )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5 min-w-0">
                         <div className="flex justify-between items-center w-full">
-                            <p className="text-[8px] text-muted-foreground font-bold">RONDE {group.round}</p>
-                            {group.totalScore !== 0 && (
-                                <span className={cn("text-[8px] font-bold", group.totalScore > 0 ? "text-primary" : "text-destructive")}>
-                                    {group.totalScore > 0 ? '+' : ''}{group.totalScore}
+                            <p className={cn("text-[8px] font-bold", item.type === 'intervention' ? 'text-destructive' : 'text-muted-foreground')}>
+                                {item.type === 'intervention' ? 'INTERVENTIE' : `RONDE ${item.round}`}
+                            </p>
+                            {(item.totalScore !== 0 || item.score !== undefined) && (
+                                <span className={cn("text-[8px] font-bold", (item.totalScore > 0 || item.score === 0) ? "text-primary" : "text-destructive")}>
+                                    {item.totalScore > 0 || item.score > 0 ? '+' : ''}{item.totalScore ?? item.score}
                                 </span>
                             )}
                         </div>
-                        <h4 className="font-bold text-[10px] leading-tight truncate">
-                          {group.report?.title || "Geen details"}
+                        <h4 className={cn("font-bold text-[10px] leading-tight truncate", item.type === 'intervention' && "text-destructive flex items-center gap-1")}>
+                          {item.type === 'intervention' && <Landmark className="h-2 w-2" />}
+                          {item.title}
                         </h4>
-                        {group.approvers && group.approvers.length > 0 && (
-                            <div className="flex flex-wrap gap-0.5 opacity-60">
-                                {group.approvers.slice(0, 3).map((name: string, i: number) => (
-                                    <span key={i} className="text-[7px] bg-primary/10 text-primary px-1 rounded truncate max-w-[45px]">{name}</span>
-                                ))}
-                                {group.approvers.length > 3 && <span className="text-[7px]">+{group.approvers.length - 3}</span>}
-                            </div>
-                        )}
                     </div>
                   </button>
                 ))}
