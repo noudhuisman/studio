@@ -64,6 +64,18 @@ export default function RegulatoryScreen() {
     return gameState.monthlyReports.find(r => r.round === gameState.round);
   }, [gameState.monthlyReports, gameState.round]);
 
+  const previousScenario = useMemo(() => {
+    return gameState.monthlyReports.find(r => r.round === gameState.round - 1);
+  }, [gameState.monthlyReports, gameState.round]);
+
+  const assetChangePercentage = useMemo(() => {
+    if (!currentScenario || !previousScenario) return null;
+    const current = currentScenario.financialMetrics.totalPensionAssets;
+    const previous = previousScenario.financialMetrics.totalPensionAssets;
+    if (previous === 0) return 0;
+    return ((current - previous) / previous) * 100;
+  }, [currentScenario, previousScenario]);
+
   const averageTotalReturn = useMemo(() => {
     if (!currentScenario) return 0;
     const returnsList = Object.values(currentScenario.marketConditions.investmentReturns);
@@ -356,7 +368,14 @@ export default function RegulatoryScreen() {
                             </div>
                             <div className="space-y-0.5 border-l pl-2">
                                 <div className="flex items-center gap-1 text-[8px] font-bold text-primary uppercase"><Calculator className="h-2 w-2" /> Vermogen</div>
-                                <p className="text-[10px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                                <div className="flex items-center gap-1">
+                                    <p className="text-[10px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                                    {assetChangePercentage !== null && (
+                                        <span className={cn("text-[7px] font-bold whitespace-nowrap", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
+                                            {assetChangePercentage >= 0 ? '↑' : '↓'}{Math.abs(assetChangePercentage).toFixed(1)}%
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                             <div className="space-y-0.5 border-l pl-2">
                                 <div className="flex items-center gap-1 text-[8px] font-bold text-accent-foreground uppercase"><TrendingUp className="h-2 w-2" /> Rendement</div>
