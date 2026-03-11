@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -199,12 +198,6 @@ export default function RegulatoryScreen() {
     const settings: FundSettings = gameState.fundSettings;
     const lastReport = gameState.monthlyReports[gameState.monthlyReports.length - 1];
 
-    const monthlyIntent = gameState.pendingMonthlyDecision ? (
-        typeof gameState.pendingMonthlyDecision === 'string' 
-            ? gameState.pendingMonthlyDecision 
-            : Object.entries(gameState.pendingMonthlyDecision).map(([k, v]) => `${k} (${Array.isArray(v) ? v.join(', ') : ''})`).join('; ')
-    ) : "Geen specifieke actie aangevinkt.";
-
     return {
       currentRound: gameState.round,
       fundName: gameState.fundName,
@@ -228,10 +221,7 @@ export default function RegulatoryScreen() {
           participantBehavior: lastReport?.participantBehavior.generalSentiment || 'Neutraal',
           warOrCrisis: lastReport?.marketConditions.generalMarketDevelopments.toLowerCase().includes('crisis') || false,
       },
-      playerDecisionsSummary: [
-          ...gameState.history.filter(h => h.type === 'decision').map(h => `${h.title}: ${h.description}`),
-          `VOORLOPIGE INTENTIE VOOR DEZE MAAND: ${monthlyIntent}`
-      ]
+      playerDecisionsSummary: gameState.history.filter(h => h.type === 'decision').map(h => `${h.title}: ${h.description}`)
     }
   }
 
@@ -358,7 +348,7 @@ export default function RegulatoryScreen() {
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[90vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
-                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-4 px-3 md:px-6">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-3 md:py-5 px-4 md:px-8">
                     {isReviewMode && (
                         <Alert className="border-amber-500 bg-amber-50 text-amber-900 mb-4 py-2">
                             <History className="h-4 w-4 text-amber-600" />
@@ -366,49 +356,49 @@ export default function RegulatoryScreen() {
                             <AlertDescription className="text-[10px]">U bekijkt een afgeronde tussenronde uit de geschiedenis.</AlertDescription>
                         </Alert>
                     )}
-                    <div className="flex justify-between items-start gap-4 mb-2">
-                        <div className="flex items-start gap-3 md:gap-4">
-                            <ShieldAlert className="h-7 w-7 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
-                            <div>
-                                <CardTitle className="text-sm md:text-lg font-bold leading-tight">Vraag van Toezichthouder: {question.body}</CardTitle>
-                                <CardDescription className="text-[12px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
+                    <div className="flex justify-between items-start gap-4 mb-4">
+                        <div className="flex items-start gap-3 md:gap-5">
+                            <ShieldAlert className="h-8 w-8 md:h-12 md:w-12 text-primary mt-0.5 shrink-0" />
+                            <div className="space-y-1">
+                                <CardTitle className="text-base md:text-xl font-bold leading-tight">Vraag van Toezichthouder: {question.body}</CardTitle>
+                                <CardDescription className="text-sm md:text-base font-medium text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
                         {!isReviewMode && (
-                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-7 text-[9px] md:text-[10px]">
-                                <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
+                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-8 text-[10px] md:text-xs">
+                                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Scenario
                             </Button>
                         )}
                     </div>
 
                     {!isReviewMode && currentScenario && (
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-2 md:p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
-                            <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Situatie</div>
-                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2 italic">"{currentScenario.eventDescription}"</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 md:gap-4 p-3 md:p-4 bg-white/60 rounded-xl border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
+                            <div className="space-y-1">
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
+                                <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2 italic font-medium">"{currentScenario.eventDescription}"</p>
                             </div>
-                            <div className="space-y-0.5 hidden sm:block">
-                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Markt</div>
-                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
+                            <div className="space-y-1 hidden sm:block">
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Markt</div>
+                                <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
                             </div>
-                            <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Sentiment</div>
-                                <p className="text-[9px] leading-tight text-foreground/80 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
+                            <div className="space-y-1">
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Sentiment</div>
+                                <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
                             </div>
-                            <div className="space-y-0.5 border-l pl-2">
-                                <div className="flex items-center gap-1 text-[8px] font-bold text-primary uppercase"><Calculator className="h-2 w-2" /> Vermogen</div>
-                                <div className="flex items-center gap-1">
-                                    <p className="text-[10px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                            <div className="space-y-1 border-l pl-3 md:pl-4 border-primary/10">
+                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-primary uppercase tracking-wider"><Calculator className="h-3 w-3" /> Vermogen</div>
+                                <div className="flex items-center gap-2">
+                                    <p className="text-xs md:text-base font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
                                     {assetChangePercentage !== null && (
-                                        <span className={cn("text-[7px] font-bold whitespace-nowrap", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
+                                        <span className={cn("text-[9px] md:text-[10px] font-bold whitespace-nowrap px-1 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
                                             {assetChangePercentage >= 0 ? '↑' : '↓'}{Math.abs(assetChangePercentage).toFixed(1)}%
                                         </span>
                                     )}
                                 </div>
                             </div>
-                            <div className="space-y-0.5 border-l pl-2">
-                                <div className="flex items-center gap-1 text-[8px] font-bold text-accent-foreground uppercase"><TrendingUp className="h-2 w-2" /> Rendement</div>
-                                <p className={cn("text-[10px] font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
+                            <div className="space-y-1 border-l pl-3 md:pl-4 border-primary/10">
+                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-3 w-3" /> Rendement</div>
+                                <p className={cn("text-xs md:text-base font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
                                     {(averageTotalReturn * 100).toFixed(2)}%
                                 </p>
                             </div>
@@ -416,91 +406,93 @@ export default function RegulatoryScreen() {
                     )}
                 </CardHeader>
                 <Form {...form}>
-                    <form className="flex flex-col flex-grow overflow-hidden" onSubmit={(e) => e.preventDefault()}>
-                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-3 md:px-6">
+                    <div className="flex flex-col flex-grow overflow-hidden">
+                        <CardContent className="flex-grow overflow-y-auto pt-4 md:pt-6 pb-2 px-4 md:px-8">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">
                                    <Loader text="Het antwoord wordt beoordeeld door de toezichthouder..." />
                                </div>
                            ) : (
-                               <div className="space-y-6">
+                               <div className="space-y-8">
                                    <FormField
                                         control={form.control}
                                         name="answer"
                                         render={({ field }) => (
                                         <FormItem className="flex flex-col">
-                                            <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">
+                                            <FormLabel className="font-bold text-xs md:text-sm uppercase tracking-widest text-muted-foreground mb-3 shrink-0">
                                                 {isReviewMode ? "Gegeven Antwoord" : "Uw Gezamenlijke Antwoord"}
                                             </FormLabel>
                                             <FormControl>
-                                                {isReviewMode ? (
-                                                    <div className="p-4 rounded-md border bg-muted/30">
-                                                        <p className="text-sm italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex flex-col space-y-2">
-                                                        {isFixedMode && shuffledOptions.length > 0 ? (
-                                                        <div className="space-y-2 pr-1">
-                                                            {shuffledOptions.map((option, index) => {
-                                                                const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
-                                                                const isSelected = !!selectedValue[option];
-                                                                const selectedCohorts = selectedValue[option] || [];
-
-                                                                return (
-                                                                    <div 
-                                                                        key={index} 
-                                                                        className={cn(
-                                                                            "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
-                                                                            isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
-                                                                        )}
-                                                                    >
-                                                                        <div className="flex items-start space-x-2">
-                                                                            <Checkbox
-                                                                                id={`option-${index}`}
-                                                                                onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
-                                                                                checked={isSelected}
-                                                                                className="h-4 w-4 mt-0.5"
-                                                                            />
-                                                                            <Label htmlFor={`option-${index}`} className="font-normal text-[12px] md:text-[13px] cursor-pointer leading-tight flex-1">
-                                                                                {option}
-                                                                            </Label>
-                                                                        </div>
-                                                                        
-                                                                        {isSelected && (
-                                                                            <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
-                                                                                <div className="flex flex-wrap gap-1.5">
-                                                                                    {COHORTS.map(cohort => (
-                                                                                        <Button
-                                                                                            key={cohort}
-                                                                                            type="button"
-                                                                                            variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
-                                                                                            size="sm"
-                                                                                            className="h-6 text-[9px] px-2 font-bold"
-                                                                                            onClick={() => handleCohortToggle(option, cohort)}
-                                                                                        >
-                                                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
-                                                                                            {cohort}
-                                                                                        </Button>
-                                                                                    ))}
-                                                                                </div>
-                                                                            </div>
-                                                                        )}
-                                                                    </div>
-                                                                );
-                                                            })}
+                                                <div className="w-full">
+                                                    {isReviewMode ? (
+                                                        <div className="p-5 rounded-xl border bg-muted/30 shadow-inner">
+                                                            <p className="text-sm md:text-base italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
                                                         </div>
-                                                        ) : (
-                                                            <Textarea
-                                                                placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                                className="min-h-[300px] text-sm md:text-sm resize-none"
-                                                                {...field}
-                                                                value={typeof field.value === 'string' ? field.value : ""}
-                                                                onChange={(e) => handleTextareaChange(e.target.value)}
-                                                            />
-                                                        )}
-                                                    </div>
-                                                )}
+                                                    ) : (
+                                                        <div className="flex flex-col space-y-3">
+                                                            {isFixedMode && shuffledOptions.length > 0 ? (
+                                                            <div className="space-y-2.5 pr-1">
+                                                                {shuffledOptions.map((option, index) => {
+                                                                    const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
+                                                                    const isSelected = !!selectedValue[option];
+                                                                    const selectedCohorts = selectedValue[option] || [];
+
+                                                                    return (
+                                                                        <div 
+                                                                            key={index} 
+                                                                            className={cn(
+                                                                                "flex flex-col rounded-xl border-2 p-3.5 transition-all shadow-sm",
+                                                                                isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
+                                                                            )}
+                                                                        >
+                                                                            <div className="flex items-start space-x-3">
+                                                                                <Checkbox
+                                                                                    id={`option-${index}`}
+                                                                                    onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
+                                                                                    checked={isSelected}
+                                                                                    className="h-5 w-5 mt-0.5"
+                                                                                />
+                                                                                <Label htmlFor={`option-${index}`} className="font-medium text-sm md:text-base cursor-pointer leading-snug flex-1">
+                                                                                    {option}
+                                                                                </Label>
+                                                                            </div>
+                                                                            
+                                                                            {isSelected && (
+                                                                                <div className="mt-4 pt-4 border-t border-primary/10 flex flex-col gap-3 animate-in slide-in-from-top-2 duration-200">
+                                                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
+                                                                                    <div className="flex flex-wrap gap-2">
+                                                                                        {COHORTS.map(cohort => (
+                                                                                            <Button
+                                                                                                key={cohort}
+                                                                                                type="button"
+                                                                                                variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
+                                                                                                size="sm"
+                                                                                                className="h-7 text-xs px-3 font-bold rounded-full"
+                                                                                                onClick={() => handleCohortToggle(option, cohort)}
+                                                                                            >
+                                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1.5 h-3 w-3" />}
+                                                                                                {cohort}
+                                                                                            </Button>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                            ) : (
+                                                                <Textarea
+                                                                    placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                                                    className="min-h-[350px] text-base md:text-lg rounded-xl shadow-inner bg-muted/5 p-4"
+                                                                    {...field}
+                                                                    value={typeof field.value === 'string' ? field.value : ""}
+                                                                    onChange={(e) => handleTextareaChange(e.target.value)}
+                                                                />
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -508,14 +500,14 @@ export default function RegulatoryScreen() {
                                     />
 
                                     {isReviewMode && evaluation && (
-                                        <div className="space-y-3 pt-4 border-t">
-                                            <Label className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground">Oordeel Toezichthouder</Label>
-                                            <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    {evaluation.isSatisfactory ? <ThumbsUp size={16} /> : <ThumbsDown size={16} />}
-                                                    <AlertTitle className="font-bold text-sm mb-0">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                                        <div className="space-y-4 pt-6 border-t">
+                                            <Label className="font-bold text-xs md:text-sm uppercase tracking-widest text-muted-foreground">Oordeel Toezichthouder</Label>
+                                            <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-4 rounded-xl shadow-md">
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    {evaluation.isSatisfactory ? <ThumbsUp size={20} className="text-primary" /> : <ThumbsDown size={20} className="text-destructive" />}
+                                                    <AlertTitle className="font-bold text-base mb-0">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
                                                 </div>
-                                                <AlertDescription className="mt-1 text-[13px] leading-relaxed">
+                                                <AlertDescription className="mt-2 text-sm md:text-base leading-relaxed">
                                                     {evaluation.evaluationResult}
                                                 </AlertDescription>
                                             </Alert>
@@ -525,10 +517,10 @@ export default function RegulatoryScreen() {
                            )}
                         </CardContent>
                         
-                        <div className="px-3 md:px-6 py-2 md:py-4 border-t bg-muted/5 shrink-0">
+                        <div className="px-4 md:px-8 py-4 md:py-6 border-t bg-muted/5 shrink-0">
                             {isReviewMode ? (
-                                <Button onClick={handleClose} className="w-full bg-amber-600 hover:bg-amber-700 font-bold">
-                                    <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
+                                <Button onClick={handleClose} className="w-full h-12 text-base bg-amber-600 hover:bg-amber-700 font-bold rounded-xl shadow-lg transition-all active:scale-[0.98]">
+                                    <History className="mr-2 h-5 w-5" /> Terug naar Actieve Ronde
                                 </Button>
                             ) : (
                                 !isEvaluating && (
@@ -539,7 +531,7 @@ export default function RegulatoryScreen() {
                                 )
                             )}
                         </div>
-                    </form>
+                    </div>
                 </Form>
              </Card>
         </div>
