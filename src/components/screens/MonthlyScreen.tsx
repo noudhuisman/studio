@@ -216,8 +216,12 @@ export default function MonthlyScreen() {
 
     const handleTextareaChange = (value: string) => {
         if (isReviewMode) return;
-        updatePendingMonthlyDecision(value);
+        handleTextareaChangeInternal(value);
     };
+
+    const handleTextareaChangeInternal = (value: string) => {
+        updatePendingMonthlyDecision(value);
+    }
 
     useEffect(() => {
         if (roundData && (scenario === null || scenario.round !== currentRound)) {
@@ -254,8 +258,12 @@ export default function MonthlyScreen() {
                     const lastAfm = afmScores.length > 0 ? (afmScores[afmScores.length - 1].score || 0) : 0;
                     const lastDnb = dnbScores.length > 0 ? (dnbScores[dnbScores.length - 1].score || 0) : 0;
 
-                    let pref: 'AFM' | 'DNB' | 'NONE' = 'NONE';
-                    if (currentRound >= 4) {
+                    let pref: 'AFM' | 'DNB' | 'NONE' | 'STRICT_NO_QUESTIONS' = 'NONE';
+                    
+                    // CRUCIAAL: Geen vragen in ronde 1, 2 en 3
+                    if (currentRound < 4) {
+                        pref = 'STRICT_NO_QUESTIONS';
+                    } else {
                         if (lastAfm < 0 && afmCount < 2) pref = 'AFM';
                         else if (lastDnb < 0 && dnbCount < 2) pref = 'DNB';
                         else if (currentRound === 10 && afmCount < 1) pref = 'AFM';
@@ -321,6 +329,7 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
+            // STRIKTE CONTROLE: Alleen vragen vanaf ronde 4
             if (currentRound >= 4) {
                 const afmCount = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'regulatory').length;
                 const dnbCount = gameState.history.filter(h => h.regulator === 'DNB' && h.type === 'regulatory').length;
@@ -508,7 +517,6 @@ export default function MonthlyScreen() {
         );
     }
 
-    const roundDecision = gameState.history.find(h => h.round === currentRound && h.type === 'decision');
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
     const returnsList = Object.values(scenario.marketConditions.investmentReturns);
@@ -700,7 +708,7 @@ export default function MonthlyScreen() {
                         <CardContent className="pb-4">
                              {isReviewMode ? (
                                 <div className="p-4 rounded-md border bg-muted/30">
-                                    <p className="text-sm italic">{roundDecision?.description || "Geen actie ondernomen."}</p>
+                                    <p className="text-sm italic">{gameState.history.find(h => h.round === currentRound && h.type === 'decision')?.description || "Geen actie ondernomen."}</p>
                                 </div>
                              ) : (
                                 <div className="flex flex-col space-y-2">

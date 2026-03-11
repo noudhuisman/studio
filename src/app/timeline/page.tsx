@@ -210,7 +210,7 @@ export default function TimelinePage() {
                             </div>
                         ))}
                     </div>
-                    <ScrollBar orientation="horizontal" className="h-3.5 bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors" />
+                    <ScrollBar orientation="horizontal" className="h-3.5 bg-muted-foreground/40 hover:bg-muted-foreground/60 transition-colors" />
                 </ScrollArea>
             </main>
         </div>
