@@ -20,33 +20,29 @@ export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
   const { user, isUserLoading } = useUser();
   const [mounted, setMounted] = useState(false);
-  const lastQuestionTextRef = useRef<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Effect to automatically show the regulatory popup after 5 seconds
+  // Effect to automatically show the regulatory popup after 5 seconds of active gameplay
   useEffect(() => {
     if (!mounted) return;
     
-    const questionText = gameState.activeRegulatoryQuestion?.question;
-    
-    if (questionText && questionText !== lastQuestionTextRef.current) {
-      lastQuestionTextRef.current = questionText;
-      
-      // Ensure it starts hidden, then flip to visible after delay
+    const hasQuestion = !!gameState.activeRegulatoryQuestion;
+    const isHidden = gameState.localHideRegulatory;
+    const isTimerRunning = gameState.transitionStep === 'none';
+    const isNormalRound = gameState.round >= 2 && gameState.round <= 14;
+
+    // Trigger popup after 5 seconds ONLY when transition intro is finished and we are in a normal round
+    if (hasQuestion && isHidden && isTimerRunning && isNormalRound) {
       const timer = setTimeout(() => {
         setLocalHideRegulatory(false);
       }, 5000);
       
       return () => clearTimeout(timer);
     }
-    
-    if (!gameState.activeRegulatoryQuestion) {
-      lastQuestionTextRef.current = null;
-    }
-  }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory, mounted]);
+  }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, setLocalHideRegulatory, mounted]);
 
   if (!mounted || isUserLoading) {
     return (
