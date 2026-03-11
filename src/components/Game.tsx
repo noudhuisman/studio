@@ -59,10 +59,21 @@ export default function Game() {
     }
 
     // NORMAL FLOW
+    
+    // PRIORITY 1: TRANSITION FLOW (Evaluation -> Intro)
+    // We show MonthlyScreen if it's in a transition step, regardless of other conditions
+    if (gameState.transitionStep && gameState.transitionStep !== 'none') {
+        if (gameState.round >= 2 && gameState.round <= 14) {
+            return <MonthlyScreen />;
+        }
+    }
+
+    // PRIORITY 2: REGULATORY INTERVENTIONS
     if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }
 
+    // PRIORITY 3: MAIN ROUND SCREENS
     if (gameState.round === 0) {
       return <StartScreen />;
     }

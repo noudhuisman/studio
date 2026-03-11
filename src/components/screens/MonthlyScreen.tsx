@@ -54,14 +54,14 @@ const FEEDBACK_POOLS = {
             "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur liever zwijgt.",
             "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
             "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
-            "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en geruchten, wat het vertrouwen geen goed doet."
+            "De radiostilte zorgt for een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en geruchten, wat het vertrouwen geen goed doet."
         ]
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
-            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
+            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend, maar het dekt de lading for de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch'."
         ]
     },
@@ -114,7 +114,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const index = round % pool.length;
 
     if (poolType === 'overkill') {
-        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de hoge kosten voor deze brede inzet drukken zwaar op de efficiency-normen van DNB.`;
+        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de hoge kosten for deze brede inzet drukken zwaar op de efficiency-normen van DNB.`;
         scenario.afmScore = -2;
         scenario.dnbScore = -4;
     } else if (poolType === 'proactive') {
@@ -126,7 +126,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar de echte betrokkenheid bij het fonds blijft nog wat achter.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust in de bakkerijen, maar de echte betrokkenheid bij het fonds blijft nog wat achter.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -137,12 +137,11 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 }
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision, setLocalHideRegulatory } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision, setLocalHideRegulatory, setTransitionStep } = useGame();
     const [scenario, setScenario] = useState<StoredMonthlyReport | null>(null);
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [transitionStep, setTransitionStep] = useState<'evaluation' | 'intro' | 'none'>('none');
     const { toast } = useToast();
     
     const isReviewMode = gameState.viewingRound !== null;
@@ -151,6 +150,7 @@ export default function MonthlyScreen() {
     const isFetchingRef = useRef<boolean>(false);
 
     const hasActiveRegulatory = !!gameState.activeRegulatoryQuestion;
+    const transitionStep = isReviewMode ? 'none' : gameState.transitionStep;
 
     const roundData = useMemo(() => {
         return gameState.monthlyReports.find(r => r.round === currentRound);
@@ -169,22 +169,9 @@ export default function MonthlyScreen() {
         if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {
             setScenario(null);
             setIsLoading(true);
-            
-            if (gameState.activeRegulatoryQuestion) {
-                setTransitionStep('none');
-            } else {
-                if (currentRound > 2) setTransitionStep('evaluation');
-                else if (currentRound === 2) setTransitionStep('intro');
-                else setTransitionStep('none');
-            }
+            lastSeenRoundRef.current = currentRound;
         }
-    }, [currentRound, isReviewMode, gameState.activeRegulatoryQuestion]);
-
-    useEffect(() => {
-        if (gameState.activeRegulatoryQuestion && transitionStep !== 'none') {
-            setTransitionStep('none');
-        }
-    }, [gameState.activeRegulatoryQuestion, transitionStep]);
+    }, [currentRound, isReviewMode]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
@@ -239,7 +226,6 @@ export default function MonthlyScreen() {
         if (roundData && (scenario === null || scenario.round !== currentRound)) {
             setScenario(roundData);
             setIsLoading(false);
-            lastSeenRoundRef.current = currentRound;
         }
     }, [roundData, currentRound, scenario]);
 
@@ -429,7 +415,7 @@ export default function MonthlyScreen() {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
             ? "De resultaten van uw besluit worden geanalyseerd..."
-            : "De situatie voor deze maand wordt voorbereid...";
+            : "De situatie for deze maand wordt voorbereid...";
 
         return (
             <GameLayout title={`Ronde ${currentRound}: ${loadingTitle}`} subtitle="Moment geduld...">
@@ -486,6 +472,38 @@ export default function MonthlyScreen() {
                             <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
                                 Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
                             </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </GameLayout>
+        );
+    }
+
+    if (transitionStep === 'intro') {
+        return (
+            <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Situatieschets">
+                <div className="flex items-center justify-center py-4 md:py-8">
+                    <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                        <CardHeader className="bg-primary/5 pb-4 md:pb-6 text-center">
+                            <div className="flex justify-center mb-4">
+                                <div className="p-4 rounded-full bg-primary/10">
+                                    <Sparkles className="h-12 w-12 text-primary" />
+                                </div>
+                            </div>
+                            <CardDescription className="text-primary font-bold uppercase tracking-widest text-xs mb-2">Ronde {currentRound}</CardDescription>
+                            <CardTitle className="text-2xl md:text-3xl font-bold">{scenario.eventDescription}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-8 pb-10 text-center space-y-8">
+                            <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+                                Er is een nieuwe maand aangebroken for het fonds. De markten zijn in beweging en de deelnemers kijken naar hun bestuur. Bekijk de details en neem een besluit.
+                            </p>
+                            
+                            <div className="flex flex-col items-center gap-4">
+                                <Button size="lg" onClick={() => setTransitionStep('none')} className="px-12 h-16 text-xl font-bold shadow-lg">
+                                    Start de Maand <ArrowRight className="ml-2 h-6 w-6" />
+                                </Button>
+                                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Timer van 5 minuten loopt</p>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
@@ -679,7 +697,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">

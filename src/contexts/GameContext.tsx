@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore, StoredMonthlyReport } from '@/lib/types';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore, StoredMonthlyReport, TransitionStep } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
@@ -35,6 +35,7 @@ interface GameContextType {
   updatePendingDecision: (decision: any) => void;
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
+  setTransitionStep: (step: TransitionStep) => void;
   failRoundByTimeout: () => void;
   leaveTeam: () => Promise<void>;
 }
@@ -109,6 +110,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               regulatoryStrikes: data.regulatoryStrikes ?? prev.regulatoryStrikes,
               activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
               lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
+              transitionStep: data.transitionStep || 'none',
               localHideRegulatory: nextHide
             };
           });
@@ -321,6 +323,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         history: [],
         roundScores: [],
         monthlyReports: [],
+        transitionStep: 'intro',
         startedAt: serverTimestamp()
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
@@ -346,6 +349,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         fundSettings: settings,
         pendingDecision: null,
         approvals: {},
+        transitionStep: 'intro',
         history: arrayUnion(setupEvent)
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
@@ -381,10 +385,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const isLastAction = gameState.round === MAX_ROUNDS; 
     const nextRound = isLastAction ? 15 : gameState.round + 1;
     
+    let startStep: TransitionStep = 'intro';
+    if (nextRound > 2 && nextRound <= 14) startStep = 'evaluation';
+    if (nextRound > 14) startStep = 'none';
+
     const updateData: any = { 
         currentRoundNumber: nextRound, 
         approvals: {}, 
-        pendingDecision: null 
+        pendingDecision: null,
+        transitionStep: startStep
     };
 
     if (isLastAction) {
@@ -485,6 +494,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         evaluationResult: "De AFM grijpt in: het bestuur is niet in staat gebleken om tijdig tot een gezamenlijk besluit te komen."
     };
 
+    let startStep: TransitionStep = 'intro';
+    if (nextRound > 2 && nextRound <= 14) startStep = 'evaluation';
+    if (nextRound > 14) startStep = 'none';
+
     const updateData: any = {
         currentRoundNumber: nextRound,
         regulatoryStrikes: newStrikes,
@@ -495,7 +508,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             evaluationResult: "De AFM grijpt in: het bestuur is niet in staat gebleken om tijdig tot een gezamenlijk besluit te komen. Dit schaadt het vertrouwen van de deelnemers." 
         },
         pendingDecision: null,
-        approvals: {}
+        approvals: {},
+        transitionStep: startStep
     };
 
     if (isGameOver) {
@@ -530,9 +544,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         viewingRound: null,
         viewingInterventionIndex: null,
         pendingDecision: null,
-        approvals: {}
+        approvals: {},
+        transitionStep: 'none'
     }));
   }, []);
+
+  const setTransitionStep = useCallback((step: TransitionStep) => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    updateDoc(sessionRef, { transitionStep: step })
+      .catch(async (e) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: sessionRef.path,
+          operation: 'update'
+        }));
+      });
+  }, [db, gameState.teamId, gameState.gameSessionId]);
 
   const leaveTeam = useCallback(async () => {
     if (!db || !gameState.user || !gameState.teamId) return;
@@ -592,6 +619,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,
+    setTransitionStep,
     failRoundByTimeout,
     leaveTeam
   }), [
@@ -618,6 +646,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingDecision,
     toggleApproval,
     setLocalHideRegulatory,
+    setTransitionStep,
     failRoundByTimeout,
     leaveTeam
   ]);

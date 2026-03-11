@@ -77,6 +77,8 @@ export type StoredMonthlyReport = GenerateMonthlyScenarioOutput & {
   decision?: Decision | null;
 };
 
+export type TransitionStep = 'evaluation' | 'intro' | 'none';
+
 export type GameState = {
   round: number; 
   viewingRound: number | null; 
@@ -101,6 +103,7 @@ export type GameState = {
   pendingDecision: any;
   approvals: Record<string, boolean>;
   memberProfiles: Record<string, { displayName: string; email: string }>;
+  transitionStep: TransitionStep;
   // Local (non-synced) UI state
   localHideRegulatory: boolean;
 };

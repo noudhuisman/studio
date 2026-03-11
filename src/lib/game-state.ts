@@ -22,6 +22,7 @@ export const INITIAL_GAME_STATE: GameState = {
   pendingDecision: null,
   approvals: {},
   memberProfiles: {},
+  transitionStep: 'none',
   localHideRegulatory: false,
 };
 

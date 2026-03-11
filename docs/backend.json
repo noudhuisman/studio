@@ -101,6 +101,11 @@
           "type": "string",
           "description": "The current status of the game session (e.g., 'Lobby', 'InProgress', 'Completed', 'GameOver')."
         },
+        "transitionStep": {
+          "type": "string",
+          "description": "The current UI step within a round.",
+          "enum": ["evaluation", "intro", "none"]
+        },
         "finalScore": {
           "type": "number",
           "description": "The final score achieved by the team."
