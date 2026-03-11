@@ -20,12 +20,13 @@ interface GameContextType {
   addHistoryEvent: (event: Partial<TimelineEvent> & { title: string; description: string; type: TimelineEvent['type'] }) => void;
   addRoundScore: (round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => void;
   openRegulatoryQuestion: (question: RegulatoryQuestion) => void;
-  answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string) => void;
+  answerRegulatoryQuestion: (isSatisfactory: boolean, evaluation: string, questionText?: string, playerAnswer?: string) => void;
   closeRegulatoryModal: () => void;
   resetGame: () => void;
   logout: () => Promise<void>;
   setScenarioMode: (mode: ScenarioMode) => void;
   setViewingRound: (round: number | null) => void;
+  setViewingIntervention: (index: number | null) => void;
   setUser: (user: User | null) => void;
   setTeam: (teamId: string, teamName: string, scenarioMode?: ScenarioMode) => void;
   setGameSession: (sessionId: string) => void;
@@ -41,7 +42,7 @@ interface GameContextType {
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
-  const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
+  const [gameState, setGameState] = useState<GameState>({ ...INITIAL_GAME_STATE, viewingInterventionIndex: null });
   const { user: firebaseUser } = useUser();
   const db = useFirestore();
   const auth = useAuth();
@@ -77,7 +78,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         if (snapshot.exists()) {
           const data = snapshot.data();
           setGameState(prev => {
-            // Stable text comparison to prevent flickering when other data syncs
             const oldQuestionText = prev.activeRegulatoryQuestion?.question;
             const newQuestionText = data.activeRegulatoryQuestion?.question;
             const questionTextChanged = oldQuestionText !== newQuestionText;
@@ -88,11 +88,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             
             let nextHide = prev.localHideRegulatory;
             
-            // Only force hide if a BRAND NEW question arrives
             if (questionTextChanged && data.activeRegulatoryQuestion) {
                 nextHide = true;
             } 
-            // Only force show if evaluation changed or question was removed
             else if (evalChanged || (questionTextChanged && !data.activeRegulatoryQuestion)) {
                 nextHide = false;
             }
@@ -214,7 +212,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   }, [db, gameState.teamId]);
 
   const setViewingRound = useCallback((round: number | null) => {
-    setGameState(prev => ({ ...prev, viewingRound: round }));
+    setGameState(prev => ({ ...prev, viewingRound: round, viewingInterventionIndex: null }));
+  }, []);
+
+  const setViewingIntervention = useCallback((index: number | null) => {
+    setGameState(prev => ({ ...prev, viewingInterventionIndex: index, viewingRound: null }));
   }, []);
 
   const updatePendingDecision = useCallback((decision: any) => {
@@ -258,8 +260,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    const approvers = Object.entries(gameState.approvals)
-        .filter(([_, approved]) => approved)
+    const approvers = Object.entries(gameState.memberProfiles)
+        .filter(([uid, _]) => gameState.approvals[uid])
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
     
     const nonApprovers = Object.entries(gameState.memberProfiles)
@@ -415,7 +417,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [db, gameState.teamId, gameState.gameSessionId]);
 
-  const answerRegulatoryQuestion = useCallback((isSatisfactory: boolean, evaluation: string) => {
+  const answerRegulatoryQuestion = useCallback((isSatisfactory: boolean, evaluation: string, questionText?: string, playerAnswer?: string) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
@@ -476,7 +478,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         description: `De AFM heeft een officiële aanwijzing gegeven omdat het bestuur niet binnen de gestelde tijd tot een besluit kon komen. Dit wordt gezien als een ernstig gebrek aan beheersing.`,
         type: 'regulatory',
         regulator: 'AFM',
-        score: scoreChange
+        score: scoreChange,
+        question: "Geen besluit genomen binnen de tijd.",
+        answer: "Geen antwoord gegeven.",
+        isSatisfactory: false,
+        evaluationResult: "De AFM grijpt in: het bestuur is niet in staat gebleken om tijdig tot een gezamenlijk besluit te komen."
     };
 
     const updateData: any = {
@@ -522,6 +528,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         activeRegulatoryQuestion: null,
         lastRegulatoryEvaluation: null,
         viewingRound: null,
+        viewingInterventionIndex: null,
         pendingDecision: null,
         approvals: {}
     }));
@@ -533,16 +540,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       const teamRef = doc(db, 'teams', gameState.teamId);
       const userRef = doc(db, 'users', gameState.user.uid);
       
-      // Update team doc
       await updateDoc(teamRef, {
         [`members.${gameState.user.uid}`]: deleteField(),
         [`memberProfiles.${gameState.user.uid}`]: deleteField()
       });
       
-      // Update user doc
       await updateDoc(userRef, { teamId: null });
       
-      // Local clean up
       setTeam("", "");
       setGameSession("");
     } catch (e) {
@@ -579,6 +583,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     logout,
     setScenarioMode,
     setViewingRound,
+    setViewingIntervention,
     setUser,
     setTeam,
     setGameSession,
@@ -604,6 +609,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     logout,
     setScenarioMode,
     setViewingRound,
+    setViewingIntervention,
     setUser,
     setTeam,
     setGameSession,

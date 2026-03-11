@@ -42,6 +42,11 @@ export type TimelineEvent = {
   regulator?: 'DNB' | 'AFM';
   approvers?: string[];
   nonApprovers?: string[];
+  // Review fields for interventions
+  question?: string;
+  answer?: string;
+  isSatisfactory?: boolean;
+  evaluationResult?: string;
 };
 
 export type RegulatoryQuestion = {
@@ -75,6 +80,7 @@ export type StoredMonthlyReport = GenerateMonthlyScenarioOutput & {
 export type GameState = {
   round: number; 
   viewingRound: number | null; 
+  viewingInterventionIndex: number | null;
   fundName: string;
   fundSettings: FundSettings | null;
   history: TimelineEvent[];

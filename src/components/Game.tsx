@@ -18,17 +18,12 @@ export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
   const lastQuestionTextRef = useRef<string | null>(null);
 
-  // Auto-hide logic: When a BRAND NEW regulatory question text appears, 
-  // it is hidden by default (via GameContext logic) and we show it after 5s.
   useEffect(() => {
     const questionText = gameState.activeRegulatoryQuestion?.question;
     
-    // Only manage timer if we have a question and text is different
     if (questionText && questionText !== lastQuestionTextRef.current) {
       lastQuestionTextRef.current = questionText;
       
-      // The GameContext already set localHideRegulatory to true when it saw the new text.
-      // We set a timer to automatically show it after 5 seconds.
       const timer = setTimeout(() => {
         setLocalHideRegulatory(false);
       }, 5000);
@@ -42,28 +37,28 @@ export default function Game() {
   }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory]);
 
   const renderScreen = () => {
-    // 1. Auth check
     if (!gameState.user) {
       return <AuthScreen />;
     }
 
-    // 2. Team & Session check
     if (!gameState.teamId || !gameState.gameSessionId) {
       return <TeamScreen />;
     }
 
-    // 3. Gameplay flow
+    // INTERVENTION REVIEW MODE
+    if (gameState.viewingInterventionIndex !== null) {
+        return <RegulatoryScreen />;
+    }
     
-    // Review Mode: History logic
+    // ROUND REVIEW MODE
     if (gameState.viewingRound !== null) {
-      // Special case for reviewing setup
       if (gameState.viewingRound === 1) {
         return <SetupScreen />;
       }
       return <MonthlyScreen />;
     }
 
-    // Normal flow: Regulatory interactions take precedence over standard screens, unless hidden locally
+    // NORMAL FLOW
     if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }

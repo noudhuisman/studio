@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info, Calculator, TrendingUp } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info, Calculator, TrendingUp, History } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,6 @@ import { cn } from "@/lib/utils";
 
 const COHORTS = ['Jongeren', 'Middengroep', 'Ouderen'];
 
-// Helper to shuffle array
 function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array];
   for (let i = newArray.length - 1; i > 0; i--) {
@@ -49,7 +48,7 @@ const formSchema = z.object({
 const answerMap: Record<string, string[]> = predefinedAnswers;
 
 export default function RegulatoryScreen() {
-  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent, setLocalHideRegulatory } = useGame();
+  const { gameState, answerRegulatoryQuestion, closeRegulatoryModal, updatePendingDecision, addHistoryEvent, setLocalHideRegulatory, setViewingIntervention } = useGame();
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
@@ -59,14 +58,20 @@ export default function RegulatoryScreen() {
 
   const isFixedMode = gameState.scenarioMode === 'Predefined';
 
-  // Find the current scenario to show context dashboard
+  // Review Mode Logic
+  const viewingEvent = gameState.viewingInterventionIndex !== null ? gameState.history[gameState.viewingInterventionIndex] : null;
+  const isReviewMode = !!viewingEvent;
+
+  // Find the current scenario to show context dashboard (only in live mode)
   const currentScenario = useMemo(() => {
+    if (isReviewMode) return null;
     return gameState.monthlyReports.find(r => r.round === gameState.round);
-  }, [gameState.monthlyReports, gameState.round]);
+  }, [gameState.monthlyReports, gameState.round, isReviewMode]);
 
   const previousScenario = useMemo(() => {
+    if (isReviewMode) return null;
     return gameState.monthlyReports.find(r => r.round === gameState.round - 1);
-  }, [gameState.monthlyReports, gameState.round]);
+  }, [gameState.monthlyReports, gameState.round, isReviewMode]);
 
   const assetChangePercentage = useMemo(() => {
     if (!currentScenario || !previousScenario) return null;
@@ -82,20 +87,17 @@ export default function RegulatoryScreen() {
     return returnsList.reduce((a, b) => a + b, 0) / returnsList.length;
   }, [currentScenario]);
 
-  // Sanitize the initial value based on mode to prevent [object Object]
+  // Sanitize the initial value based on mode
   const initialFormValue = useMemo(() => {
+    if (isReviewMode) return viewingEvent?.answer || "Geen antwoord beschikbaar.";
     const current = gameState.pendingDecision;
     if (current !== undefined && current !== null) {
-        if (!isFixedMode && typeof current === 'object') {
-            return "";
-        }
-        if (isFixedMode && typeof current !== 'object') {
-            return {};
-        }
+        if (!isFixedMode && typeof current === 'object') return "";
+        if (isFixedMode && typeof current !== 'object') return {};
         return current;
     }
     return isFixedMode ? {} : "";
-  }, [gameState.pendingDecision, isFixedMode]);
+  }, [gameState.pendingDecision, isFixedMode, isReviewMode, viewingEvent]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -104,13 +106,19 @@ export default function RegulatoryScreen() {
     },
   });
 
-  const question = gameState.activeRegulatoryQuestion;
-  const evaluation = gameState.lastRegulatoryEvaluation;
+  const question = isReviewMode 
+    ? { body: viewingEvent?.regulator || 'AFM', question: viewingEvent?.question || viewingEvent?.title || 'Vraag' }
+    : gameState.activeRegulatoryQuestion;
+
+  const evaluation = isReviewMode 
+    ? { isSatisfactory: viewingEvent?.isSatisfactory ?? viewingEvent?.description.includes('Voldoende'), evaluationResult: viewingEvent?.evaluationResult || viewingEvent?.description }
+    : gameState.lastRegulatoryEvaluation;
+
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
-  // Sync shared state FROM server to local form with type protection
+  // Sync shared state
   useEffect(() => {
-    if (isEvaluating) return;
+    if (isEvaluating || isReviewMode) return;
 
     if (gameState.pendingDecision !== undefined && gameState.pendingDecision !== null) {
         let sanitizedValue = gameState.pendingDecision;
@@ -128,17 +136,16 @@ export default function RegulatoryScreen() {
             setTimeout(() => { isUpdatingFromSync.current = false; }, 50);
         }
     }
-  }, [gameState.pendingDecision, form, isEvaluating, isFixedMode]);
+  }, [gameState.pendingDecision, form, isEvaluating, isFixedMode, isReviewMode]);
 
-  // Shuffle options and reset form/intro ONLY when question TEXT changes
   useEffect(() => {
+    if (isReviewMode) return;
     if (question && question.question !== lastQuestionTextRef.current) {
         lastQuestionTextRef.current = question.question;
         setShowIntro(true);
         const initialVal = isFixedMode ? {} : "";
         form.reset({ answer: initialVal });
         
-        // Exact string lookup from predefined-regulatory-answers.json
         const options = answerMap[question.question];
         if (options && Array.isArray(options)) {
             setShuffledOptions(shuffleArray(options));
@@ -146,11 +153,12 @@ export default function RegulatoryScreen() {
             setShuffledOptions([]);
         }
     }
-  }, [question, form, isFixedMode]);
+  }, [question, form, isFixedMode, isReviewMode]);
 
   const currentAnswerValue = form.watch('answer');
 
   const handleTextareaChange = (val: string) => {
+    if (isReviewMode) return;
     form.setValue('answer', val, { shouldValidate: true });
     if (!isUpdatingFromSync.current && !isEvaluating) {
         updatePendingDecision(val);
@@ -158,7 +166,7 @@ export default function RegulatoryScreen() {
   };
 
   const handleOptionToggle = (option: string, checked: boolean) => {
-    if (isUpdatingFromSync.current || isEvaluating) return;
+    if (isUpdatingFromSync.current || isEvaluating || isReviewMode) return;
     const current = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
     const next = { ...current };
     if (checked) {
@@ -171,7 +179,7 @@ export default function RegulatoryScreen() {
   };
 
   const handleCohortToggle = (option: string, cohort: string) => {
-    if (isUpdatingFromSync.current || isEvaluating) return;
+    if (isUpdatingFromSync.current || isEvaluating || isReviewMode) return;
     const current = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
     const existing = current[option] || [];
     if (!Array.isArray(existing)) return;
@@ -223,7 +231,7 @@ export default function RegulatoryScreen() {
   }
 
   async function handleConsensusReached() {
-    if (!question) return;
+    if (!question || isReviewMode) return;
 
     const context = buildGameContext();
     if (!context) {
@@ -250,7 +258,11 @@ export default function RegulatoryScreen() {
             description: `Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}. ${result.data.evaluationResult}`,
             type: 'regulatory',
             regulator: question.body,
-            score: result.data.isSatisfactory ? 0 : -25
+            score: result.data.isSatisfactory ? 0 : -25,
+            question: question.question,
+            answer: answerText,
+            isSatisfactory: result.data.isSatisfactory,
+            evaluationResult: result.data.evaluationResult
         });
         answerRegulatoryQuestion(result.data.isSatisfactory, result.data.evaluationResult);
         setIsEvaluating(false);
@@ -262,10 +274,14 @@ export default function RegulatoryScreen() {
 
   const handleClose = () => {
     if (isEvaluating) return;
-    closeRegulatoryModal();
+    if (isReviewMode) {
+        setViewingIntervention(null);
+    } else {
+        closeRegulatoryModal();
+    }
   };
 
-  if (evaluation) {
+  if (evaluation && !isReviewMode) {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-xl text-center shadow-xl border-2">
@@ -302,7 +318,7 @@ export default function RegulatoryScreen() {
   }
 
   if (question) {
-    if (showIntro) {
+    if (showIntro && !isReviewMode) {
         return (
             <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
                 <Card className="w-full max-w-3xl border-destructive border-2 shadow-2xl overflow-hidden">
@@ -338,6 +354,13 @@ export default function RegulatoryScreen() {
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[90vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
                 <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-4 px-3 md:px-6">
+                    {isReviewMode && (
+                        <Alert className="border-amber-500 bg-amber-50 text-amber-900 mb-4 py-2">
+                            <History className="h-4 w-4 text-amber-600" />
+                            <AlertTitle className="font-bold text-xs">Review Modus: Interventie</AlertTitle>
+                            <AlertDescription className="text-[10px]">U bekijkt een afgeronde tussenronde uit de geschiedenis.</AlertDescription>
+                        </Alert>
+                    )}
                     <div className="flex justify-between items-start gap-4 mb-2">
                         <div className="flex items-start gap-3 md:gap-4">
                             <ShieldAlert className="h-7 w-7 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
@@ -346,13 +369,14 @@ export default function RegulatoryScreen() {
                                 <CardDescription className="text-[12px] md:text-sm pt-0.5 font-medium text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
-                        <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-7 text-[9px] md:text-[10px]">
-                            <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
-                        </Button>
+                        {!isReviewMode && (
+                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-7 text-[9px] md:text-[10px]">
+                                <ArrowLeft className="mr-1 h-3 w-3" /> Scenario
+                            </Button>
+                        )}
                     </div>
 
-                    {/* Scenario Context Dashboard */}
-                    {currentScenario && (
+                    {!isReviewMode && currentScenario && (
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-2 md:p-3 bg-white/50 rounded-lg border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
                             <div className="space-y-0.5">
                                 <div className="flex items-center gap-1.5 text-[8px] font-bold text-muted-foreground uppercase">Situatie</div>
@@ -394,88 +418,122 @@ export default function RegulatoryScreen() {
                                    <Loader text="Het antwoord wordt beoordeeld door de toezichthouder..." />
                                </div>
                            ) : (
-                               <FormField
-                                    control={form.control}
-                                    name="answer"
-                                    render={({ field }) => (
-                                    <FormItem className="h-full flex flex-col">
-                                        <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">Uw Gezamenlijke Antwoord</FormLabel>
-                                        <FormControl className="flex-grow">
-                                            {isFixedMode && shuffledOptions.length > 0 ? (
-                                            <div className="space-y-2 pr-1">
-                                                {shuffledOptions.map((option, index) => {
-                                                    const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
-                                                    const isSelected = !!selectedValue[option];
-                                                    const selectedCohorts = selectedValue[option] || [];
+                               <div className="space-y-6">
+                                   <FormField
+                                        control={form.control}
+                                        name="answer"
+                                        render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground mb-2 shrink-0">
+                                                {isReviewMode ? "Gegeven Antwoord" : "Uw Gezamenlijke Antwoord"}
+                                            </FormLabel>
+                                            <FormControl>
+                                                {isReviewMode ? (
+                                                    <div className="p-4 rounded-md border bg-muted/30">
+                                                        <p className="text-sm italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        {isFixedMode && shuffledOptions.length > 0 ? (
+                                                        <div className="space-y-2 pr-1">
+                                                            {shuffledOptions.map((option, index) => {
+                                                                const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
+                                                                const isSelected = !!selectedValue[option];
+                                                                const selectedCohorts = selectedValue[option] || [];
 
-                                                    return (
-                                                        <div 
-                                                            key={index} 
-                                                            className={cn(
-                                                                "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
-                                                                isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
-                                                            )}
-                                                        >
-                                                            <div className="flex items-start space-x-2">
-                                                                <Checkbox
-                                                                    id={`option-${index}`}
-                                                                    onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
-                                                                    checked={isSelected}
-                                                                    className="h-4 w-4 mt-0.5"
-                                                                />
-                                                                <Label htmlFor={`option-${index}`} className="font-normal text-[12px] md:text-[13px] cursor-pointer leading-tight flex-1">
-                                                                    {option}
-                                                                </Label>
-                                                            </div>
-                                                            
-                                                            {isSelected && (
-                                                                <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
-                                                                    <div className="flex flex-wrap gap-1.5">
-                                                                        {COHORTS.map(cohort => (
-                                                                            <Button
-                                                                                key={cohort}
-                                                                                type="button"
-                                                                                variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
-                                                                                size="sm"
-                                                                                className="h-6 text-[9px] px-2 font-bold"
-                                                                                onClick={() => handleCohortToggle(option, cohort)}
-                                                                            >
-                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
-                                                                                {cohort}
-                                                                            </Button>
-                                                                        ))}
+                                                                return (
+                                                                    <div 
+                                                                        key={index} 
+                                                                        className={cn(
+                                                                            "flex flex-col rounded-md border-2 p-2.5 transition-all shadow-sm",
+                                                                            isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
+                                                                        )}
+                                                                    >
+                                                                        <div className="flex items-start space-x-2">
+                                                                            <Checkbox
+                                                                                id={`option-${index}`}
+                                                                                onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
+                                                                                checked={isSelected}
+                                                                                className="h-4 w-4 mt-0.5"
+                                                                            />
+                                                                            <Label htmlFor={`option-${index}`} className="font-normal text-[12px] md:text-[13px] cursor-pointer leading-tight flex-1">
+                                                                                {option}
+                                                                            </Label>
+                                                                        </div>
+                                                                        
+                                                                        {isSelected && (
+                                                                            <div className="mt-3 pt-3 border-t flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+                                                                                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Toepassen voor:</span>
+                                                                                <div className="flex flex-wrap gap-1.5">
+                                                                                    {COHORTS.map(cohort => (
+                                                                                        <Button
+                                                                                            key={cohort}
+                                                                                            type="button"
+                                                                                            variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
+                                                                                            size="sm"
+                                                                                            className="h-6 text-[9px] px-2 font-bold"
+                                                                                            onClick={() => handleCohortToggle(option, cohort)}
+                                                                                        >
+                                                                                            {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
+                                                                                            {cohort}
+                                                                                        </Button>
+                                                                                    ))}
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
                                                                     </div>
-                                                                </div>
-                                                            )}
+                                                                );
+                                                            })}
                                                         </div>
-                                                    );
-                                                })}
-                                            </div>
-                                            ) : (
-                                                <Textarea
-                                                    placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                    className="flex-grow min-h-[300px] text-sm md:text-sm resize-none"
-                                                    {...field}
-                                                    value={typeof field.value === 'string' ? field.value : ""}
-                                                    onChange={(e) => handleTextareaChange(e.target.value)}
-                                                />
-                                            )}
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
+                                                        ) : (
+                                                            <Textarea
+                                                                placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                                                className="min-h-[300px] text-sm md:text-sm resize-none"
+                                                                {...field}
+                                                                value={typeof field.value === 'string' ? field.value : ""}
+                                                                onChange={(e) => handleTextareaChange(e.target.value)}
+                                                            />
+                                                        )}
+                                                    </>
+                                                )}
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+
+                                    {isReviewMode && evaluation && (
+                                        <div className="space-y-3 pt-4 border-t">
+                                            <Label className="font-bold text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground">Oordeel Toezichthouder</Label>
+                                            <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    {evaluation.isSatisfactory ? <ThumbsUp size={16} /> : <ThumbsDown size={16} />}
+                                                    <AlertTitle className="font-bold text-sm mb-0">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                                                </div>
+                                                <AlertDescription className="mt-1 text-[13px] leading-relaxed">
+                                                    {evaluation.evaluationResult}
+                                                </AlertDescription>
+                                            </Alert>
+                                        </div>
                                     )}
-                                />
+                               </div>
                            )}
                         </CardContent>
-                        {!isEvaluating && (
-                            <div className="px-3 md:px-6 py-2 md:py-4 border-t bg-muted/5 shrink-0">
-                                <ConsensusControl 
-                                    onAllApproved={handleConsensusReached} 
-                                    disabled={isEvaluating || (isFixedMode ? Object.keys(currentAnswerValue || {}).length === 0 : !currentAnswerValue)} 
-                                />
-                            </div>
-                        )}
+                        
+                        <div className="px-3 md:px-6 py-2 md:py-4 border-t bg-muted/5 shrink-0">
+                            {isReviewMode ? (
+                                <Button onClick={handleClose} className="w-full bg-amber-600 hover:bg-amber-700 font-bold">
+                                    <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
+                                </Button>
+                            ) : (
+                                !isEvaluating && (
+                                    <ConsensusControl 
+                                        onAllApproved={handleConsensusReached} 
+                                        disabled={isEvaluating || (isFixedMode ? Object.keys(currentAnswerValue || {}).length === 0 : !currentAnswerValue)} 
+                                    />
+                                )
+                            )}
+                        </div>
                     </form>
                 </Form>
              </Card>

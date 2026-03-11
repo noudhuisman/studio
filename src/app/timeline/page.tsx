@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -13,10 +14,9 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 
 export default function TimelinePage() {
-    const { gameState, setViewingRound } = useGame();
+    const { gameState, setViewingRound, setViewingIntervention } = useGame();
     const router = useRouter();
     
-    // Create a flat list of items (Rounds and Interventions)
     const timelineItems = React.useMemo(() => {
         const items: any[] = [];
         const rounds = [...new Set(gameState.history.map(e => e.round))].sort((a, b) => a - b);
@@ -24,7 +24,6 @@ export default function TimelinePage() {
         rounds.forEach(r => {
             const events = gameState.history.filter(e => e.round === r);
             
-            // 1. The Monthly Round Card
             const report = events.find(e => e.type === 'report');
             const decision = events.find(e => e.type === 'decision');
             const evaluations = events.filter(e => e.type === 'score');
@@ -42,18 +41,19 @@ export default function TimelinePage() {
                 });
             }
 
-            // 2. Regulatory Interventions as "Intermediate Rounds"
             const regulatoryEvents = events.filter(e => e.type === 'regulatory');
-            regulatoryEvents.forEach((reg, idx) => {
+            regulatoryEvents.forEach((reg) => {
+                const historyIndex = gameState.history.indexOf(reg);
                 items.push({
-                    id: `reg-${r}-${idx}`,
+                    id: `reg-${historyIndex}`,
                     type: 'intervention',
                     round: r,
                     regulator: reg.regulator,
                     title: `Tussenronde: Interventie ${reg.regulator}`,
                     description: reg.description,
                     score: reg.score,
-                    approvers: reg.approvers
+                    approvers: reg.approvers,
+                    historyIndex
                 });
             });
         });
@@ -61,10 +61,15 @@ export default function TimelinePage() {
         return items;
     }, [gameState.history]);
 
-    const handleItemClick = (round: number) => {
-        if (round >= 1 && round <= gameState.round) {
-            setViewingRound(round);
+    const handleItemClick = (item: any) => {
+        if (item.type === 'intervention') {
+            setViewingIntervention(item.historyIndex);
             router.push('/');
+        } else {
+            if (item.round >= 1 && item.round <= gameState.round) {
+                setViewingRound(item.round);
+                router.push('/');
+            }
         }
     };
 
@@ -73,7 +78,7 @@ export default function TimelinePage() {
             return (
                 <Card 
                     className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full"
-                    onClick={() => handleItemClick(item.round)}
+                    onClick={() => handleItemClick(item)}
                 >
                     <CardHeader className="pb-3 border-b bg-muted/10">
                         <div className="flex items-center justify-between">
@@ -128,11 +133,10 @@ export default function TimelinePage() {
             );
         }
 
-        // Intervention Card
         return (
             <Card 
                 className="w-full md:w-96 shrink-0 cursor-pointer transition-all border-destructive/30 hover:border-destructive shadow-sm flex flex-col h-full bg-destructive/5"
-                onClick={() => handleItemClick(item.round)}
+                onClick={() => handleItemClick(item)}
             >
                 <CardHeader className="pb-3 border-b bg-destructive/10">
                     <div className="flex items-center justify-between">
@@ -192,7 +196,6 @@ export default function TimelinePage() {
                 </Button>
             </header>
 
-            {/* Main horizontal scrolling area */}
             <main className="flex-1 flex items-center min-h-0 bg-muted/10">
                 <ScrollArea className="w-full h-full">
                     <div className="flex items-stretch gap-6 p-8 h-[calc(100vh-12rem)]">

@@ -22,23 +22,21 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
+  const { gameState, setViewingRound, setViewingIntervention, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  const [timeLeft, setTimeLeft] = useState(300);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
 
-  // Sync internal state when gameState updates
   useEffect(() => {
     if (gameState.teamName) {
         setEditableTeamName(gameState.teamName);
     }
   }, [gameState.teamName]);
 
-  // Fetch all sessions for this team
   const sessionsRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
     return collection(db, 'teams', gameState.teamId, 'gameSessions');
@@ -56,7 +54,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    if (gameState.round >= 2 && gameState.round <= 14 && !gameState.viewingRound) {
+    if (gameState.round >= 2 && gameState.round <= 14 && !gameState.viewingRound && !gameState.viewingInterventionIndex) {
       setTimeLeft(300);
       const timer = setInterval(() => {
         setTimeLeft(prev => {
@@ -69,11 +67,10 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [gameState.round, gameState.viewingRound]);
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex]);
 
-  // Handle timeout logic (only the chairperson triggers it to avoid multiple strikes)
   useEffect(() => {
-    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound) {
+    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex) {
         if (gameState.user?.uid === gameState.chairpersonId) {
             failRoundByTimeout();
             toast({
@@ -83,7 +80,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             });
         }
     }
-  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, failRoundByTimeout, toast]);
+  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, failRoundByTimeout, toast]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -144,9 +141,11 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const dnbSentiment = getRegulatorSentiment('DNB');
   const afmSentiment = getRegulatorSentiment('AFM');
 
-  const handleEventClick = (round: number) => {
-    if (round >= 1 && round <= gameState.round) {
-        setViewingRound(round);
+  const handleEventClick = (item: any) => {
+    if (item.type === 'intervention') {
+        setViewingIntervention(item.historyIndex);
+    } else {
+        setViewingRound(item.round);
     }
   };
 
@@ -159,16 +158,17 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     rounds.forEach(r => {
         const events = gameState.history.filter(e => e.round === r);
         
-        // Add regulatory first (reverse order)
         const regulatoryEvents = events.filter(e => e.type === 'regulatory').reverse();
-        regulatoryEvents.forEach((reg, idx) => {
+        regulatoryEvents.forEach((reg) => {
+            const historyIndex = gameState.history.indexOf(reg);
             items.push({
-                id: `reg-${r}-${idx}`,
+                id: `reg-${historyIndex}`,
                 type: 'intervention',
                 round: r,
                 title: `${reg.regulator} Interventie`,
                 score: reg.score,
-                regulator: reg.regulator
+                regulator: reg.regulator,
+                historyIndex
             });
         });
 
@@ -212,8 +212,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               </div>
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-sidebar-foreground">Score: {gameState.totalScore}</p>
-                {gameState.viewingRound && (
-                    <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => setViewingRound(null)}>
+                {(gameState.viewingRound || gameState.viewingInterventionIndex !== null) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 text-amber-500" onClick={() => { setViewingRound(null); setViewingIntervention(null); }}>
                         <History className="h-3 w-3" />
                     </Button>
                 )}
@@ -281,6 +281,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         onClick={() => {
                           setGameSession(session.id);
                           setViewingRound(null);
+                          setViewingIntervention(null);
                         }}
                         className="h-6 py-0.5 px-2"
                       >
@@ -329,16 +330,16 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     key={item.id} 
                     className={cn(
                         "relative pl-4 pb-4 last:pb-0 w-full text-left transition-colors hover:bg-sidebar-accent/50 rounded-r-md group/event flex flex-col gap-0.5",
-                        gameState.viewingRound === item.round && item.type === 'round' && "bg-sidebar-accent/30",
+                        ((gameState.viewingRound === item.round && item.type === 'round') || (gameState.viewingInterventionIndex === item.historyIndex && item.type === 'intervention')) && "bg-sidebar-accent/30",
                         item.type === 'intervention' && "py-1"
                     )}
-                    onClick={() => handleEventClick(item.round)}
+                    onClick={() => handleEventClick(item)}
                   >
                     <div className="absolute -left-1.5 top-1 flex items-center justify-center w-3 h-3">
                         <div className={cn(
                           "w-1.5 h-1.5 rounded-full ring-2 ring-sidebar",
                           item.type === 'intervention' ? 'bg-destructive' : 'bg-primary',
-                          gameState.viewingRound === item.round && "ring-amber-500 scale-125"
+                          ((gameState.viewingRound === item.round && item.type === 'round') || (gameState.viewingInterventionIndex === item.historyIndex && item.type === 'intervention')) && "ring-amber-500 scale-125"
                         )}></div>
                     </div>
                     <div className="flex flex-col gap-0.5 min-w-0">
