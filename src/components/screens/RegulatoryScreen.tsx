@@ -58,11 +58,9 @@ export default function RegulatoryScreen() {
 
   const isFixedMode = gameState.scenarioMode === 'Predefined';
 
-  // Review Mode Logic
   const viewingEvent = gameState.viewingInterventionIndex !== null ? gameState.history[gameState.viewingInterventionIndex] : null;
   const isReviewMode = !!viewingEvent;
 
-  // Find the current scenario to show context dashboard (only in live mode)
   const currentScenario = useMemo(() => {
     if (isReviewMode) return null;
     return gameState.monthlyReports.find(r => r.round === gameState.round);
@@ -87,7 +85,6 @@ export default function RegulatoryScreen() {
     return returnsList.reduce((a, b) => a + b, 0) / returnsList.length;
   }, [currentScenario]);
 
-  // Sanitize the initial value based on mode
   const initialFormValue = useMemo(() => {
     if (isReviewMode) return viewingEvent?.answer || "Geen antwoord beschikbaar.";
     const current = gameState.pendingDecision;
@@ -116,7 +113,6 @@ export default function RegulatoryScreen() {
 
   const isChairperson = gameState.user?.uid === gameState.chairpersonId;
 
-  // Sync shared state
   useEffect(() => {
     if (isEvaluating || isReviewMode) return;
 
@@ -203,6 +199,12 @@ export default function RegulatoryScreen() {
     const settings: FundSettings = gameState.fundSettings;
     const lastReport = gameState.monthlyReports[gameState.monthlyReports.length - 1];
 
+    const monthlyIntent = gameState.pendingMonthlyDecision ? (
+        typeof gameState.pendingMonthlyDecision === 'string' 
+            ? gameState.pendingMonthlyDecision 
+            : Object.entries(gameState.pendingMonthlyDecision).map(([k, v]) => `${k} (${Array.isArray(v) ? v.join(', ') : ''})`).join('; ')
+    ) : "Geen specifieke actie aangevinkt.";
+
     return {
       currentRound: gameState.round,
       fundName: gameState.fundName,
@@ -226,7 +228,10 @@ export default function RegulatoryScreen() {
           participantBehavior: lastReport?.participantBehavior.generalSentiment || 'Neutraal',
           warOrCrisis: lastReport?.marketConditions.generalMarketDevelopments.toLowerCase().includes('crisis') || false,
       },
-      playerDecisionsSummary: gameState.history.filter(h => h.type === 'decision').map(h => `${h.title}: ${h.description}`)
+      playerDecisionsSummary: [
+          ...gameState.history.filter(h => h.type === 'decision').map(h => `${h.title}: ${h.description}`),
+          `VOORLOPIGE INTENTIE VOOR DEZE MAAND: ${monthlyIntent}`
+      ]
     }
   }
 
@@ -433,7 +438,7 @@ export default function RegulatoryScreen() {
                                                         <p className="text-sm italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
                                                     </div>
                                                 ) : (
-                                                    <>
+                                                    <div className="flex flex-col space-y-2">
                                                         {isFixedMode && shuffledOptions.length > 0 ? (
                                                         <div className="space-y-2 pr-1">
                                                             {shuffledOptions.map((option, index) => {
@@ -494,7 +499,7 @@ export default function RegulatoryScreen() {
                                                                 onChange={(e) => handleTextareaChange(e.target.value)}
                                                             />
                                                         )}
-                                                    </>
+                                                    </div>
                                                 )}
                                             </FormControl>
                                             <FormMessage />

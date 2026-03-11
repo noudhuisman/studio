@@ -101,6 +101,7 @@ export type GameState = {
   chairpersonId: string | null;
   // Session Sync Properties
   pendingDecision: any;
+  pendingMonthlyDecision: any;
   approvals: Record<string, boolean>;
   memberProfiles: Record<string, { displayName: string; email: string }>;
   transitionStep: TransitionStep;

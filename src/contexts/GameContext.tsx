@@ -33,6 +33,7 @@ interface GameContextType {
   setChairperson: (userId: string) => void;
   updateTeamName: (newName: string) => void;
   updatePendingDecision: (decision: any) => void;
+  updatePendingMonthlyDecision: (decision: any) => void;
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
   setTransitionStep: (step: TransitionStep) => void;
@@ -100,6 +101,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               ...prev,
               round: data.currentRoundNumber ?? prev.round,
               pendingDecision: data.pendingDecision ?? null,
+              pendingMonthlyDecision: data.pendingMonthlyDecision ?? null,
               approvals: data.approvals || {},
               fundSettings: data.fundSettings || prev.fundSettings,
               status: data.status || prev.status,
@@ -241,6 +243,26 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingDecision]);
 
+  const updatePendingMonthlyDecision = useCallback((decision: any) => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    
+    const currentStr = JSON.stringify(gameState.pendingMonthlyDecision);
+    const newStr = JSON.stringify(decision);
+    if (currentStr === newStr) return;
+
+    const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
+    updateDoc(sessionRef, {
+        pendingMonthlyDecision: decision,
+        approvals: {} 
+    }).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: sessionRef.path,
+        operation: 'update',
+        requestResourceData: { pendingMonthlyDecision: decision, approvals: {} }
+      }));
+    });
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingMonthlyDecision]);
+
   const toggleApproval = useCallback(() => {
     if (!db || !gameState.user || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
@@ -348,6 +370,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         currentRoundNumber: 2, 
         fundSettings: settings,
         pendingDecision: null,
+        pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'intro',
         history: arrayUnion(setupEvent)
@@ -393,6 +416,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         currentRoundNumber: nextRound, 
         approvals: {}, 
         pendingDecision: null,
+        pendingMonthlyDecision: null,
         transitionStep: startStep
     };
 
@@ -508,6 +532,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             evaluationResult: "De AFM grijpt in: het bestuur is niet in staat gebleken om tijdig tot een gezamenlijk besluit te komen. Dit schaadt het vertrouwen van de deelnemers." 
         },
         pendingDecision: null,
+        pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: startStep
     };
@@ -544,6 +569,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         viewingRound: null,
         viewingInterventionIndex: null,
         pendingDecision: null,
+        pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'none'
     }));
@@ -617,6 +643,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setChairperson,
     updateTeamName,
     updatePendingDecision,
+    updatePendingMonthlyDecision,
     toggleApproval,
     setLocalHideRegulatory,
     setTransitionStep,
@@ -644,6 +671,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setChairperson,
     updateTeamName,
     updatePendingDecision,
+    updatePendingMonthlyDecision,
     toggleApproval,
     setLocalHideRegulatory,
     setTransitionStep,

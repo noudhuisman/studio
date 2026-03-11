@@ -28,13 +28,14 @@ export default function Game() {
 
   // Effect to automatically show the regulatory popup after 5 seconds
   useEffect(() => {
+    if (!mounted) return;
+    
     const questionText = gameState.activeRegulatoryQuestion?.question;
     
     if (questionText && questionText !== lastQuestionTextRef.current) {
       lastQuestionTextRef.current = questionText;
       
-      // The GameContext sets localHideRegulatory to true initially
-      // We flip it to false after 5 seconds to show the popup
+      // Ensure it starts hidden, then flip to visible after delay
       const timer = setTimeout(() => {
         setLocalHideRegulatory(false);
       }, 5000);
@@ -45,7 +46,7 @@ export default function Game() {
     if (!gameState.activeRegulatoryQuestion) {
       lastQuestionTextRef.current = null;
     }
-  }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory]);
+  }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory, mounted]);
 
   if (!mounted || isUserLoading) {
     return (
@@ -118,7 +119,6 @@ export default function Game() {
     return <StartScreen />;
   };
 
-  // Wrap in a div to prevent React.Fragment prop errors and hydration issues
   return (
     <div className="min-h-svh bg-background">
       {renderScreen()}

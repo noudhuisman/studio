@@ -89,15 +89,12 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 
     const decisionLower = prevDecision.toLowerCase();
     
-    // Exact logic for Proactive vs Minimal
     const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten') || decisionLower.includes('podcast') || decisionLower.includes('infolijn');
     const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum') || decisionLower.includes('beperken') || decisionLower.includes('geen actie') || decisionLower.includes('beheerst blijven');
     
-    // Count selected options (each ends with ;)
     const optionCount = prevDecision.split('; ').length;
     const highImpactKeywords = ['webinar', 'video', 'campagne', 'bijeenkomsten', 'podcast', 'audit'].filter(k => decisionLower.includes(k));
     
-    // Overkill logic: too many options OR too many high-impact resources
     const isOverkill = (optionCount >= 3) || highImpactKeywords.length >= 2;
 
     let poolType: 'proactive' | 'minimal' | 'neutral' | 'overkill' = 'neutral';
@@ -137,7 +134,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 }
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingDecision, setLocalHideRegulatory, setTransitionStep } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingMonthlyDecision, setLocalHideRegulatory, setTransitionStep } = useGame();
     const [scenario, setScenario] = useState<StoredMonthlyReport | null>(null);
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -174,11 +171,11 @@ export default function MonthlyScreen() {
     }, [currentRound, isReviewMode]);
 
     const currentPredefinedDecision = useMemo(() => {
-        if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingDecision === 'object' && gameState.pendingDecision !== null) {
-            return (gameState.pendingDecision as Record<string, string[]>);
+        if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingMonthlyDecision === 'object' && gameState.pendingMonthlyDecision !== null) {
+            return (gameState.pendingMonthlyDecision as Record<string, string[]>);
         }
         return {};
-    }, [gameState.pendingDecision, gameState.scenarioMode]);
+    }, [gameState.pendingMonthlyDecision, gameState.scenarioMode]);
 
     useEffect(() => {
         if (scenario?.decisionOptions) {
@@ -196,7 +193,7 @@ export default function MonthlyScreen() {
         } else {
             delete next[optionTitle];
         }
-        updatePendingDecision(next);
+        updatePendingMonthlyDecision(next);
     };
 
     const handleCohortToggle = (optionTitle: string, cohort: string) => {
@@ -214,12 +211,12 @@ export default function MonthlyScreen() {
         } else {
             next[optionTitle] = nextCohorts;
         }
-        updatePendingDecision(next);
+        updatePendingMonthlyDecision(next);
     };
 
     const handleTextareaChange = (value: string) => {
         if (isReviewMode) return;
-        updatePendingDecision(value);
+        updatePendingMonthlyDecision(value);
     };
 
     useEffect(() => {
@@ -389,7 +386,7 @@ export default function MonthlyScreen() {
                 })
                 .join('; ');
         } else {
-            decisionText = (gameState.pendingDecision as string) || "";
+            decisionText = (gameState.pendingMonthlyDecision as string) || "";
         }
 
         addHistoryEvent({
@@ -706,7 +703,7 @@ export default function MonthlyScreen() {
                                     <p className="text-sm italic">{roundDecision?.description || "Geen actie ondernomen."}</p>
                                 </div>
                              ) : (
-                                <>
+                                <div className="flex flex-col space-y-2">
                                     {gameState.scenarioMode === 'Predefined' ? (
                                         <div className="space-y-2">
                                             {shuffledOptions.map((option, index) => {
@@ -759,13 +756,13 @@ export default function MonthlyScreen() {
                                         </div>
                                     ) : (
                                         <Textarea 
-                                            value={typeof gameState.pendingDecision === 'string' ? gameState.pendingDecision : ""}
+                                            value={typeof gameState.pendingMonthlyDecision === 'string' ? gameState.pendingMonthlyDecision : ""}
                                             onChange={(e) => handleTextareaChange(e.target.value)}
                                             placeholder="Beschrijf hier uw communicatie actie(s) en de doelgroepen..." 
                                             rows={4}
                                         />
                                     )}
-                                </>
+                                </div>
                              )}
                         </CardContent>
                     </Card>
@@ -796,7 +793,7 @@ export default function MonthlyScreen() {
                                 disabled={ 
                                     hasActiveRegulatory ||
                                     (gameState.scenarioMode === 'Predefined' && Object.keys(currentPredefinedDecision).length === 0) || 
-                                    (gameState.scenarioMode === 'AI' && !gameState.pendingDecision) 
+                                    (gameState.scenarioMode === 'AI' && !gameState.pendingMonthlyDecision) 
                                 }
                             />
                         </div>

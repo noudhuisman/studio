@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow that evaluates player answers to regulatory questions.
@@ -35,7 +36,7 @@ const GameContextSchema = z.object({
     participantBehavior: z.string().describe('Summary of recent participant behavior or sentiment (e.g., "increased queries", "green investing sentiment").'),
     warOrCrisis: z.boolean().describe('Indicates if there is an ongoing war or crisis.'),
   }).describe('Current external environmental factors affecting the fund.'),
-  playerDecisionsSummary: z.array(z.string()).describe('A summary of key player decisions made so far, relevant to regulatory scrutiny.'),
+  playerDecisionsSummary: z.array(z.string()).describe('A summary of key player decisions made so far, AND the current provisional intention for the month.'),
 });
 export type GameContext = z.infer<typeof GameContextSchema>;
 
@@ -68,6 +69,9 @@ const evaluatePlayerAnswerPrompt = ai.definePrompt({
   output: { schema: HandleRegulatoryInteractionOutputSchema },
   prompt: `Je bent een expert van de Nederlandse toezichthouder (DNB of AFM) en beoordeelt een officieel antwoord van een pensioenfondsbestuur. Wees streng, eerlijk en baseer je oordeel puur op de verstrekte context.
 
+**BELANGRIJK: VOORLOPIGE INTENTIE**
+Kijk in 'playerDecisionsSummary' naar de "VOORLOPIGE INTENTIE VOOR DEZE MAAND". Dit is wat het bestuur van plan is te doen in de huidige ronde. Betrek deze intentie expliciet in je beoordeling van hun antwoord op jouw vraag. Vinden ze een goede balans tussen hun maandelijkse keuzes en hun antwoord aan jou?
+
 **TAAK:** Evalueer het antwoord van de speler op de vraag van de toezichthouder ({{{regulatoryBody}}}).
 
 **VRAAG VAN TOEZICHTHOUDER:**
@@ -80,7 +84,7 @@ const evaluatePlayerAnswerPrompt = ai.definePrompt({
 - **Ronde:** {{{gameContext.currentRound}}}
 - **Financiële Status:** Prestaties: {{{gameContext.financialStatus.investmentPerformance}}}, Reserves: {{{gameContext.financialStatus.reservesLevel}}}.
 - **Communicatiestrategie:** De speler koos voor '{{{gameContext.communicationStrategy.guidanceLevel}}}' begeleiding via '{{{game-context.communicationStrategy.channelPreference}}}' kanalen.
-- **Recente Besluiten Speler:** {{{playerDecisionsSummary}}}
+- **Recente Besluiten & Intenties:** {{{gameContext.playerDecisionsSummary}}}
 - **Recente Gebeurtenissen:** Markt: {{{gameContext.environmentalFactors.marketDevelopments}}}, Sentiment: {{{gameContext.environmentalFactors.participantBehavior}}}.
 
 **BEOORDELINGSINSTRUCTIES:**
@@ -110,5 +114,3 @@ const handleRegulatoryInteractionFlow = ai.defineFlow(
     return output;
   }
 );
-
-    

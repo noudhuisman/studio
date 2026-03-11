@@ -124,7 +124,11 @@
         },
         "pendingDecision": {
           "type": "any",
-          "description": "The current draft decision being negotiated by the team."
+          "description": "The current draft decision or answer being negotiated by the team."
+        },
+        "pendingMonthlyDecision": {
+          "type": "any",
+          "description": "The monthly strategy draft, separate from regulatory answers."
         },
         "approvals": {
           "type": "object",
