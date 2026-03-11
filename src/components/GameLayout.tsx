@@ -54,8 +54,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    if (gameState.round >= 2 && gameState.round <= 14 && !gameState.viewingRound && !gameState.viewingInterventionIndex) {
-      setTimeLeft(300);
+    // Only run timer if we are in an active round AND not in a transition (evaluation/intro)
+    if (gameState.round >= 2 && gameState.round <= 14 && 
+        !gameState.viewingRound && 
+        !gameState.viewingInterventionIndex &&
+        gameState.transitionStep === 'none') {
+      
       const timer = setInterval(() => {
         setTimeLeft(prev => {
           if (prev <= 1) {
@@ -66,11 +70,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         });
       }, 1000);
       return () => clearInterval(timer);
+    } else {
+      // Reset or hold timer at 5 mins if we are not in the active decision phase
+      setTimeLeft(300);
     }
-  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex]);
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep]);
 
   useEffect(() => {
-    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex) {
+    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
         if (gameState.user?.uid === gameState.chairpersonId) {
             failRoundByTimeout();
             toast({
@@ -80,7 +87,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             });
         }
     }
-  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, failRoundByTimeout, toast]);
+  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

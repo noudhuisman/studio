@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -374,31 +375,31 @@ export default function RegulatoryScreen() {
                     {!isReviewMode && currentScenario && (
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 md:gap-4 p-3 md:p-4 bg-white/60 rounded-xl border border-primary/10 shadow-sm animate-in slide-in-from-top-2 duration-300">
                             <div className="space-y-1">
-                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
+                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
                                 <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2 italic font-medium">"{currentScenario.eventDescription}"</p>
                             </div>
                             <div className="space-y-1 hidden sm:block">
-                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Markt</div>
+                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Markt</div>
                                 <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2">{currentScenario.marketConditions.generalMarketDevelopments}</p>
                             </div>
                             <div className="space-y-1">
-                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Sentiment</div>
+                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Sentiment</div>
                                 <p className="text-xs md:text-sm leading-tight text-foreground/90 line-clamp-2">{currentScenario.participantBehavior.generalSentiment}</p>
                             </div>
                             <div className="space-y-1 border-l pl-3 md:pl-4 border-primary/10">
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-primary uppercase tracking-wider"><Calculator className="h-3 w-3" /> Vermogen</div>
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider"><Calculator className="h-3 w-3" /> Vermogen</div>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-xs md:text-base font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                                    <p className="text-sm md:text-base font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
                                     {assetChangePercentage !== null && (
-                                        <span className={cn("text-[9px] md:text-[10px] font-bold whitespace-nowrap px-1 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
+                                        <span className={cn("text-[10px] md:text-xs font-bold whitespace-nowrap px-1 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
                                             {assetChangePercentage >= 0 ? '↑' : '↓'}{Math.abs(assetChangePercentage).toFixed(1)}%
                                         </span>
                                     )}
                                 </div>
                             </div>
                             <div className="space-y-1 border-l pl-3 md:pl-4 border-primary/10">
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-3 w-3" /> Rendement</div>
-                                <p className={cn("text-xs md:text-base font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-3 w-3" /> Rendement</div>
+                                <p className={cn("text-sm md:text-base font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
                                     {(averageTotalReturn * 100).toFixed(2)}%
                                 </p>
                             </div>

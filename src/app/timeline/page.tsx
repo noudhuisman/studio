@@ -196,8 +196,8 @@ export default function TimelinePage() {
                 </Button>
             </header>
 
-            <main className="flex-1 flex items-center min-h-0 bg-muted/10">
-                <ScrollArea className="w-full h-full">
+            <main className="flex-1 flex items-center min-h-0 bg-muted/10 relative">
+                <ScrollArea className="w-full h-full pb-6">
                     <div className="flex items-stretch gap-6 p-8 h-[calc(100vh-12rem)]">
                         {timelineItems.map((item, index) => (
                             <div key={item.id} className="relative flex">
@@ -210,7 +210,7 @@ export default function TimelinePage() {
                             </div>
                         ))}
                     </div>
-                    <ScrollBar orientation="horizontal" />
+                    <ScrollBar orientation="horizontal" className="h-2.5 bg-muted-foreground/10" />
                 </ScrollArea>
             </main>
         </div>
