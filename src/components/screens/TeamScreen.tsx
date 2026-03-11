@@ -234,6 +234,8 @@ export default function TeamScreen() {
     }
   };
 
+  const welcomeName = gameState.user?.displayName || (isGuest ? 'Gast-Bestuurder' : 'Bestuurder');
+
   return (
     <div className="flex flex-col min-h-svh bg-background">
       <header className="p-3 sm:p-4 flex justify-between items-center bg-card border-b shrink-0 sticky top-0 z-50">
@@ -271,9 +273,9 @@ export default function TeamScreen() {
 
       <div className="flex-1 flex items-center justify-center p-4 py-8 sm:py-12">
         <div className="w-full max-w-5xl space-y-8">
-          <div className="text-center space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Kies uw spelvorm</h1>
-              <p className="text-sm sm:text-base text-muted-foreground">Speel solo of werk samen in een teambestuur.</p>
+          <div className="text-center space-y-2 animate-in fade-in-0 slide-in-from-top-4 duration-700">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Welkom terug, {welcomeName}</h1>
+              <p className="text-sm sm:text-base text-muted-foreground">Kies uw simulatie of start een nieuwe spelvorm.</p>
           </div>
 
           {isGuest && (

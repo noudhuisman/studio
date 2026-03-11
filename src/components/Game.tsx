@@ -1,8 +1,9 @@
 
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
+import { useUser } from '@/firebase';
 import StartScreen from '@/components/screens/StartScreen';
 import SetupScreen from '@/components/screens/SetupScreen';
 import MonthlyScreen from './screens/MonthlyScreen';
@@ -13,17 +14,27 @@ import CrisisScreen from './screens/CrisisScreen';
 import YearClosingScreen from './screens/YearClosingScreen';
 import AuthScreen from './screens/AuthScreen';
 import TeamScreen from './screens/TeamScreen';
+import { Loader } from './ui/loader';
 
 export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
+  const { user, isUserLoading } = useUser();
+  const [mounted, setMounted] = useState(false);
   const lastQuestionTextRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Effect to automatically show the regulatory popup after 5 seconds
   useEffect(() => {
     const questionText = gameState.activeRegulatoryQuestion?.question;
     
     if (questionText && questionText !== lastQuestionTextRef.current) {
       lastQuestionTextRef.current = questionText;
       
+      // The GameContext sets localHideRegulatory to true initially
+      // We flip it to false after 5 seconds to show the popup
       const timer = setTimeout(() => {
         setLocalHideRegulatory(false);
       }, 5000);
@@ -36,8 +47,16 @@ export default function Game() {
     }
   }, [gameState.activeRegulatoryQuestion, setLocalHideRegulatory]);
 
+  if (!mounted || isUserLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-svh bg-background">
+        <Loader text="Initialiseren..." />
+      </div>
+    );
+  }
+
   const renderScreen = () => {
-    if (!gameState.user) {
+    if (!user) {
       return <AuthScreen />;
     }
 
@@ -61,7 +80,6 @@ export default function Game() {
     // NORMAL FLOW
     
     // PRIORITY 1: TRANSITION FLOW (Evaluation -> Intro)
-    // We show MonthlyScreen if it's in a transition step, regardless of other conditions
     if (gameState.transitionStep && gameState.transitionStep !== 'none') {
         if (gameState.round >= 2 && gameState.round <= 14) {
             return <MonthlyScreen />;
@@ -69,6 +87,7 @@ export default function Game() {
     }
 
     // PRIORITY 2: REGULATORY INTERVENTIONS
+    // Show popup if a question exists AND it's not explicitly hidden by user/timer
     if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }
@@ -99,9 +118,10 @@ export default function Game() {
     return <StartScreen />;
   };
 
+  // Wrap in a div to prevent React.Fragment prop errors and hydration issues
   return (
-    <>
+    <div className="min-h-svh bg-background">
       {renderScreen()}
-    </>
+    </div>
   );
 }
