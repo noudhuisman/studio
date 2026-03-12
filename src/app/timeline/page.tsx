@@ -5,7 +5,7 @@ import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle } from 'lucide-react';
+import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle, History } from 'lucide-react';
 import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -210,7 +210,7 @@ export default function TimelinePage() {
                             </div>
                         ))}
                     </div>
-                    <ScrollBar orientation="horizontal" className="h-3.5 bg-muted-foreground/40 hover:bg-muted-foreground/60 transition-colors" />
+                    <ScrollBar orientation="horizontal" className="h-3.5 bg-muted-foreground/60 hover:bg-muted-foreground/80 transition-colors" />
                 </ScrollArea>
             </main>
         </div>

@@ -61,6 +61,11 @@ export default function RegulatoryScreen() {
   const viewingEvent = gameState.viewingInterventionIndex !== null ? gameState.history[gameState.viewingInterventionIndex] : null;
   const isReviewMode = !!viewingEvent;
 
+  // Scroll to top when question or evaluation appears
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [showIntro, gameState.lastRegulatoryEvaluation]);
+
   const currentScenario = useMemo(() => {
     if (isReviewMode) return null;
     return gameState.monthlyReports.find(r => r.round === gameState.round);
@@ -349,14 +354,14 @@ export default function RegulatoryScreen() {
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-4xl flex flex-col h-[92vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
-                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-4 px-4 md:px-8">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-3 px-4 md:px-8">
                     {isReviewMode && (
                         <Alert className="border-amber-500 bg-amber-50 text-amber-900 mb-2 py-1.5">
                             <History className="h-3.5 w-3.5 text-amber-600" />
                             <AlertTitle className="font-bold text-[10px]">Review Modus: Interventie</AlertTitle>
                         </Alert>
                     )}
-                    <div className="flex justify-between items-start gap-4 mb-3">
+                    <div className="flex justify-between items-start gap-4 mb-2">
                         <div className="flex items-start gap-3 md:gap-4">
                             <ShieldAlert className="h-6 w-6 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
                             <div className="space-y-0.5">
@@ -372,7 +377,7 @@ export default function RegulatoryScreen() {
                     </div>
 
                     {!isReviewMode && currentScenario && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3 p-2 md:p-3 bg-white/60 rounded-lg border border-primary/10 shadow-sm">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3 p-2 md:p-2.5 bg-white/60 rounded-lg border border-primary/10 shadow-sm">
                             <div className="space-y-0.5">
                                 <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
                                 <p className="text-[11px] leading-tight text-foreground/90 line-clamp-1 italic font-medium">"{currentScenario.eventDescription}"</p>
@@ -403,7 +408,7 @@ export default function RegulatoryScreen() {
                 </CardHeader>
                 <Form {...form}>
                     <div className="flex flex-col flex-grow overflow-hidden">
-                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-5 pb-2 px-4 md:px-8">
+                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-4 md:px-8">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">
                                    <Loader text="Beoordeling wordt opgesteld..." />
@@ -414,7 +419,7 @@ export default function RegulatoryScreen() {
                                         control={form.control}
                                         name="answer"
                                         render={({ field }) => (
-                                        <FormItem className="flex flex-col">
+                                        <FormItem className="flex flex-col h-full">
                                             <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-widest text-muted-foreground mb-2 shrink-0">
                                                 {isReviewMode ? "Gegeven Antwoord" : "Gezamenlijk Antwoord"}
                                             </FormLabel>

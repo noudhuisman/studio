@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useUser } from '@/firebase';
 import StartScreen from '@/components/screens/StartScreen';
@@ -25,24 +25,20 @@ export default function Game() {
     setMounted(true);
   }, []);
 
-  // Effect to automatically show the regulatory popup after 5 seconds of active gameplay
+  // Effect to automatically show the regulatory popup after 5 seconds of active gameplay (at 4:55)
   useEffect(() => {
     if (!mounted) return;
     
     const hasQuestion = !!gameState.activeRegulatoryQuestion;
     const isHidden = gameState.localHideRegulatory;
     const isTimerRunning = gameState.transitionStep === 'none';
-    const isNormalRound = gameState.round >= 2 && gameState.round <= 14;
+    const isNormalRound = gameState.round >= 4 && gameState.round <= 14;
 
-    // Trigger popup after 5 seconds ONLY when transition intro is finished and we are in a normal round
-    if (hasQuestion && isHidden && isTimerRunning && isNormalRound) {
-      const timer = setTimeout(() => {
+    // Trigger popup when timer hits 295 (5 seconds passed)
+    if (hasQuestion && isHidden && isTimerRunning && isNormalRound && gameState.timeLeft <= 295) {
         setLocalHideRegulatory(false);
-      }, 5000);
-      
-      return () => clearTimeout(timer);
     }
-  }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, setLocalHideRegulatory, mounted]);
+  }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, gameState.timeLeft, setLocalHideRegulatory, mounted]);
 
   if (!mounted || isUserLoading) {
     return (
@@ -55,6 +51,16 @@ export default function Game() {
   const renderScreen = () => {
     if (!user) {
       return <AuthScreen />;
+    }
+
+    // If we have a teamId/gameSessionId in state but we are still syncing data from Firestore, show loader
+    // to prevent white screen / flashing components with null data.
+    if (gameState.teamId && gameState.gameSessionId && gameState.isSyncing) {
+        return (
+            <div className="flex items-center justify-center min-h-svh bg-background">
+                <Loader text="Spelgegevens ophalen..." />
+            </div>
+        );
     }
 
     if (!gameState.teamId || !gameState.gameSessionId) {

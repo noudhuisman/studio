@@ -27,7 +27,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const db = useFirestore();
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(300);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
 
@@ -54,30 +53,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    // Only run timer if we are in an active round AND not in a transition (evaluation/intro)
-    if (gameState.round >= 2 && gameState.round <= 14 && 
-        !gameState.viewingRound && 
-        !gameState.viewingInterventionIndex &&
-        gameState.transitionStep === 'none') {
-      
-      const timer = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    } else {
-      // Reset or hold timer at 5 mins if we are not in the active decision phase
-      setTimeLeft(300);
-    }
-  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep]);
-
-  useEffect(() => {
-    if (timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
+    if (gameState.timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
         if (gameState.user?.uid === gameState.chairpersonId) {
             failRoundByTimeout();
             toast({
@@ -87,7 +63,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             });
         }
     }
-  }, [timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast]);
+  }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -411,9 +387,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full border">
-                <Timer className={cn("h-3.5 w-3.5", timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
-                <span className={cn("font-mono text-xs font-bold", timeLeft < 60 && "text-destructive")}>
-                  {formatTime(timeLeft)}
+                <Timer className={cn("h-3.5 w-3.5", gameState.timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
+                <span className={cn("font-mono text-xs font-bold", gameState.timeLeft < 60 && "text-destructive")}>
+                  {formatTime(gameState.timeLeft)}
                 </span>
               </div>
               <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative h-8 w-8" onClick={() => setShowChat(!showChat)}>

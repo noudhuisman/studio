@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore, StoredMonthlyReport, TransitionStep } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
@@ -44,10 +44,11 @@ interface GameContextType {
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
-  const [gameState, setGameState] = useState<GameState>({ ...INITIAL_GAME_STATE, viewingInterventionIndex: null });
+  const [gameState, setGameState] = useState<GameState>({ ...INITIAL_GAME_STATE });
   const { user: firebaseUser } = useUser();
   const db = useFirestore();
   const auth = useAuth();
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const savedTeamId = localStorage.getItem('pm_teamId');
@@ -70,8 +71,52 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, user: firebaseUser }));
   }, [firebaseUser]);
 
+  // Real-time Timer Logic
   useEffect(() => {
-    if (!db || !gameState.teamId || !gameState.gameSessionId) return;
+    const shouldTimerRun = 
+        gameState.round >= 2 && 
+        gameState.round <= 14 && 
+        !gameState.viewingRound && 
+        gameState.viewingInterventionIndex === null &&
+        gameState.transitionStep === 'none' &&
+        gameState.gameSessionId !== null;
+
+    if (shouldTimerRun) {
+      if (!timerRef.current) {
+        timerRef.current = setInterval(() => {
+          setGameState(prev => {
+            if (prev.timeLeft <= 0) return prev;
+            return { ...prev, timeLeft: prev.timeLeft - 1 };
+          });
+        }, 1000);
+      }
+    } else {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      // If we are in evaluation/intro or setup, keep/reset timer to 300
+      if (gameState.transitionStep !== 'none' || gameState.round < 2) {
+          setGameState(prev => ({ ...prev, timeLeft: 300 }));
+      }
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId]);
+
+  // Firestore Listeners
+  useEffect(() => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) {
+        setGameState(prev => ({ ...prev, isSyncing: false }));
+        return;
+    }
+
+    setGameState(prev => ({ ...prev, isSyncing: true }));
 
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     const unsubscribe = onSnapshot(
@@ -113,7 +158,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
               lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
               transitionStep: data.transitionStep || 'none',
-              localHideRegulatory: nextHide
+              localHideRegulatory: nextHide,
+              isSyncing: false
             };
           });
         }
@@ -175,7 +221,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       ...prev, 
       teamId, 
       teamName, 
-      scenarioMode: scenarioMode || prev.scenarioMode 
+      scenarioMode: scenarioMode || prev.scenarioMode,
+      isSyncing: true
     }));
   }, []);
 
@@ -186,7 +233,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return;
     }
     localStorage.setItem('pm_sessionId', sessionId);
-    setGameState(prev => ({ ...prev, gameSessionId: sessionId }));
+    setGameState(prev => ({ ...prev, gameSessionId: sessionId, isSyncing: true }));
   }, []);
 
   const setChairperson = useCallback((userId: string) => {
@@ -571,7 +618,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingDecision: null,
         pendingMonthlyDecision: null,
         approvals: {},
-        transitionStep: 'none'
+        transitionStep: 'none',
+        timeLeft: 300
     }));
   }, []);
 
@@ -611,7 +659,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     try {
         await signOut(auth);
         localStorage.clear();
-        setGameState({ ...INITIAL_GAME_STATE, user: null });
+        setGameState({ ...INITIAL_GAME_STATE, user: null, isSyncing: false });
     } catch (e) {
         console.error("Fout bij uitloggen:", e);
     }

@@ -20,10 +20,14 @@ export const INITIAL_GAME_STATE: GameState = {
   gameSessionId: null,
   chairpersonId: null,
   pendingDecision: null,
+  pendingMonthlyDecision: null,
   approvals: {},
   memberProfiles: {},
   transitionStep: 'none',
   localHideRegulatory: false,
+  timeLeft: 300,
+  isSyncing: true,
+  viewingInterventionIndex: null
 };
 
 export const MAX_ROUNDS = 14; // Setup (1) + 12 Months (2-13) + Year Closing (14)

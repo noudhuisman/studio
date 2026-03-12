@@ -153,14 +153,14 @@ export default function MonthlyScreen() {
         return gameState.monthlyReports.find(r => r.round === currentRound);
     }, [currentRound, gameState.monthlyReports]);
 
+    // Scroll to top on every step change or round change
     useEffect(() => {
-        if (transitionStep !== 'none') {
-            const scrollContainer = document.querySelector('main div.flex-1.overflow-y-auto');
-            if (scrollContainer) {
-                scrollContainer.scrollTop = 0;
-            }
-        }
-    }, [transitionStep]);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const scrollContainers = document.querySelectorAll('.overflow-y-auto');
+        scrollContainers.forEach(container => {
+            container.scrollTop = 0;
+        });
+    }, [transitionStep, currentRound]);
 
     useEffect(() => {
         if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {

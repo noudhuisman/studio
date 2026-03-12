@@ -107,4 +107,6 @@ export type GameState = {
   transitionStep: TransitionStep;
   // Local (non-synced) UI state
   localHideRegulatory: boolean;
+  timeLeft: number;
+  isSyncing: boolean;
 };
