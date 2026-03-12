@@ -286,31 +286,31 @@ export default function RegulatoryScreen() {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
              <Card className="w-full max-w-xl text-center shadow-2xl border-2">
-                <CardHeader className="items-center pb-2 pt-8 border-b bg-muted/10">
-                     <div className={`p-4 rounded-full mb-4 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
-                        {evaluation.isSatisfactory ? <ThumbsUp size={40} /> : <ThumbsDown size={40} />}
+                <CardHeader className="items-center pb-2 pt-6 border-b bg-muted/10">
+                     <div className={`p-3 rounded-full mb-3 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
+                        {evaluation.isSatisfactory ? <ThumbsUp size={32} /> : <ThumbsDown size={32} />}
                     </div>
-                    <CardTitle className="font-black text-2xl tracking-tight">Oordeel van de Toezichthouder</CardTitle>
+                    <CardTitle className="font-black text-xl tracking-tight">Oordeel van de Toezichthouder</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6 text-left px-8 py-8">
-                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-4">
-                        <AlertTitle className="font-bold text-base mb-1">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                <CardContent className="space-y-4 text-left px-6 py-6">
+                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3">
+                        <AlertTitle className="font-bold text-sm mb-1">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
                         <AlertDescription className="text-sm leading-relaxed">
                             {evaluation.evaluationResult}
                         </AlertDescription>
                     </Alert>
                     {!evaluation.isSatisfactory && (
-                        <div className="p-3 bg-destructive/5 border border-destructive/20 rounded-md text-center">
-                            <p className="text-xs text-destructive font-black uppercase tracking-widest">Aantal aanwijzingen: {gameState.regulatoryStrikes} / {MAX_STRIKES}</p>
+                        <div className="p-2 bg-destructive/5 border border-destructive/20 rounded-md text-center">
+                            <p className="text-[10px] text-destructive font-black uppercase tracking-widest">Aantal aanwijzingen: {gameState.regulatoryStrikes} / {MAX_STRIKES}</p>
                         </div>
                     )}
-                    <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                    <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
                         {!isChairperson && (
-                            <Button variant="outline" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-12">
+                            <Button variant="outline" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-12 text-sm">
                                 <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
                             </Button>
                         )}
-                        <Button size="lg" onClick={handleClose} className="h-12 px-12 font-bold shadow-lg">Verder</Button>
+                        <Button size="lg" onClick={handleClose} className="h-12 px-10 font-bold shadow-lg text-sm">Verder</Button>
                     </div>
                 </CardContent>
              </Card>
@@ -322,27 +322,26 @@ export default function RegulatoryScreen() {
     if (showIntro && !isReviewMode) {
         return (
             <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-                <Card className="w-full max-w-3xl border-destructive border-2 shadow-2xl overflow-hidden">
-                    <CardHeader className="bg-destructive/5 text-center py-16 border-b">
-                        <div className="flex justify-center mb-6">
-                            <div className="p-6 rounded-full bg-destructive/10 animate-pulse text-destructive">
-                                <Landmark className="h-16 w-16" />
+                <Card className="w-full max-w-2xl border-destructive border-2 shadow-2xl overflow-hidden">
+                    <CardHeader className="bg-destructive/5 text-center py-10 border-b">
+                        <div className="flex justify-center mb-4">
+                            <div className="p-4 rounded-full bg-destructive/10 animate-pulse text-destructive">
+                                <Landmark className="h-12 w-12" />
                             </div>
                         </div>
-                        <CardDescription className="text-destructive font-black uppercase tracking-[0.3em] mb-3 text-sm">Toezicht: Interventie</CardDescription>
-                        <CardTitle className="text-4xl md:text-5xl font-black tracking-tighter">Vraag van de {question.body}</CardTitle>
+                        <CardDescription className="text-destructive font-black uppercase tracking-[0.2em] mb-2 text-[10px]">Toezicht: Interventie</CardDescription>
+                        <CardTitle className="text-3xl md:text-4xl font-black tracking-tighter">Vraag van de {question.body}</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-12 text-center space-y-10">
-                        <p className="text-muted-foreground text-xl leading-relaxed font-medium">
-                            De toezichthouder heeft signalen ontvangen en stelt een officiële vraag aan het bestuur. 
-                            Uw antwoord is bepalend voor de reputatie en stabiliteit van het fonds.
+                    <CardContent className="p-8 text-center space-y-8">
+                        <p className="text-muted-foreground text-lg leading-relaxed font-medium">
+                            De toezichthouder heeft signalen ontvangen en stelt een officiële vraag. Uw antwoord is bepalend voor de reputatie van het fonds.
                         </p>
-                        <div className="flex flex-col sm:flex-row justify-center gap-4">
-                            <Button variant="ghost" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-16 px-8">
+                        <div className="flex flex-col sm:flex-row justify-center gap-3">
+                            <Button variant="ghost" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-14 px-6 text-sm">
                                 Dashboard bekijken
                             </Button>
-                            <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-12 h-16 text-xl font-black shadow-2xl hover:scale-[1.02] transition-transform">
-                                Beantwoord Vraag <ArrowRight className="ml-2 h-6 w-6" />
+                            <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-10 h-14 text-lg font-black shadow-2xl hover:scale-[1.02] transition-transform">
+                                Beantwoord Vraag <ArrowRight className="ml-2 h-5 w-5" />
                             </Button>
                         </div>
                     </CardContent>
@@ -353,53 +352,53 @@ export default function RegulatoryScreen() {
 
     return (
          <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-4xl flex flex-col h-[92vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
-                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-3 px-4 md:px-8">
+             <Card className="w-full max-w-4xl flex flex-col h-[94vh] shadow-2xl border-2 border-primary/20 overflow-hidden">
+                <CardHeader className="shrink-0 bg-primary/5 border-b py-2 md:py-2.5 px-4 md:px-8">
                     {isReviewMode && (
-                        <Alert className="border-amber-500 bg-amber-50 text-amber-900 mb-2 py-1.5">
-                            <History className="h-3.5 w-3.5 text-amber-600" />
-                            <AlertTitle className="font-bold text-[10px]">Review Modus: Interventie</AlertTitle>
+                        <Alert className="border-amber-500 bg-amber-50 text-amber-900 mb-1.5 py-1">
+                            <History className="h-3 w-3 text-amber-600" />
+                            <AlertTitle className="font-bold text-[9px]">Review Modus: Interventie</AlertTitle>
                         </Alert>
                     )}
-                    <div className="flex justify-between items-start gap-4 mb-2">
-                        <div className="flex items-start gap-3 md:gap-4">
-                            <ShieldAlert className="h-6 w-6 md:h-10 md:w-10 text-primary mt-0.5 shrink-0" />
+                    <div className="flex justify-between items-start gap-4 mb-1.5">
+                        <div className="flex items-start gap-2 md:gap-3">
+                            <ShieldAlert className="h-5 w-5 md:h-8 md:w-8 text-primary mt-0.5 shrink-0" />
                             <div className="space-y-0.5">
-                                <CardTitle className="text-sm md:text-lg font-bold leading-tight">Vraag van Toezichthouder: {question.body}</CardTitle>
-                                <CardDescription className="text-xs md:text-sm font-semibold text-foreground leading-snug">{question.question}</CardDescription>
+                                <CardTitle className="text-xs md:text-base font-bold leading-tight">Vraag van Toezichthouder: {question.body}</CardTitle>
+                                <CardDescription className="text-[11px] md:text-sm font-semibold text-foreground leading-snug">{question.question}</CardDescription>
                             </div>
                         </div>
                         {!isReviewMode && (
-                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-7 text-[10px]">
+                            <Button variant="ghost" size="sm" onClick={() => setLocalHideRegulatory(true)} className="shrink-0 h-6 text-[9px]">
                                 <ArrowLeft className="mr-1 h-3 w-3" /> Dashboard
                             </Button>
                         )}
                     </div>
 
                     {!isReviewMode && currentScenario && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3 p-2 md:p-2.5 bg-white/60 rounded-lg border border-primary/10 shadow-sm">
-                            <div className="space-y-0.5">
-                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
-                                <p className="text-[11px] leading-tight text-foreground/90 line-clamp-1 italic font-medium">"{currentScenario.eventDescription}"</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-2 p-1.5 md:p-2 bg-white/60 rounded-lg border border-primary/10 shadow-sm">
+                            <div className="space-y-0">
+                                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Situatie</div>
+                                <p className="text-[10px] leading-tight text-foreground/90 line-clamp-1 italic font-medium">"{currentScenario.eventDescription}"</p>
                             </div>
-                            <div className="space-y-0.5">
-                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Sentiment</div>
-                                <p className="text-[11px] leading-tight text-foreground/90 line-clamp-1">{currentScenario.participantBehavior.generalSentiment}</p>
+                            <div className="space-y-0">
+                                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Sentiment</div>
+                                <p className="text-[10px] leading-tight text-foreground/90 line-clamp-1">{currentScenario.participantBehavior.generalSentiment}</p>
                             </div>
-                            <div className="space-y-0.5 border-l pl-2 border-primary/10">
-                                <div className="flex items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-wider"><Calculator className="h-2.5 w-2.5" /> Vermogen</div>
-                                <div className="flex items-center gap-1.5">
-                                    <p className="text-xs font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                            <div className="space-y-0 border-l pl-2 border-primary/10">
+                                <div className="flex items-center gap-1 text-[9px] font-bold text-primary uppercase tracking-wider"><Calculator className="h-2 w-2" /> Vermogen</div>
+                                <div className="flex items-center gap-1">
+                                    <p className="text-[11px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
                                     {assetChangePercentage !== null && (
-                                        <span className={cn("text-[9px] font-bold px-0.5 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
+                                        <span className={cn("text-[8px] font-bold px-0.5 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
                                             {assetChangePercentage >= 0 ? '↑' : '↓'}{Math.abs(assetChangePercentage).toFixed(1)}%
                                         </span>
                                     )}
                                 </div>
                             </div>
-                            <div className="space-y-0.5 border-l pl-2 border-primary/10">
-                                <div className="flex items-center gap-1 text-[10px] font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-2.5 w-2.5" /> Rendement</div>
-                                <p className={cn("text-xs font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
+                            <div className="space-y-0 border-l pl-2 border-primary/10">
+                                <div className="flex items-center gap-1 text-[9px] font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-2 w-2" /> Rendement</div>
+                                <p className={cn("text-[11px] font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
                                     {(averageTotalReturn * 100).toFixed(2)}%
                                 </p>
                             </div>
@@ -408,31 +407,31 @@ export default function RegulatoryScreen() {
                 </CardHeader>
                 <Form {...form}>
                     <div className="flex flex-col flex-grow overflow-hidden">
-                        <CardContent className="flex-grow overflow-y-auto pt-3 md:pt-4 pb-2 px-4 md:px-8">
+                        <CardContent className="flex-grow overflow-y-auto pt-2 md:pt-3 pb-2 px-4 md:px-8">
                            {isEvaluating ? (
                                <div className="h-full flex flex-col items-center justify-center space-y-4">
                                    <Loader text="Beoordeling wordt opgesteld..." />
                                </div>
                            ) : (
-                               <div className="space-y-6">
+                               <div className="space-y-4">
                                    <FormField
                                         control={form.control}
                                         name="answer"
                                         render={({ field }) => (
                                         <FormItem className="flex flex-col h-full">
-                                            <FormLabel className="font-bold text-[10px] md:text-xs uppercase tracking-widest text-muted-foreground mb-2 shrink-0">
+                                            <FormLabel className="font-bold text-[9px] md:text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5 shrink-0">
                                                 {isReviewMode ? "Gegeven Antwoord" : "Gezamenlijk Antwoord"}
                                             </FormLabel>
                                             <FormControl>
                                                 <div className="w-full">
                                                     {isReviewMode ? (
-                                                        <div className="p-4 rounded-lg border bg-muted/30 shadow-inner">
-                                                            <p className="text-sm italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
+                                                        <div className="p-3 rounded-lg border bg-muted/30 shadow-inner">
+                                                            <p className="text-xs italic text-foreground leading-relaxed">"{viewingEvent?.answer || "Geen antwoord geregistreerd."}"</p>
                                                         </div>
                                                     ) : (
-                                                        <div className="flex flex-col space-y-3">
+                                                        <div className="flex flex-col space-y-2">
                                                             {isFixedMode && shuffledOptions.length > 0 ? (
-                                                            <div className="space-y-2 pb-4">
+                                                            <div className="space-y-1.5 pb-2">
                                                                 {shuffledOptions.map((option, index) => {
                                                                     const selectedValue = (typeof currentAnswerValue === 'object' && currentAnswerValue !== null ? currentAnswerValue : {}) as Record<string, string[]>;
                                                                     const isSelected = !!selectedValue[option];
@@ -442,36 +441,36 @@ export default function RegulatoryScreen() {
                                                                         <div 
                                                                             key={index} 
                                                                             className={cn(
-                                                                                "flex flex-col rounded-lg border-2 p-3 transition-all shadow-sm",
+                                                                                "flex flex-col rounded-lg border-2 p-2.5 transition-all shadow-sm",
                                                                                 isSelected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"
                                                                             )}
                                                                         >
-                                                                            <div className="flex items-start space-x-3">
+                                                                            <div className="flex items-start space-x-2.5">
                                                                                 <Checkbox
                                                                                     id={`option-${index}`}
                                                                                     onCheckedChange={(checked) => handleOptionToggle(option, !!checked)}
                                                                                     checked={isSelected}
-                                                                                    className="h-4 w-4 mt-0.5"
+                                                                                    className="h-3.5 w-3.5 mt-0.5"
                                                                                 />
-                                                                                <Label htmlFor={`option-${index}`} className="font-medium text-[13px] md:text-sm cursor-pointer leading-snug flex-1">
+                                                                                <Label htmlFor={`option-${index}`} className="font-medium text-[12px] md:text-[13px] cursor-pointer leading-snug flex-1">
                                                                                     {option}
                                                                                 </Label>
                                                                             </div>
                                                                             
                                                                             {isSelected && (
-                                                                                <div className="mt-3 pt-3 border-t border-primary/10 flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
-                                                                                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Doelgroep:</span>
-                                                                                    <div className="flex flex-wrap gap-1.5">
+                                                                                <div className="mt-2 pt-2 border-t border-primary/10 flex flex-col gap-1.5 animate-in slide-in-from-top-2 duration-200">
+                                                                                    <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Doelgroep:</span>
+                                                                                    <div className="flex flex-wrap gap-1">
                                                                                         {COHORTS.map(cohort => (
                                                                                             <Button
                                                                                                 key={cohort}
                                                                                                 type="button"
                                                                                                 variant={selectedCohorts.includes(cohort) ? "default" : "outline"}
                                                                                                 size="sm"
-                                                                                                className="h-6 text-[10px] px-2 font-bold rounded-full"
+                                                                                                className="h-5 text-[9px] px-2 font-bold rounded-full"
                                                                                                 onClick={() => handleCohortToggle(option, cohort)}
                                                                                             >
-                                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
+                                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2 w-2" />}
                                                                                                 {cohort}
                                                                                             </Button>
                                                                                         ))}
@@ -486,7 +485,7 @@ export default function RegulatoryScreen() {
                                                                 <div className="w-full">
                                                                     <Textarea
                                                                         placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                                        className="min-h-[250px] md:min-h-[350px] text-sm md:text-base rounded-lg shadow-inner bg-muted/5 p-4"
+                                                                        className="min-h-[200px] md:min-h-[300px] text-sm rounded-lg shadow-inner bg-muted/5 p-3"
                                                                         {...field}
                                                                         value={typeof field.value === 'string' ? field.value : ""}
                                                                         onChange={(e) => handleTextareaChange(e.target.value)}
@@ -503,14 +502,14 @@ export default function RegulatoryScreen() {
                                     />
 
                                     {isReviewMode && evaluation && (
-                                        <div className="space-y-3 pt-4 border-t">
-                                            <Label className="font-bold text-[10px] md:text-xs uppercase tracking-widest text-muted-foreground">Oordeel</Label>
-                                            <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3 rounded-lg shadow-md">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    {evaluation.isSatisfactory ? <ThumbsUp size={16} className="text-primary" /> : <ThumbsDown size={16} className="text-destructive" />}
-                                                    <AlertTitle className="font-bold text-sm mb-0">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                                        <div className="space-y-2 pt-3 border-t">
+                                            <Label className="font-bold text-[9px] md:text-[10px] uppercase tracking-widest text-muted-foreground">Oordeel</Label>
+                                            <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-2 rounded-lg shadow-md">
+                                                <div className="flex items-center gap-2 mb-0.5">
+                                                    {evaluation.isSatisfactory ? <ThumbsUp size={14} className="text-primary" /> : <ThumbsDown size={14} className="text-destructive" />}
+                                                    <AlertTitle className="font-bold text-xs mb-0">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
                                                 </div>
-                                                <AlertDescription className="mt-1 text-xs md:text-sm leading-relaxed">
+                                                <AlertDescription className="mt-0.5 text-[11px] md:text-xs leading-relaxed">
                                                     {evaluation.evaluationResult}
                                                 </AlertDescription>
                                             </Alert>
@@ -520,10 +519,10 @@ export default function RegulatoryScreen() {
                            )}
                         </CardContent>
                         
-                        <div className="px-4 md:px-8 py-3 md:py-5 border-t bg-muted/5 shrink-0">
+                        <div className="px-4 md:px-8 py-2 md:py-3 border-t bg-muted/5 shrink-0">
                             {isReviewMode ? (
-                                <Button onClick={handleClose} className="w-full h-10 text-sm bg-amber-600 hover:bg-amber-700 font-bold rounded-lg shadow-lg">
-                                    <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
+                                <Button onClick={handleClose} className="w-full h-9 text-xs bg-amber-600 hover:bg-amber-700 font-bold rounded-lg shadow-lg">
+                                    <History className="mr-2 h-3.5 w-3.5" /> Terug naar Actieve Ronde
                                 </Button>
                             ) : (
                                 !isEvaluating && (

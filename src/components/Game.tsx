@@ -25,7 +25,7 @@ export default function Game() {
     setMounted(true);
   }, []);
 
-  // Effect to automatically show the regulatory popup after 5 seconds of active gameplay (at 4:55)
+  // Effect to automatically show the regulatory popup ONLY at the 5-second mark (at 4:55)
   useEffect(() => {
     if (!mounted) return;
     
@@ -34,8 +34,10 @@ export default function Game() {
     const isTimerRunning = gameState.transitionStep === 'none';
     const isNormalRound = gameState.round >= 4 && gameState.round <= 14;
 
-    // Trigger popup when timer hits 295 (5 seconds passed)
-    if (hasQuestion && isHidden && isTimerRunning && isNormalRound && gameState.timeLeft <= 295) {
+    // Trigger popup exactly when timer hits 4:55 (295 seconds)
+    // We check for a narrow window (294-295) to ensure it triggers even with minor tick drift,
+    // but stops triggering once the user manually hides it after this window.
+    if (hasQuestion && isHidden && isTimerRunning && isNormalRound && gameState.timeLeft <= 295 && gameState.timeLeft >= 294) {
         setLocalHideRegulatory(false);
     }
   }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, gameState.timeLeft, setLocalHideRegulatory, mounted]);
@@ -122,7 +124,7 @@ export default function Game() {
   };
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className="min-h-svh bg-background overflow-hidden">
       {renderScreen()}
     </div>
   );

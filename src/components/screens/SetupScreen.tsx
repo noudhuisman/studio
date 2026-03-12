@@ -170,27 +170,26 @@ export default function SetupScreen() {
   if (showIntro && !isReviewMode) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
-            <div className="flex flex-col items-center py-4 md:py-12">
-                <Card className="w-full max-w-3xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                    <CardHeader className="bg-primary/5 pb-8 border-b text-center">
-                        <div className="flex justify-center mb-4">
-                            <div className="p-3 rounded-full bg-primary/10 text-primary">
-                                <FileText className="h-10 w-10" />
+            <div className="flex flex-col items-center py-2 md:py-6">
+                <Card className="w-full max-w-2xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                    <CardHeader className="bg-primary/5 py-4 border-b text-center">
+                        <div className="flex justify-center mb-2">
+                            <div className="p-2 rounded-full bg-primary/10 text-primary">
+                                <FileText className="h-8 w-8" />
                             </div>
                         </div>
-                        <CardDescription className="text-primary font-black uppercase tracking-[0.25em] text-xs mb-2">Ronde 1: Opdracht</CardDescription>
-                        <CardTitle className="text-3xl font-black tracking-tight">Opdrachtaanvaarding Sociale Partners</CardTitle>
+                        <CardDescription className="text-primary font-black uppercase tracking-[0.2em] text-[10px] mb-1">Ronde 1: Opdracht</CardDescription>
+                        <CardTitle className="text-xl md:text-2xl font-black tracking-tight">Opdrachtaanvaarding Sociale Partners</CardTitle>
                     </CardHeader>
-                    <CardContent className="pt-10 pb-10 space-y-6 text-base text-muted-foreground leading-relaxed px-8 md:px-12">
+                    <CardContent className="pt-6 pb-6 space-y-4 text-sm text-muted-foreground leading-relaxed px-6 md:px-10">
                         <p className="font-bold text-foreground">Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
                         <p>Middels dit schrijven verzoeken wij u de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
                         <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling en duidelijke communicatie.</p>
-                        <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid en het inrichten van een effectief communicatiebeleid.</p>
                         <p className="italic">Met vriendelijke groet,<br /><span className="font-bold text-foreground">De Sociale Partners</span></p>
                         
-                        <div className="flex justify-center pt-8">
-                            <Button size="lg" onClick={() => setShowIntro(false)} className="w-full md:w-auto px-12 h-16 text-xl font-black shadow-xl hover:scale-[1.02] transition-transform">
-                                Start met Inrichten <ArrowRight className="ml-2 h-6 w-6" />
+                        <div className="flex justify-center pt-4">
+                            <Button size="lg" onClick={() => setShowIntro(false)} className="w-full md:w-auto px-10 h-12 text-lg font-black shadow-xl hover:scale-[1.02] transition-transform">
+                                Start met Inrichten <ArrowRight className="ml-2 h-5 w-5" />
                             </Button>
                         </div>
                     </CardContent>
@@ -263,7 +262,7 @@ export default function SetupScreen() {
                                     </FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Flexibele Premieregeling (FPR)</FormLabel>
-                                        <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen in het pensioenresultaat.</FormDescription>
+                                        <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen in het pensioen resultaat.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>
