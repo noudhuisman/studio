@@ -453,31 +453,37 @@ export default function MonthlyScreen() {
     if (transitionStep === 'evaluation') {
         return (
             <GameLayout title={`Ronde ${currentRound}: Terugblik`} subtitle="Impact van uw besluiten">
-                <div className="flex items-center justify-center py-4 md:py-8">
-                    <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                        <CardHeader className="bg-primary/5 pb-4 md:pb-6">
-                            <div className="flex items-center gap-2 text-primary mb-1 md:mb-2">
-                                <Users className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-                                <CardTitle className="text-lg md:text-xl">Beleving van de Deelnemers</CardTitle>
-                            </div>
-                            <CardDescription className="text-xs md:text-sm">Hoe reageert de werkvloer op uw keuzes van de vorige maand?</CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-6 md:pt-8 space-y-6 md:space-y-8">
-                            <div className="space-y-4">
-                                <div className="p-6 rounded-2xl bg-muted/30 border-l-4 border-primary relative shadow-sm">
-                                    <Quote className="absolute -top-3 -left-1 h-8 w-8 text-primary/10" />
-                                    <p className="text-base md:text-lg leading-relaxed italic text-foreground/90 font-medium">"{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"</p>
+                <div className="flex items-center justify-center py-4 md:py-12">
+                    <Card className="w-full max-w-3xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                        <CardHeader className="bg-primary/5 pb-6 text-center border-b">
+                            <div className="flex justify-center mb-4">
+                                <div className="p-3 rounded-full bg-primary/10 text-primary">
+                                    <Users className="h-10 w-10" />
                                 </div>
-                                <div className="px-4">
-                                    <p className="text-xs text-muted-foreground leading-relaxed">
-                                        De bovenstaande reactie is gebaseerd op het sentiment op het 'Koekebakkers-forum' na uw laatste bestuurlijke afweging.
+                            </div>
+                            <CardTitle className="text-2xl font-extrabold tracking-tight">Beleving van de Deelnemers</CardTitle>
+                            <CardDescription className="text-sm font-medium text-muted-foreground uppercase tracking-wider mt-1">Evaluatie van uw vorige keuzes</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pt-10 pb-10 space-y-10">
+                            <div className="space-y-6">
+                                <div className="p-8 rounded-3xl bg-muted/30 border-l-8 border-primary relative shadow-inner">
+                                    <Quote className="absolute -top-4 -left-2 h-12 w-12 text-primary/10" />
+                                    <p className="text-xl md:text-2xl leading-relaxed italic text-foreground/90 font-semibold text-center">
+                                        "{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"
+                                    </p>
+                                </div>
+                                <div className="text-center px-8">
+                                    <p className="text-sm text-muted-foreground leading-relaxed italic">
+                                        Dit sentiment is direct afgeleid van de reacties op de werkvloer en het 'Koekebakkers-forum'.
                                     </p>
                                 </div>
                             </div>
 
-                            <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full h-12 md:h-16 text-base md:text-lg font-bold shadow-lg">
-                                Door naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6" />
-                            </Button>
+                            <div className="flex justify-center pt-4">
+                                <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full md:w-auto px-12 h-16 text-lg font-extrabold shadow-xl hover:scale-[1.02] transition-transform">
+                                    Naar Ronde {currentRound} <ArrowRight className="ml-2 h-6 w-6" />
+                                </Button>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
@@ -488,27 +494,30 @@ export default function MonthlyScreen() {
     if (transitionStep === 'intro') {
         return (
             <GameLayout title={`Ronde ${currentRound}: Nieuwe Maand`} subtitle="Situatieschets">
-                <div className="flex items-center justify-center py-4 md:py-8">
-                    <Card className="w-full max-w-3xl border-primary/20 shadow-xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
-                        <CardHeader className="bg-primary/5 pb-4 md:pb-6 text-center">
-                            <div className="flex justify-center mb-4">
-                                <div className="p-4 rounded-full bg-primary/10">
-                                    <Sparkles className="h-12 w-12 text-primary" />
+                <div className="flex items-center justify-center py-4 md:py-12">
+                    <Card className="w-full max-w-3xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                        <CardHeader className="bg-primary/5 pb-8 text-center border-b">
+                            <div className="flex justify-center mb-6">
+                                <div className="p-5 rounded-full bg-primary/10 shadow-sm">
+                                    <Sparkles className="h-14 w-14 text-primary" />
                                 </div>
                             </div>
-                            <CardDescription className="text-primary font-bold uppercase tracking-widest text-xs mb-2">Ronde {currentRound}</CardDescription>
-                            <CardTitle className="text-2xl md:text-3xl font-bold">{scenario.eventDescription}</CardTitle>
+                            <CardDescription className="text-primary font-black uppercase tracking-[0.25em] text-sm mb-3">Ronde {currentRound}</CardDescription>
+                            <CardTitle className="text-3xl md:text-4xl font-black leading-tight tracking-tighter">{scenario.eventDescription}</CardTitle>
                         </CardHeader>
-                        <CardContent className="pt-8 pb-10 text-center space-y-8">
-                            <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-                                Er is een nieuwe maand aangebroken for het fonds. De markten zijn in beweging en de deelnemers kijken naar hun bestuur. Bekijk de details en neem een besluit.
+                        <CardContent className="pt-12 pb-12 text-center space-y-10">
+                            <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto font-medium">
+                                Een nieuwe maand, een nieuwe situatie voor het bestuur. Analyseer de markten en bepaal uw koers.
                             </p>
                             
-                            <div className="flex flex-col items-center gap-4">
-                                <Button size="lg" onClick={() => setTransitionStep('none')} className="px-12 h-16 text-xl font-bold shadow-lg">
-                                    Start de Maand <ArrowRight className="ml-2 h-6 w-6" />
+                            <div className="flex flex-col items-center gap-6">
+                                <Button size="lg" onClick={() => setTransitionStep('none')} className="w-full md:w-auto px-16 h-20 text-2xl font-black shadow-2xl hover:scale-[1.02] transition-transform">
+                                    Start de Maand <ArrowRight className="ml-3 h-8 w-8" />
                                 </Button>
-                                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Timer van 5 minuten loopt</p>
+                                <div className="flex items-center gap-2 bg-muted px-4 py-2 rounded-full border border-dashed">
+                                    <TrendingUp className="h-4 w-4 text-primary" />
+                                    <p className="text-xs text-muted-foreground uppercase font-black tracking-widest">De 5-minuten timer start nu</p>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>

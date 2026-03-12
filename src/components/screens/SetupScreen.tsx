@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
-import { AlertCircle, Lightbulb, History } from 'lucide-react';
+import { AlertCircle, Lightbulb, History, FileText, ArrowRight } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -71,10 +71,7 @@ export default function SetupScreen() {
   // Ensure page is at the top when switching from intro to setup
   useEffect(() => {
     if (!showIntro) {
-      const scrollContainer = document.querySelector('main div.overflow-y-auto');
-      if (scrollContainer) {
-        scrollContainer.scrollTop = 0;
-      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [showIntro]);
 
@@ -173,21 +170,28 @@ export default function SetupScreen() {
   if (showIntro && !isReviewMode) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
-            <div className="flex flex-col items-center py-2 md:py-8">
-                <Card className="w-full max-w-3xl animate-in fade-in zoom-in-95 duration-500">
-                    <CardHeader>
-                      <CardDescription>Ronde 1: Opdracht</CardDescription>
-                      <CardTitle className="text-2xl">Opdrachtaanvaarding Sociale Partners</CardTitle>
+            <div className="flex flex-col items-center py-4 md:py-12">
+                <Card className="w-full max-w-3xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
+                    <CardHeader className="bg-primary/5 pb-8 border-b text-center">
+                        <div className="flex justify-center mb-4">
+                            <div className="p-3 rounded-full bg-primary/10 text-primary">
+                                <FileText className="h-10 w-10" />
+                            </div>
+                        </div>
+                        <CardDescription className="text-primary font-black uppercase tracking-[0.25em] text-xs mb-2">Ronde 1: Opdracht</CardDescription>
+                        <CardTitle className="text-3xl font-black tracking-tight">Opdrachtaanvaarding Sociale Partners</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4 text-sm text-muted-foreground">
-                        <p>Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
-                        <p>Middels dit schrijven verzoeken wij u, als sociale partners, de pensioenregeling for de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen for alle deelnemers.</p>
-                        <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling, duidelijke communicatie en een kostenefficiënte uitvoering.</p>
-                        <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid gebaseerd op de risicohouding van de deelnemerspopulatie, en het inrichten van een effectief communicatiebeleid.</p>
-                        <p>Wij hebben vertrouwen in uw expertise en zien de uitwerking van de plannen met belangstelling tegemoet.</p>
-                        <p>Met vriendelijke groet,<br />De Sociale Partners</p>
-                        <div className="flex justify-end pt-4">
-                            <Button onClick={() => setShowIntro(false)}>Start met Inrichten</Button>
+                    <CardContent className="pt-10 pb-10 space-y-6 text-base text-muted-foreground leading-relaxed px-8 md:px-12">
+                        <p className="font-bold text-foreground">Aan het bestuur van Pensioenfonds voor de koekebakkers,</p>
+                        <p>Middels dit schrijven verzoeken wij u de pensioenregeling voor de sector uit te voeren conform de nieuwe Wet Toekomst Pensioenen. De doelstelling is het realiseren van een adequaat en toekomstbestendig pensioen voor alle deelnemers.</p>
+                        <p>Wij verwachten van het bestuur dat er een zorgvuldige en transparante afweging wordt gemaakt bij het inrichten van de regeling. De focus dient te liggen op een evenwichtige risicoverdeling en duidelijke communicatie.</p>
+                        <p>Uw opdracht omvat het vaststellen van de financiële opzet, het bepalen van een passend beleggingsbeleid en het inrichten van een effectief communicatiebeleid.</p>
+                        <p className="italic">Met vriendelijke groet,<br /><span className="font-bold text-foreground">De Sociale Partners</span></p>
+                        
+                        <div className="flex justify-center pt-8">
+                            <Button size="lg" onClick={() => setShowIntro(false)} className="w-full md:w-auto px-12 h-16 text-xl font-black shadow-xl hover:scale-[1.02] transition-transform">
+                                Start met Inrichten <ArrowRight className="ml-2 h-6 w-6" />
+                            </Button>
                         </div>
                     </CardContent>
                 </Card>
@@ -392,7 +396,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' anderen niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
+                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' others niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>

@@ -285,32 +285,32 @@ export default function RegulatoryScreen() {
   if (evaluation && !isReviewMode) {
     return (
         <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
-             <Card className="w-full max-w-xl text-center shadow-xl border-2">
-                <CardHeader className="items-center pb-2 pt-6">
-                     <div className={`p-3 rounded-full mb-2 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
-                        {evaluation.isSatisfactory ? <ThumbsUp size={32} /> : <ThumbsDown size={32} />}
+             <Card className="w-full max-w-xl text-center shadow-2xl border-2">
+                <CardHeader className="items-center pb-2 pt-8 border-b bg-muted/10">
+                     <div className={`p-4 rounded-full mb-4 ${evaluation.isSatisfactory ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
+                        {evaluation.isSatisfactory ? <ThumbsUp size={40} /> : <ThumbsDown size={40} />}
                     </div>
-                    <CardTitle className="font-bold text-xl">Oordeel van de Toezichthouder</CardTitle>
+                    <CardTitle className="font-black text-2xl tracking-tight">Oordeel van de Toezichthouder</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4 text-left px-6 pb-8">
-                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-3">
-                        <AlertTitle className="font-bold text-sm">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
-                        <AlertDescription className="mt-1 text-[13px] leading-relaxed">
+                <CardContent className="space-y-6 text-left px-8 py-8">
+                    <Alert variant={evaluation.isSatisfactory ? "default" : "destructive"} className="border-2 py-4">
+                        <AlertTitle className="font-bold text-base mb-1">{evaluation.isSatisfactory ? "Voldoende" : "Onvoldoende"}</AlertTitle>
+                        <AlertDescription className="text-sm leading-relaxed">
                             {evaluation.evaluationResult}
                         </AlertDescription>
                     </Alert>
                     {!evaluation.isSatisfactory && (
-                        <div className="p-2.5 bg-destructive/10 border border-destructive/20 rounded-md text-center">
-                            <p className="text-[11px] text-destructive font-bold uppercase tracking-wider">Aantal aanwijzingen: {gameState.regulatoryStrikes} / {MAX_STRIKES}</p>
+                        <div className="p-3 bg-destructive/5 border border-destructive/20 rounded-md text-center">
+                            <p className="text-xs text-destructive font-black uppercase tracking-widest">Aantal aanwijzingen: {gameState.regulatoryStrikes} / {MAX_STRIKES}</p>
                         </div>
                     )}
-                    <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
+                    <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
                         {!isChairperson && (
-                            <Button variant="outline" size="sm" onClick={() => setLocalHideRegulatory(true)} className="h-9">
-                                <ArrowLeft className="mr-2 h-3.5 w-3.5" /> Terug naar Scenario
+                            <Button variant="outline" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-12">
+                                <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar Scenario
                             </Button>
                         )}
-                        <Button size="sm" onClick={handleClose} className="h-9 px-8">Verder</Button>
+                        <Button size="lg" onClick={handleClose} className="h-12 px-12 font-bold shadow-lg">Verder</Button>
                     </div>
                 </CardContent>
              </Card>
@@ -323,26 +323,26 @@ export default function RegulatoryScreen() {
         return (
             <div className="flex items-center justify-center min-h-svh bg-background p-4 animate-in fade-in zoom-in-95 duration-500">
                 <Card className="w-full max-w-3xl border-destructive border-2 shadow-2xl overflow-hidden">
-                    <CardHeader className="bg-destructive/5 text-center py-12">
+                    <CardHeader className="bg-destructive/5 text-center py-16 border-b">
                         <div className="flex justify-center mb-6">
-                            <div className="p-6 rounded-full bg-destructive/10 animate-pulse">
-                                <Landmark className="h-16 w-16 text-destructive" />
+                            <div className="p-6 rounded-full bg-destructive/10 animate-pulse text-destructive">
+                                <Landmark className="h-16 w-16" />
                             </div>
                         </div>
-                        <CardDescription className="text-destructive font-bold uppercase tracking-[0.2em] mb-2">Toezicht: Interventie</CardDescription>
-                        <CardTitle className="text-4xl font-bold">Vraag van de {question.body}</CardTitle>
+                        <CardDescription className="text-destructive font-black uppercase tracking-[0.3em] mb-3 text-sm">Toezicht: Interventie</CardDescription>
+                        <CardTitle className="text-4xl md:text-5xl font-black tracking-tighter">Vraag van de {question.body}</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-10 text-center space-y-8">
-                        <p className="text-muted-foreground text-lg leading-relaxed">
-                            De toezichthouder heeft signalen ontvangen en stelt een officiële vraag aan het bestuur van <strong>{gameState.fundName}</strong>. 
-                            Uw antwoord is bepalend voor uw reputatie en de stabiliteit van het fonds.
+                    <CardContent className="p-12 text-center space-y-10">
+                        <p className="text-muted-foreground text-xl leading-relaxed font-medium">
+                            De toezichthouder heeft signalen ontvangen en stelt een officiële vraag aan het bestuur. 
+                            Uw antwoord is bepalend voor de reputatie en stabiliteit van het fonds.
                         </p>
                         <div className="flex flex-col sm:flex-row justify-center gap-4">
-                            <Button variant="ghost" onClick={() => setLocalHideRegulatory(true)}>
-                                Scenario bekijken
+                            <Button variant="ghost" size="lg" onClick={() => setLocalHideRegulatory(true)} className="h-16 px-8">
+                                Dashboard bekijken
                             </Button>
-                            <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-12 h-16 text-xl font-bold">
-                                Bekijk Vraag en Beantwoord <ArrowRight className="ml-2 h-6 w-6" />
+                            <Button size="lg" variant="destructive" onClick={() => setShowIntro(false)} className="px-12 h-16 text-xl font-black shadow-2xl hover:scale-[1.02] transition-transform">
+                                Beantwoord Vraag <ArrowRight className="ml-2 h-6 w-6" />
                             </Button>
                         </div>
                     </CardContent>
@@ -483,13 +483,15 @@ export default function RegulatoryScreen() {
                                                                 })}
                                                             </div>
                                                             ) : (
-                                                                <Textarea
-                                                                    placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
-                                                                    className="min-h-[250px] md:min-h-[350px] text-sm md:text-base rounded-lg shadow-inner bg-muted/5 p-4"
-                                                                    {...field}
-                                                                    value={typeof field.value === 'string' ? field.value : ""}
-                                                                    onChange={(e) => handleTextareaChange(e.target.value)}
-                                                                />
+                                                                <div className="w-full">
+                                                                    <Textarea
+                                                                        placeholder="Formuleer hier uw officiële reactie aan de toezichthouder..."
+                                                                        className="min-h-[250px] md:min-h-[350px] text-sm md:text-base rounded-lg shadow-inner bg-muted/5 p-4"
+                                                                        {...field}
+                                                                        value={typeof field.value === 'string' ? field.value : ""}
+                                                                        onChange={(e) => handleTextareaChange(e.target.value)}
+                                                                    />
+                                                                </div>
                                                             )}
                                                         </div>
                                                     )}
