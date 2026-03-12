@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useMemo } from 'react';
@@ -27,6 +28,15 @@ export default function YearClosingScreen() {
         return Math.max(0, Math.min(4, baseSpace + setupBonus));
     }, [lastReport, protectionRatio]);
 
+    const formatWholeNumber = (val: number) => 
+        new Intl.NumberFormat('nl-NL').format(val);
+
+    const formatPercentNL = (val: number) => 
+        new Intl.NumberFormat('nl-NL', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        }).format(val);
+
     const handleChoiceChange = (val: string) => {
         updatePendingDecision(val);
     };
@@ -34,7 +44,7 @@ export default function YearClosingScreen() {
     const handleConfirm = () => {
         addHistoryEvent({
             title: `Jaarafsluiting: Indexatiebesluit`,
-            description: `Besluit: ${gameState.pendingDecision}. Beschikbare ruimte was ${indexationSpace.toFixed(2)}%.`,
+            description: `Besluit: ${gameState.pendingDecision}. Beschikbare ruimte was ${formatPercentNL(indexationSpace)}%.`,
             type: 'decision'
         });
         advanceRound();
@@ -56,11 +66,11 @@ export default function YearClosingScreen() {
                     <CardContent className="grid md:grid-cols-2 gap-4 pt-4">
                         <div className="p-4 rounded-md border bg-background">
                             <p className="text-xs font-semibold text-muted-foreground uppercase">Eindvermogen</p>
-                            <p className="text-2xl font-bold">€{lastReport?.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                            <p className="text-2xl font-bold">€{lastReport ? formatWholeNumber(lastReport.financialMetrics.totalPensionAssets) : '0'}M</p>
                         </div>
                         <div className="p-4 rounded-md border bg-background">
                             <p className="text-xs font-semibold text-muted-foreground uppercase">Indexatieruimte</p>
-                            <p className="text-2xl font-bold text-primary">{indexationSpace.toFixed(2)}%</p>
+                            <p className="text-2xl font-bold text-primary">{formatPercentNL(indexationSpace)}%</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -93,14 +103,14 @@ export default function YearClosingScreen() {
                             <div className="flex items-start space-x-3 rounded-md border p-4 hover:bg-muted/50 transition-colors" disabled={indexationSpace < 1}>
                                 <RadioGroupItem value="Gedeeltelijke indexatie" id="idx-part" disabled={indexationSpace < 1} />
                                 <div className="grid gap-1.5 leading-none">
-                                    <Label htmlFor="idx-part" className="font-semibold cursor-pointer">Gedeeltelijke indexatie ({(indexationSpace / 2).toFixed(2)}%)</Label>
+                                    <Label htmlFor="idx-part" className="font-semibold cursor-pointer">Gedeeltelijke indexatie ({formatPercentNL(indexationSpace / 2)}%)</Label>
                                     <p className="text-sm text-muted-foreground">Een voorzichtige verhoging. De helft van de ruimte wordt uitgekeerd, de andere helft gaat naar de buffers.</p>
                                 </div>
                             </div>
                             <div className="flex items-start space-x-3 rounded-md border p-4 hover:bg-muted/50 transition-colors" disabled={indexationSpace < 2}>
                                 <RadioGroupItem value="Volledige indexatie" id="idx-full" disabled={indexationSpace < 2} />
                                 <div className="grid gap-1.5 leading-none">
-                                    <Label htmlFor="idx-full" className="font-semibold cursor-pointer">Volledige indexatie ({indexationSpace.toFixed(2)}%)</Label>
+                                    <Label htmlFor="idx-full" className="font-semibold cursor-pointer">Volledige indexatie ({formatPercentNL(indexationSpace)}%)</Label>
                                     <p className="text-sm text-muted-foreground">We keren alle beschikbare ruimte uit aan de deelnemers om de koopkracht maximaal te ondersteunen.</p>
                                 </div>
                             </div>

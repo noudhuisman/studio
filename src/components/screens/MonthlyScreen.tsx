@@ -84,6 +84,16 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
+// Format helpers for EU style
+const formatPercent = (val: number) => 
+    new Intl.NumberFormat('nl-NL', { 
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2 
+    }).format(val * 100) + '%';
+
+const formatWholeNumber = (val: number) => 
+    new Intl.NumberFormat('nl-NL').format(val);
+
 function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null, round: number): GenerateMonthlyScenarioOutput {
     if (!prevDecision) return scenario;
 
@@ -151,6 +161,10 @@ export default function MonthlyScreen() {
 
     const roundData = useMemo(() => {
         return gameState.monthlyReports.find(r => r.round === currentRound);
+    }, [currentRound, gameState.monthlyReports]);
+
+    const previousRoundData = useMemo(() => {
+        return gameState.monthlyReports.find(r => r.round === currentRound - 1);
     }, [currentRound, gameState.monthlyReports]);
 
     // Scroll to top on every step change or round change
@@ -567,7 +581,7 @@ export default function MonthlyScreen() {
                                         <div key={asset} className="p-3 border rounded-lg bg-muted/10">
                                             <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1">{asset}</span>
                                             <span className={cn("text-lg font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
-                                                {(value * 100).toFixed(2)}%
+                                                {formatPercent(value)}
                                             </span>
                                         </div>
                                     ))}
@@ -586,7 +600,7 @@ export default function MonthlyScreen() {
                                                 </span>
                                             </div>
                                             <p className={cn("text-2xl font-bold", value >= 0 ? "text-primary" : "text-destructive")}>
-                                                {(value * 100).toFixed(2)}%
+                                                {formatPercent(value)}
                                             </p>
                                         </div>
                                     ))}
@@ -609,7 +623,7 @@ export default function MonthlyScreen() {
                                 <div className="flex justify-between items-end">
                                     <span className="text-[10px] font-bold text-muted-foreground uppercase">Gemiddeld Rendement</span>
                                     <span className={cn("text-xl font-bold", averageTotalReturn >= 0 ? "text-primary" : "text-destructive")}>
-                                        {(averageTotalReturn * 100).toFixed(2)}%
+                                        {formatPercent(averageTotalReturn)}
                                     </span>
                                 </div>
                                 <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
@@ -621,13 +635,13 @@ export default function MonthlyScreen() {
                                     <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
                                         <span className="text-primary">Bescherming: {gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50}%</span>
                                     </JargonBuster>
-                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{(totalProtectionReturn * 100).toFixed(2)}%</p>
+                                    <p className={cn("text-2xl font-bold", totalProtectionReturn >= 0 ? "text-primary" : "text-destructive")}>{formatPercent(totalProtectionReturn)}</p>
                                 </div>
                                 <div className="p-4 rounded-xl border-2 border-accent/20 bg-accent/5">
                                     <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
                                         <span className="text-accent-foreground">Overrendement: {100 - (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50)}%</span>
                                     </JargonBuster>
-                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{(totalExcessReturn * 100).toFixed(2)}%</p>
+                                    <p className={cn("text-2xl font-bold", totalExcessReturn >= 0 ? "text-accent-foreground" : "text-destructive")}>{formatPercent(totalExcessReturn)}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -688,16 +702,28 @@ export default function MonthlyScreen() {
                         <CardContent className="pt-6 space-y-4">
                             <div className="space-y-1">
                                 <span className="text-[10px] font-bold text-muted-foreground uppercase">Vermogen</span>
-                                <p className="text-2xl font-bold text-primary">€{scenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                                <p className="text-2xl font-bold text-primary">€{formatWholeNumber(scenario.financialMetrics.totalPensionAssets)}M</p>
                             </div>
                             <div className="space-y-3 pt-2 border-t">
                                 <span className="text-[10px] font-bold text-muted-foreground uppercase">Verwacht Pensioen (Gem.)</span>
-                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => (
-                                    <div key={cohort} className="flex justify-between items-center text-sm">
-                                        <span className="text-muted-foreground">{cohort}</span>
-                                        <span className="font-semibold">€{value.toLocaleString('nl-NL')}</span>
-                                    </div>
-                                ))}
+                                {Object.entries(scenario.financialMetrics.averageExpectedPensionPerCohort).map(([cohort, value]) => {
+                                    const prevValue = previousRoundData?.financialMetrics.averageExpectedPensionPerCohort[cohort as keyof typeof scenario.financialMetrics.averageExpectedPensionPerCohort];
+                                    const change = prevValue ? value - prevValue : null;
+                                    
+                                    return (
+                                        <div key={cohort} className="flex justify-between items-center text-sm">
+                                            <span className="text-muted-foreground">{cohort}</span>
+                                            <div className="flex items-center gap-2">
+                                                {change !== null && change !== 0 && (
+                                                    <span className={cn("text-[10px] font-bold", change >= 0 ? "text-green-600" : "text-destructive")}>
+                                                        {change >= 0 ? '+' : ''}{formatWholeNumber(change)}
+                                                    </span>
+                                                )}
+                                                <span className="font-semibold">€{formatWholeNumber(value)}</span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </CardContent>
                     </Card>

@@ -37,6 +37,15 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
+const formatPercent = (val: number) => 
+    new Intl.NumberFormat('nl-NL', { 
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2 
+    }).format(val * 100) + '%';
+
+const formatWholeNumber = (val: number) => 
+    new Intl.NumberFormat('nl-NL').format(val);
+
 const formSchema = z.object({
   answer: z.any().refine(val => {
     if (typeof val === 'string') return val.length > 0;
@@ -81,7 +90,7 @@ export default function RegulatoryScreen() {
     const current = currentScenario.financialMetrics.totalPensionAssets;
     const previous = previousScenario.financialMetrics.totalPensionAssets;
     if (previous === 0) return 0;
-    return ((current - previous) / previous) * 100;
+    return ((current - previous) / previous);
   }, [currentScenario, previousScenario]);
 
   const averageTotalReturn = useMemo(() => {
@@ -388,10 +397,10 @@ export default function RegulatoryScreen() {
                             <div className="space-y-0 border-l pl-2 border-primary/10">
                                 <div className="flex items-center gap-1 text-[9px] font-bold text-primary uppercase tracking-wider"><Calculator className="h-2 w-2" /> Vermogen</div>
                                 <div className="flex items-center gap-1">
-                                    <p className="text-[11px] font-bold text-primary">€{currentScenario.financialMetrics.totalPensionAssets.toLocaleString('nl-NL')}M</p>
+                                    <p className="text-[11px] font-bold text-primary">€{formatWholeNumber(currentScenario.financialMetrics.totalPensionAssets)}M</p>
                                     {assetChangePercentage !== null && (
                                         <span className={cn("text-[8px] font-bold px-0.5 rounded bg-background/50", assetChangePercentage >= 0 ? "text-green-600" : "text-destructive")}>
-                                            {assetChangePercentage >= 0 ? '↑' : '↓'}{Math.abs(assetChangePercentage).toFixed(1)}%
+                                            {assetChangePercentage >= 0 ? '↑' : '↓'}{formatPercent(Math.abs(assetChangePercentage))}
                                         </span>
                                     )}
                                 </div>
@@ -399,7 +408,7 @@ export default function RegulatoryScreen() {
                             <div className="space-y-0 border-l pl-2 border-primary/10">
                                 <div className="flex items-center gap-1 text-[9px] font-bold text-accent-foreground uppercase tracking-wider"><TrendingUp className="h-2 w-2" /> Rendement</div>
                                 <p className={cn("text-[11px] font-bold", averageTotalReturn >= 0 ? "text-green-600" : "text-destructive")}>
-                                    {(averageTotalReturn * 100).toFixed(2)}%
+                                    {formatPercent(averageTotalReturn)}
                                 </p>
                             </div>
                         </div>
@@ -470,7 +479,7 @@ export default function RegulatoryScreen() {
                                                                                                 className="h-5 text-[9px] px-2 font-bold rounded-full"
                                                                                                 onClick={() => handleCohortToggle(option, cohort)}
                                                                                             >
-                                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2 w-2" />}
+                                                                                                {selectedCohorts.includes(cohort) && <Check className="mr-1 h-2.5 w-2.5" />}
                                                                                                 {cohort}
                                                                                             </Button>
                                                                                         ))}
