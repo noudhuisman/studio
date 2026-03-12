@@ -372,66 +372,71 @@ export default function SetupScreen() {
                         )}
                     />
 
-                    <FormField control={form.control} name="financieleOpzet.ambitieTekst" render={({ field }) => (
-                        <FormItem className="space-y-2">
-                            <FormLabel className="text-sm font-semibold">Wat is in een zin de ambitie van het pensioenfonds voor de deelnemers?</FormLabel>
+                    {/* Pensioenambitie Section */}
+                    <div className="space-y-6 pt-6 border-t">
+                        <JargonBuster term="Pensioenambitie" definition={GLOSSARY.Pensioendoelstelling.definition}>
+                            <h3 className="text-base font-semibold">Pensioenambitie</h3>
+                        </JargonBuster>
+
+                        <FormField control={form.control} name="financieleOpzet.ambitieTekst" render={({ field }) => (
+                            <FormItem className="space-y-2">
+                                <FormLabel className="text-sm font-semibold">Wat is in een zin de ambitie van het pensioenfonds voor de deelnemers?</FormLabel>
+                                <FormControl>
+                                    <Textarea 
+                                        {...field} 
+                                        placeholder="Bijv: Wij streven naar een stabiel en inflatiebestendig pensioen door collectieve risicodeling en duurzaam rendement."
+                                        disabled={isReviewMode}
+                                        className="resize-none h-20"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+
+                        <FormField control={form.control} name="financieleOpzet.pensioenAmbitie" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                            <FormLabel className="text-sm font-semibold">Kies het ambitieniveau</FormLabel>
                             <FormControl>
-                                <Textarea 
-                                    {...field} 
-                                    placeholder="Bijv: Wij streven naar een stabiel en inflatiebestendig pensioen door collectieve risicodeling en duurzaam rendement."
-                                    disabled={isReviewMode}
-                                    className="resize-none h-20"
-                                />
+                                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                    <FormItem className={cn(
+                                        "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                        isReviewMode && "cursor-default opacity-80"
+                                    )}>
+                                        <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
+                                        <div className="space-y-1">
+                                            <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
+                                            <FormDescription>Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
+                                        </div>
+                                    </FormItem>
+                                    <FormItem className={cn(
+                                        "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                        isReviewMode && "cursor-default opacity-80"
+                                    )}>
+                                        <FormControl><RadioGroupItem value="neutraal" /></FormControl>
+                                        <div className="space-y-1">
+                                            <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
+                                            <FormDescription>Balans tussen zekerheid en rendement. Middelweg in risicoprofiel.</FormDescription>
+                                        </div>
+                                    </FormItem>
+                                    <FormItem className={cn(
+                                        "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                        isReviewMode && "cursor-default opacity-80"
+                                    )}>
+                                        <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
+                                        <div className="space-y-1">
+                                            <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
+                                            <FormDescription>Focus op een hoog verwacht pensioen door meer beleggingsrisico te nemen.</FormDescription>
+                                        </div>
+                                    </FormItem>
+                                </RadioGroup>
                             </FormControl>
                             <FormMessage />
-                        </FormItem>
-                    )}/>
-
-                    <FormField control={form.control} name="financieleOpzet.pensioenAmbitie" render={({ field }) => (
-                        <FormItem className="space-y-3">
-                        <JargonBuster term="Pensioenambitie" definition={GLOSSARY.Pensioendoelstelling.definition}>
-                            <FormLabel className="text-base font-semibold">Pensioenambitie</FormLabel>
-                        </JargonBuster>
-                        <FormControl>
-                            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
-                                <FormItem className={cn(
-                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                    isReviewMode && "cursor-default opacity-80"
-                                )}>
-                                    <FormControl><RadioGroupItem value="voorzichtig" /></FormControl>
-                                    <div className="space-y-1">
-                                        <FormLabel className="font-semibold cursor-pointer">Voorzichtig</FormLabel>
-                                        <FormDescription>Hoge mate van zekerheid. Nadeel: Laag verwacht rendement, beperkte kans op een hoger pensioen.</FormDescription>
-                                    </div>
-                                </FormItem>
-                                <FormItem className={cn(
-                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                    isReviewMode && "cursor-default opacity-80"
-                                )}>
-                                    <FormControl><RadioGroupItem value="neutraal" /></FormControl>
-                                    <div className="space-y-1">
-                                        <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
-                                        <FormDescription>Balans tussen zekerheid en rendement. Middelweg in risicoprofiel.</FormDescription>
-                                    </div>
-                                </FormItem>
-                                <FormItem className={cn(
-                                    "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                    isReviewMode && "cursor-default opacity-80"
-                                )}>
-                                    <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
-                                    <div className="space-y-1">
-                                        <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
-                                        <FormDescription>Focus op een hoog verwacht pensioen door meer beleggingsrisico te nemen.</FormDescription>
-                                    </div>
-                                </FormItem>
-                            </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}/>
+                            </FormItem>
+                        )}/>
+                    </div>
 
                     <FormField control={form.control} name="financieleOpzet.langlevenRisico" render={({ field }) => (
-                        <FormItem className="space-y-3">
+                        <FormItem className="space-y-3 pt-6 border-t">
                         <JargonBuster term={GLOSSARY.Langlevenrisico.title} definition={GLOSSARY.Langlevenrisico.definition}>
                             <FormLabel className="text-base font-semibold">Aanpak Langlevenrisico</FormLabel>
                         </JargonBuster>
@@ -463,7 +468,7 @@ export default function SetupScreen() {
                         </FormItem>
                     )}/>
                     <FormField control={form.control} name="financieleOpzet.schommelingen" render={({ field }) => (
-                        <FormItem className="space-y-3">
+                        <FormItem className="space-y-3 pt-6 border-t">
                         <JargonBuster term={GLOSSARY.Schommelingen.title} definition={GLOSSARY.Schommelingen.definition}>
                             <FormLabel className="text-base font-semibold">Aanpak Schommelingen (Uitkeringsfase)</FormLabel>
                         </JargonBuster>
