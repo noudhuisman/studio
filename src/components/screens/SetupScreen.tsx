@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -15,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
-import { AlertCircle, Lightbulb, History, FileText, ArrowRight } from 'lucide-react';
+import { AlertCircle, Lightbulb, History, FileText, ArrowRight, Plus, Minus, Info } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -23,14 +22,16 @@ import { JargonBuster } from '../ui/jargon';
 import { GLOSSARY } from '@/lib/glossary';
 import ConsensusControl from '../ConsensusControl';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Textarea } from '../ui/textarea';
 
 const formSchema = z.object({
   financieleOpzet: z.object({
     regeling: z.enum(['SPR', 'FPR'], { required_error: "Kies een regeling." }),
     premie: z.number({ required_error: "Stel een premiepercentage in."}).min(5, "Premie moet minimaal 5% zijn.").max(30, "Premie mag maximaal 30% zijn."),
-    pensioenDoelstelling: z.enum(['voorzichtig', 'neutraal', 'ambitieus'], { required_error: "Kies een doelstelling." }),
-    langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak for langlevenrisico." }),
-    schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak for schommelingen." }),
+    pensioenAmbitie: z.enum(['voorzichtig', 'neutraal', 'ambitieus'], { required_error: "Kies een ambitie." }),
+    ambitieTekst: z.string().min(10, "Beschrijf uw ambitie in minimaal 10 tekens."),
+    langlevenRisico: z.enum(['collectief', 'individueel'], { required_error: "Kies een aanpak voor langlevenrisico." }),
+    schommelingen: z.enum(['gespreid', 'individueel'], { required_error: "Kies een aanpak voor schommelingen." }),
     beschermingsRendementPercentage: z.number().min(0).max(100),
   }),
   risicoBeleid: z.object({
@@ -45,8 +46,58 @@ const formSchema = z.object({
   }),
 });
 
+interface ControlSliderProps {
+    value: number;
+    onChange: (val: number) => void;
+    min: number;
+    max: number;
+    step?: number;
+    disabled?: boolean;
+    suffix?: string;
+}
+
+function ControlSlider({ value, onChange, min, max, step = 1, disabled, suffix = "" }: ControlSliderProps) {
+    return (
+        <div className="flex items-center gap-4">
+            <Button 
+                type="button" 
+                variant="outline" 
+                size="icon" 
+                className="h-8 w-8 shrink-0" 
+                onClick={() => onChange(Math.max(min, value - step))}
+                disabled={disabled || value <= min}
+            >
+                <Minus className="h-4 w-4" />
+            </Button>
+            <div className="flex-1 space-y-2">
+                <Slider
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={[value]}
+                    onValueChange={(vals) => onChange(vals[0])}
+                    disabled={disabled}
+                />
+            </div>
+            <Button 
+                type="button" 
+                variant="outline" 
+                size="icon" 
+                className="h-8 w-8 shrink-0" 
+                onClick={() => onChange(Math.min(max, value + step))}
+                disabled={disabled || value >= max}
+            >
+                <Plus className="h-4 w-4" />
+            </Button>
+            <div className="w-12 text-right font-mono font-bold text-sm">
+                {value}{suffix}
+            </div>
+        </div>
+    );
+}
+
 export default function SetupScreen() {
-  const { gameState, setFundSettings, updatePendingDecision, setViewingRound } = useGame();
+  const { gameState, setFundSettings, updatePendingDecision } = useGame();
   const [initialReport, setInitialReport] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,18 +115,17 @@ export default function SetupScreen() {
       financieleOpzet: {
         premie: 18,
         beschermingsRendementPercentage: 50,
+        ambitieTekst: "",
       }
     }
   });
 
-  // Ensure page is at the top when switching from intro to setup
   useEffect(() => {
     if (!showIntro) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [showIntro]);
 
-  // Sync from Global state (Review Mode uses fundSettings, Active Mode uses pendingDecision)
   useEffect(() => {
     const sourceData = isReviewMode ? gameState.fundSettings : gameState.pendingDecision;
     if (sourceData) {
@@ -90,7 +140,6 @@ export default function SetupScreen() {
     }
   }, [gameState.pendingDecision, gameState.fundSettings, isReviewMode, form]);
 
-  // Sync to server only in Active Mode
   useEffect(() => {
     if (isReviewMode) return;
     const subscription = form.watch((value) => {
@@ -128,7 +177,8 @@ export default function SetupScreen() {
       financieleOpzet: {
         regeling: 'SPR' as const,
         premie: 18,
-        pensioenDoelstelling: 'neutraal' as const,
+        pensioenAmbitie: 'neutraal' as const,
+        ambitieTekst: "Een stabiel en koopkrachtig pensioen door een evenwichtige verdeling van rendement en bescherming.",
         langlevenRisico: 'collectief' as const,
         schommelingen: 'gespreid' as const,
         beschermingsRendementPercentage: 60,
@@ -151,7 +201,7 @@ export default function SetupScreen() {
     
     toast({
       title: "Voorstel geladen",
-      description: "Een gebalanceerd voorstel is for u ingevuld. U kunt dit nog naar wens aanpassen."
+      description: "Een gebalanceerd voorstel is voor u ingevuld."
     });
   };
 
@@ -231,7 +281,7 @@ export default function SetupScreen() {
                 <Card>
                     <CardHeader>
                     <CardTitle className="text-lg font-semibold">Financiële Opzet</CardTitle>
-                    <CardDescription>Maak hier de fundamentele keuzes for de financiële structuur van het fonds.</CardDescription>
+                    <CardDescription>Maak hier de fundamentele keuzes voor de financiële structuur van het fonds.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-8">
                     <FormField control={form.control} name="financieleOpzet.regeling" render={({ field }) => (
@@ -250,7 +300,7 @@ export default function SetupScreen() {
                                     </FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Solidaire Premieregeling (SPR)</FormLabel>
-                                        <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt for meer stabiliteit. Nadeel: Minder individuele keuzevrijheid for de deelnemer.</FormDescription>
+                                        <FormDescription>Voordeel: Risico's (zoals beleggings- en langlevenrisico) worden collectief gedeeld. Dit zorgt voor meer stabiliteit. Nadeel: Minder individuele keuzevrijheid voor de deelnemer.</FormDescription>
                                     </div>
                             </FormItem>
                             <FormItem className={cn(
@@ -262,7 +312,7 @@ export default function SetupScreen() {
                                     </FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Flexibele Premieregeling (FPR)</FormLabel>
-                                        <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen in het pensioen resultaat.</FormDescription>
+                                        <FormDescription>Voordeel: Deelnemers hebben meer eigen keuzes, bv. over beleggingsprofiel. Nadeel: Deelnemers dragen meer individueel risico, wat kan leiden tot grotere schommelingen.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>
@@ -275,20 +325,19 @@ export default function SetupScreen() {
                         name="financieleOpzet.premie"
                         render={({ field }) => (
                         <FormItem className="space-y-3">
-                            <FormLabel className="text-base font-semibold">Premiepercentage ({field.value || '...'}%)</FormLabel>
+                            <FormLabel className="text-base font-semibold">Premiepercentage</FormLabel>
                             <FormControl>
-                            <Slider
-                                min={5}
-                                max={30}
-                                step={1}
-                                value={field.value !== undefined ? [field.value] : [18]}
-                                onValueChange={(value) => field.onChange(value[0])}
-                                className={cn(field.value === undefined && "opacity-50")}
-                                disabled={isReviewMode}
-                            />
+                                <ControlSlider 
+                                    min={5} 
+                                    max={30} 
+                                    value={field.value || 18} 
+                                    onChange={field.onChange} 
+                                    suffix="%" 
+                                    disabled={isReviewMode} 
+                                />
                             </FormControl>
                             <FormDescription>
-                            Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten for werkgever en werknemer.
+                            Kies het premiepercentage van de pensioengrondslag. Voordeel van hoog: snellere vermogensopbouw. Nadeel: hogere lasten voor werkgever en werknemer.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -300,39 +349,32 @@ export default function SetupScreen() {
                         name="financieleOpzet.beschermingsRendementPercentage"
                         render={({ field }) => (
                         <FormItem className="space-y-3">
-                            <JargonBuster term={GLOSSARY.Rendementverdeling.title} definition={GLOSSARY.Rendementverdeling.definition}>
-                            <FormLabel className="text-base font-semibold">Verdeling Totaalrendement</FormLabel>
+                            <JargonBuster term="Doelstelling Renteafdekking" definition="Bepaalt welk deel van het rendement gereserveerd wordt om de pensioenuitkering te beschermen tegen schommelingen in de marktrente. Het overrendement is het positieve verschil tussen het werkelijke rendement en wat nodig is voor deze bescherming.">
+                                <FormLabel className="text-base font-semibold">Doelstelling Renteafdekking (%)</FormLabel>
                             </JargonBuster>
-                            <div className="flex items-center justify-between text-xs font-semibold mb-1">
-                                <JargonBuster term={GLOSSARY.Beschermingsrendement.title} definition={GLOSSARY.Beschermingsrendement.definition}>
-                                    <span className="text-primary">Bescherming: {field.value}%</span>
-                                </JargonBuster>
-                                <JargonBuster term={GLOSSARY.Overrendement.title} definition={GLOSSARY.Overrendement.definition}>
-                                    <span className="text-accent-foreground">Overrendement: {100 - (field.value || 0)}%</span>
-                                </JargonBuster>
-                            </div>
                             <FormControl>
-                            <Slider
-                                min={0}
-                                max={100}
-                                step={5}
-                                value={[field.value || 50]}
-                                onValueChange={(value) => field.onChange(value[0])}
-                                disabled={isReviewMode}
-                            />
+                                <ControlSlider 
+                                    min={0} 
+                                    max={100} 
+                                    step={5}
+                                    value={field.value || 50} 
+                                    onChange={field.onChange} 
+                                    suffix="%" 
+                                    disabled={isReviewMode} 
+                                />
                             </FormControl>
                             <FormDescription>
-                            Bepaal hoeveel van het rendement wordt gebruikt for bescherming van de uitkering (stabiliteit) versus overrendement (potentieel for indexatie).
+                            Bepaal hoeveel % van de verplichtingen beschermd moet worden tegen renteschommelingen. Een hogere afdekking biedt meer stabiliteit, maar beperkt het potentieel voor overrendement.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
                         )}
                     />
 
-                    <FormField control={form.control} name="financieleOpzet.pensioenDoelstelling" render={({ field }) => (
+                    <FormField control={form.control} name="financieleOpzet.pensioenAmbitie" render={({ field }) => (
                         <FormItem className="space-y-3">
-                        <JargonBuster term={GLOSSARY.Pensioendoelstelling.title} definition={GLOSSARY.Pensioendoelstelling.definition}>
-                            <FormLabel className="text-base font-semibold">Pensioendoelstelling</FormLabel>
+                        <JargonBuster term="Pensioenambitie" definition={GLOSSARY.Pensioendoelstelling.definition}>
+                            <FormLabel className="text-base font-semibold">Pensioenambitie</FormLabel>
                         </JargonBuster>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
@@ -353,7 +395,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="neutraal" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Neutraal</FormLabel>
-                                        <FormDescription>Balans tussen zekerheid en rendement. Nadeel: Geen maximale zekerheid, maar ook geen maximaal rendementspotentieel.</FormDescription>
+                                        <FormDescription>Balans tussen zekerheid en rendement. Middelweg in risicoprofiel.</FormDescription>
                                     </div>
                                 </FormItem>
                                 <FormItem className={cn(
@@ -363,7 +405,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="ambitieus" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Ambitieus</FormLabel>
-                                        <FormDescription>Voordeel: Hoger verwacht pensioen door meer beleggingsrisico. Nadeel: Minder zekerheid en grotere kans op schommelingen.</FormDescription>
+                                        <FormDescription>Focus op een hoog verwacht pensioen door meer beleggingsrisico te nemen.</FormDescription>
                                     </div>
                                 </FormItem>
                             </RadioGroup>
@@ -371,6 +413,22 @@ export default function SetupScreen() {
                         <FormMessage />
                         </FormItem>
                     )}/>
+
+                    <FormField control={form.control} name="financieleOpzet.ambitieTekst" render={({ field }) => (
+                        <FormItem className="space-y-2">
+                            <FormLabel className="text-sm font-semibold">Wat is in een zin de ambitie van het pensioenfonds voor de deelnemers?</FormLabel>
+                            <FormControl>
+                                <Textarea 
+                                    {...field} 
+                                    placeholder="Bijv: Wij streven naar een stabiel en inflatiebestendig pensioen door collectieve risicodeling en duurzaam rendement."
+                                    disabled={isReviewMode}
+                                    className="resize-none h-20"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}/>
+
                     <FormField control={form.control} name="financieleOpzet.langlevenRisico" render={({ field }) => (
                         <FormItem className="space-y-3">
                         <JargonBuster term={GLOSSARY.Langlevenrisico.title} definition={GLOSSARY.Langlevenrisico.definition}>
@@ -385,7 +443,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                        <FormDescription>Voordeel: Bescherming for alle deelnemers; niemand heeft 'pech' bij een lang leven. Zorgt for solidariteit en voorspelbaarheid. Nadeel: Individuen die korter leven, dragen bij aan de uitkering van langlevenden.</FormDescription>
+                                        <FormDescription>Het delen van het langlevenrisico via de <strong>solidariteitsreserve</strong> en daarmee het collectief. Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven.</FormDescription>
                                     </div>
                             </FormItem>
                             <FormItem className={cn(
@@ -395,7 +453,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Deelnemers die korter leven 'subsidiëren' others niet. Nadeel: Uitkering kan lager worden als de levensverwachting stijgt; het risico ligt volledig bij de individu.</FormDescription>
+                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Nadeel: Het risico op een tekort bij een langer leven ligt volledig bij het individu.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>
@@ -417,7 +475,11 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="gespreid" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
-                                        <FormDescription>Voordeel: Zorgt for een veel stabielere en voorspelbare pensioenuitkering. Beschermt tegen plotselinge marktdalingen. Nadeel: Meevallers worden ook uitgesmeerd; de uitkering stijgt minder snel bij een plotselinge marktstijging.</FormDescription>
+                                        <FormDescription>Zorgt voor een stabielere uitkering. 
+                                            <span className="block mt-1 text-destructive font-semibold text-[10px] flex items-center gap-1 uppercase">
+                                                <Info className="h-3 w-3" /> Attentie AFM: Risico op een te rooskleurig beeld voor de deelnemer.
+                                            </span>
+                                        </FormDescription>
                                     </div>
                             </FormItem>
                             <FormItem className={cn(
@@ -427,7 +489,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Direct Verwerken</FormLabel>
-                                        <FormDescription>Voordeel: U profiteert direct en volledig van beleggingsmeevallers via een hogere uitkering. Nadeel: U voelt ook direct de pijn van tegenvallers; de uitkering kan fors dalen.</FormDescription>
+                                        <FormDescription>Profiteer direct volledig van meevallers, maar voel ook direct de pijn van tegenvallers.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>
@@ -471,7 +533,6 @@ export default function SetupScreen() {
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
                                     </RadioGroup>
-                                    <FormDescription>Een hoger risico kan op lange termijn meer rendement opleveren, maar kent ook grotere schommelingen.</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}/>
@@ -485,7 +546,6 @@ export default function SetupScreen() {
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
                                     </RadioGroup>
-                                    <FormDescription>Een gebalanceerde aanpak tussen groei en het beschermen van het opgebouwde vermogen.</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}/>
@@ -499,7 +559,6 @@ export default function SetupScreen() {
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Offensief</FormLabel></FormItem>
                                         <FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="zeer offensief" /></FormControl><FormLabel className="font-normal cursor-pointer">Zeer Offensief</FormLabel></FormItem>
                                     </RadioGroup>
-                                    <FormDescription>Prioriteit ligt bij het behouden van vermogen en het zekerstellen van een stabiele uitkering.</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}/>
@@ -567,7 +626,7 @@ export default function SetupScreen() {
                                             <FormControl><RadioGroupItem value="weinig" /></FormControl>
                                             <div className="space-y-1">
                                                 <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
-                                                <FormDescription>Reactief, basisinformatie op website/portaal.</FormDescription>
+                                                <FormDescription>Basisoverzicht op portaal.</FormDescription>
                                             </div>
                                         </FormItem>
                                         <FormItem className={cn(
@@ -577,7 +636,7 @@ export default function SetupScreen() {
                                             <FormControl><RadioGroupItem value="basis" /></FormControl>
                                             <div className="space-y-1">
                                                 <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
-                                                <FormDescription>Enkele standaard rekentools en keuzehulpen.</FormDescription>
+                                                <FormDescription>Standaard rekentools en keuzehulpen.</FormDescription>
                                             </div>
                                         </FormItem>
                                         <FormItem className={cn(
@@ -587,45 +646,7 @@ export default function SetupScreen() {
                                             <FormControl><RadioGroupItem value="veel" /></FormControl>
                                             <div className="space-y-1">
                                                 <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
-                                                <FormDescription>Proactieve begeleiding, workshops en webinars.</FormDescription>
-                                            </div>
-                                        </FormItem>
-                                    </RadioGroup>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                            <FormField control={form.control} name="communicatieBeleid.personalisatie" render={({ field }) => (
-                            <FormItem className="space-y-3">
-                                    <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
-                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
-                                        <FormItem className={cn(
-                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                            isReviewMode && "cursor-default opacity-80"
-                                        )}>
-                                            <FormControl><RadioGroupItem value="weinig" /></FormControl>
-                                            <div className="space-y-1">
-                                                <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
-                                                <FormDescription>Segmentatie op leeftijdscategorie.</FormDescription>
-                                            </div>
-                                        </FormItem>
-                                        <FormItem className={cn(
-                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                            isReviewMode && "cursor-default opacity-80"
-                                        )}>
-                                            <FormControl><RadioGroupItem value="basis" /></FormControl>
-                                            <div className="space-y-1">
-                                                <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
-                                                <FormDescription>Informatie afgestemd op risicoprofiel en vermogen.</FormDescription>
-                                            </div>
-                                        </FormItem>
-                                        <FormItem className={cn(
-                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
-                                            isReviewMode && "cursor-default opacity-80"
-                                        )}>
-                                            <FormControl><RadioGroupItem value="veel" /></FormControl>
-                                            <div className="space-y-1">
-                                                <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
-                                                <FormDescription>Communicatie gebaseerd op portaalgedrag.</FormDescription>
+                                                <FormDescription>Proactieve workshops en webinars.</FormDescription>
                                             </div>
                                         </FormItem>
                                     </RadioGroup>

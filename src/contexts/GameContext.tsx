@@ -409,7 +409,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const setupEvent: TimelineEvent = {
         round: 1,
         title: "Inrichting Pensioenfonds",
-        description: `Het bestuur heeft de fundamenten gelegd. Regeling: ${settings.financieleOpzet.regeling}, Doelstelling: ${settings.financieleOpzet.pensioenDoelstelling}, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%.`,
+        description: `Het bestuur heeft de fundamenten gelegd. Regeling: ${settings.financieleOpzet.regeling}, Ambitie: ${settings.financieleOpzet.pensioenAmbitie}, Renteafdekking: ${settings.financieleOpzet.beschermingsRendementPercentage}%. Ambitie: "${settings.financieleOpzet.ambitieTekst}"`,
         type: 'decision'
     };
 

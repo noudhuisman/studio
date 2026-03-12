@@ -5,7 +5,8 @@ import { User } from "firebase/auth";
 export type FinancieleOpzet = {
   regeling: 'SPR' | 'FPR';
   premie: number;
-  pensioenDoelstelling: 'voorzichtig' | 'neutraal' | 'ambitieus';
+  pensioenAmbitie: 'voorzichtig' | 'neutraal' | 'ambitieus';
+  ambitieTekst: string;
   langlevenRisico: 'collectief' | 'individueel';
   schommelingen: 'gespreid' | 'individueel';
   beschermingsRendementPercentage: number;
