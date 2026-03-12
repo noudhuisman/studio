@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
@@ -10,6 +9,20 @@ import { useFirestore, useUser, useAuth } from '@/firebase';
 import { doc, onSnapshot, updateDoc, serverTimestamp, arrayUnion, deleteField } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+
+// Helper to remove undefined values from objects before Firestore updates
+const sanitizeData = (data: any): any => {
+  if (Array.isArray(data)) {
+    return data.map(v => (v && typeof v === 'object') ? sanitizeData(v) : v).filter(v => v !== undefined);
+  } else if (data && typeof data === 'object') {
+    return Object.fromEntries(
+      Object.entries(data)
+        .filter(([_, v]) => v !== undefined)
+        .map(([k, v]) => [k, v && typeof v === 'object' ? sanitizeData(v) : v])
+    );
+  }
+  return data;
+};
 
 interface GameContextType {
   gameState: GameState;
@@ -274,18 +287,20 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     
     const currentStr = JSON.stringify(gameState.pendingDecision);
-    const newStr = JSON.stringify(decision);
+    const sanitized = sanitizeData(decision);
+    const newStr = JSON.stringify(sanitized);
+    
     if (currentStr === newStr) return;
 
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
-        pendingDecision: decision,
+        pendingDecision: sanitized,
         approvals: {} 
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
         operation: 'update',
-        requestResourceData: { pendingDecision: decision, approvals: {} }
+        requestResourceData: { pendingDecision: sanitized, approvals: {} }
       }));
     });
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingDecision]);
@@ -294,18 +309,20 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     
     const currentStr = JSON.stringify(gameState.pendingMonthlyDecision);
-    const newStr = JSON.stringify(decision);
+    const sanitized = sanitizeData(decision);
+    const newStr = JSON.stringify(sanitized);
+    
     if (currentStr === newStr) return;
 
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     updateDoc(sessionRef, {
-        pendingMonthlyDecision: decision,
+        pendingMonthlyDecision: sanitized,
         approvals: {} 
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
         operation: 'update',
-        requestResourceData: { pendingMonthlyDecision: decision, approvals: {} }
+        requestResourceData: { pendingMonthlyDecision: sanitized, approvals: {} }
       }));
     });
   }, [db, gameState.teamId, gameState.gameSessionId, gameState.pendingMonthlyDecision]);

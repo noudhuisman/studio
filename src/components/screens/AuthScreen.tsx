@@ -1,24 +1,26 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signInAnonymously } from 'firebase/auth';
+import { initiatePasswordReset } from '@/firebase/non-blocking-login';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CookieLogo } from '@/components/CookieLogo';
-import { Wrench, UserRound, Trophy, Info } from 'lucide-react';
+import { Wrench, UserRound, Trophy, Info, ArrowLeft, Mail } from 'lucide-react';
 import Link from 'next/link';
+
+type AuthMode = 'login' | 'register' | 'forgot-password';
 
 export default function AuthScreen() {
   const { setUser } = useGame();
   const auth = useAuth();
   const { toast } = useToast();
-  const [isLogin, setIsLogin] = useState(true);
+  const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -34,18 +36,25 @@ export default function AuthScreen() {
     setIsLoading(true);
 
     try {
-      if (isLogin) {
+      if (mode === 'login') {
         const result = await signInWithEmailAndPassword(auth, email, password);
         setUser(result.user);
-      } else {
+      } else if (mode === 'register') {
         const result = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(result.user, { displayName });
         setUser(result.user);
+      } else if (mode === 'forgot-password') {
+        await initiatePasswordReset(auth, email);
+        toast({
+          title: "E-mail verstuurd",
+          description: "Controleer uw inbox voor instructies om uw wachtwoord te herstellen.",
+        });
+        setMode('login');
       }
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Authenticatie Fout",
+        title: mode === 'forgot-password' ? "Herstel mislukt" : "Authenticatie Fout",
         description: error.message,
       });
     } finally {
@@ -82,15 +91,19 @@ export default function AuthScreen() {
             <CookieLogo className="h-16 w-16" />
           </div>
           <CardTitle className="text-2xl font-bold">
-            {isLogin ? 'Inloggen bij Pensioenfonds Sim' : 'Nieuw account aanmaken'}
+            {mode === 'login' ? 'Inloggen bij Pensioenfonds Sim' : 
+             mode === 'register' ? 'Nieuw account aanmaken' : 
+             'Wachtwoord vergeten?'}
           </CardTitle>
           <CardDescription>
-            {isLogin ? 'Log in om je team te beheren en te spelen.' : 'Maak een account aan om te starten.'}
+            {mode === 'login' ? 'Log in om je team te beheren en te spelen.' : 
+             mode === 'register' ? 'Maak een account aan om te starten.' : 
+             'Vul uw e-mailadres in om uw wachtwoord te herstellen.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleAuth} className="space-y-4">
-            {!isLogin && (
+            {mode === 'register' && (
               <div className="space-y-1">
                 <Label htmlFor="displayName">Naam</Label>
                 <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
@@ -100,34 +113,61 @@ export default function AuthScreen() {
               <Label htmlFor="email">E-mailadres</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="password">Wachtwoord</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </div>
+            {mode !== 'forgot-password' && (
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <Label htmlFor="password">Wachtwoord</Label>
+                  {mode === 'login' && (
+                    <Button 
+                      type="button" 
+                      variant="link" 
+                      className="px-0 h-auto text-[10px] text-muted-foreground"
+                      onClick={() => setMode('forgot-password')}
+                    >
+                      Wachtwoord vergeten?
+                    </Button>
+                  )}
+                </div>
+                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </div>
+            )}
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Bezig...' : isLogin ? 'Inloggen' : 'Registreren'}
+              {isLoading ? 'Bezig...' : 
+               mode === 'login' ? 'Inloggen' : 
+               mode === 'register' ? 'Registreren' : 
+               'Wachtwoord herstelinstructies sturen'}
             </Button>
           </form>
           
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Of</span>
-            </div>
-          </div>
+          {mode !== 'forgot-password' ? (
+            <>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">Of</span>
+                </div>
+              </div>
 
-          <Button variant="outline" className="w-full" onClick={handleGuestSignIn} disabled={isLoading}>
-            <UserRound className="mr-2 h-4 w-4" />
-            Speel als Gast (Anoniem)
-          </Button>
+              <Button variant="outline" className="w-full" onClick={handleGuestSignIn} disabled={isLoading}>
+                <UserRound className="mr-2 h-4 w-4" />
+                Speel als Gast (Anoniem)
+              </Button>
 
-          <div className="text-center">
-            <Button variant="link" onClick={() => setIsLogin(!isLogin)} className="text-xs">
-              {isLogin ? 'Nog geen account? Registreer hier' : 'Al een account? Log hier in'}
-            </Button>
-          </div>
+              <div className="text-center">
+                <Button variant="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="text-xs">
+                  {mode === 'login' ? 'Nog geen account? Registreer hier' : 'Al een account? Log hier in'}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="text-center">
+              <Button variant="ghost" onClick={() => setMode('login')} className="text-xs">
+                <ArrowLeft className="mr-2 h-3 w-3" /> Terug naar inloggen
+              </Button>
+            </div>
+          )}
 
           <div className="pt-6 border-t mt-2 flex flex-wrap justify-center gap-1">
             <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[10px] text-muted-foreground hover:text-foreground">
