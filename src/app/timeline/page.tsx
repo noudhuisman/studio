@@ -5,7 +5,7 @@ import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle, History } from 'lucide-react';
+import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle, History, Expand } from 'lucide-react';
 import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -77,55 +77,58 @@ export default function TimelinePage() {
         if (item.type === 'round') {
             return (
                 <Card 
-                    className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full"
+                    className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full overflow-hidden"
                     onClick={() => handleItemClick(item)}
                 >
-                    <CardHeader className="pb-3 border-b bg-muted/10">
+                    <CardHeader className="pb-3 border-b bg-muted/10 shrink-0">
                         <div className="flex items-center justify-between">
-                            <Badge variant="outline" className="font-bold">Ronde {item.round}</Badge>
+                            <Badge variant="outline" className="font-bold text-[10px]">Ronde {item.round}</Badge>
                             {item.totalScore !== 0 && (
                                 <Badge className={cn(
-                                    "font-mono",
+                                    "font-mono text-[10px]",
                                     item.totalScore > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
                                 )}>
                                     {item.totalScore > 0 ? '+' : ''}{item.totalScore} ptn
                                 </Badge>
                             )}
                         </div>
-                        <CardTitle className="text-base pt-2 line-clamp-2">{item.title}</CardTitle>
+                        <CardTitle className="text-sm pt-2 line-clamp-2 leading-tight font-bold">{item.title}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pt-4 space-y-4 flex-1">
+                    <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
                         {item.report && (
                             <div className="space-y-1">
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                                <div className="flex items-center gap-1.5 text-[9px] font-black text-muted-foreground uppercase tracking-widest">
                                     <TrendingUp className="h-3 w-3" /> Situatie
                                 </div>
-                                <p className="text-xs text-muted-foreground line-clamp-2 italic">{item.report.description}</p>
+                                <p className="text-[11px] leading-relaxed text-muted-foreground italic">{item.report.description}</p>
                             </div>
                         )}
 
                         {item.decision && (
                             <div className="space-y-2">
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
+                                <div className="flex items-center gap-1.5 text-[9px] font-black text-muted-foreground uppercase tracking-widest">
                                     <Hand className="h-3 w-3" /> Besluit Bestuur
                                 </div>
-                                <div className="p-2 rounded bg-primary/5 border-l-2 border-primary relative">
+                                <div className="p-3 rounded-lg bg-primary/5 border-l-2 border-primary relative">
                                     <Quote className="absolute -top-1 -left-1 h-3 w-3 text-primary/20" />
-                                    <p className="text-xs font-medium leading-relaxed italic line-clamp-3">"{item.decision.description}"</p>
+                                    <p className="text-[11px] font-semibold leading-relaxed italic text-foreground/90">"{item.decision.description}"</p>
                                 </div>
                             </div>
                         )}
 
                         {item.evaluations.length > 0 && (
                             <div className="space-y-2 pt-2 border-t">
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                                    <Star className="h-3 w-3 text-amber-500" /> Feedback
+                                <div className="flex items-center gap-1.5 text-[9px] font-black text-muted-foreground uppercase tracking-widest">
+                                    <Star className="h-3 w-3 text-amber-500" /> Toezicht Feedback
                                 </div>
-                                {item.evaluations.map((ev: any, i: number) => (
-                                    <div key={i} className="text-[10px] leading-tight">
-                                        <span className="font-bold text-foreground">{ev.regulator}:</span> {ev.description}
-                                    </div>
-                                ))}
+                                <div className="space-y-2">
+                                    {item.evaluations.map((ev: any, i: number) => (
+                                        <div key={i} className="text-[10px] leading-relaxed p-2 rounded bg-muted/20 border border-muted/30">
+                                            <span className="font-bold text-foreground block mb-0.5">{ev.regulator}</span>
+                                            <span className="text-muted-foreground">{ev.description}</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         )}
                     </CardContent>
@@ -135,43 +138,43 @@ export default function TimelinePage() {
 
         return (
             <Card 
-                className="w-full md:w-96 shrink-0 cursor-pointer transition-all border-destructive/30 hover:border-destructive shadow-sm flex flex-col h-full bg-destructive/5"
+                className="w-full md:w-96 shrink-0 cursor-pointer transition-all border-destructive/30 hover:border-destructive shadow-sm flex flex-col h-full bg-destructive/5 overflow-hidden"
                 onClick={() => handleItemClick(item)}
             >
-                <CardHeader className="pb-3 border-b bg-destructive/10">
+                <CardHeader className="pb-3 border-b bg-destructive/10 shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Badge variant="destructive" className="font-bold">Interventie</Badge>
-                            <span className="text-[10px] font-bold text-destructive/70">RONDE {item.round}</span>
+                            <Badge variant="destructive" className="font-bold text-[10px]">Interventie</Badge>
+                            <span className="text-[9px] font-black text-destructive/70 uppercase">RONDE {item.round}</span>
                         </div>
                         {item.score !== undefined && (
                             <Badge className={cn(
-                                "font-mono",
+                                "font-mono text-[10px]",
                                 item.score === 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
                             )}>
                                 {item.score > 0 ? '+' : ''}{item.score} ptn
                             </Badge>
                         )}
                     </div>
-                    <CardTitle className="text-base pt-2 text-destructive flex items-center gap-2">
+                    <CardTitle className="text-sm pt-2 text-destructive flex items-center gap-2 font-bold">
                         <Landmark className="h-4 w-4" /> {item.regulator}
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-4 space-y-4 flex-1">
+                <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
                     <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-destructive uppercase">
+                        <div className="flex items-center gap-1.5 text-[9px] font-black text-destructive uppercase tracking-widest">
                             <ShieldCheck className="h-3 w-3" /> Beoordeling Toezicht
                         </div>
-                        <div className="p-3 rounded-md bg-white/50 border border-destructive/20 text-xs leading-relaxed italic">
+                        <div className="p-3 rounded-lg bg-white/60 border border-destructive/20 text-[11px] leading-relaxed italic text-destructive/90 font-medium shadow-inner">
                             "{item.description}"
                         </div>
                     </div>
                     {item.approvers && item.approvers.length > 0 && (
-                        <div className="space-y-1">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase">Akkoord door:</span>
-                            <div className="flex flex-wrap gap-1">
+                        <div className="space-y-2 pt-2 border-t border-destructive/10">
+                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Akkoord door:</span>
+                            <div className="flex flex-wrap gap-1.5">
                                 {item.approvers.map((name: string, i: number) => (
-                                    <Badge key={i} variant="outline" className="text-[8px] h-4 px-1.5 py-0 bg-white/50">{name}</Badge>
+                                    <Badge key={i} variant="outline" className="text-[9px] px-2 py-0 bg-white/50 border-destructive/20 text-destructive/80">{name}</Badge>
                                 ))}
                             </div>
                         </div>
@@ -183,36 +186,52 @@ export default function TimelinePage() {
 
     return (
         <div className="flex flex-col h-screen bg-muted/30 text-foreground overflow-hidden">
-            <header className="flex items-center justify-between p-4 border-b shrink-0 bg-background">
+            <header className="flex items-center justify-between p-4 border-b shrink-0 bg-background shadow-sm z-10">
                 <div className="space-y-0.5">
-                    <h1 className="text-xl font-semibold">Tijdlijn Bestuur</h1>
-                    <p className="text-xs text-muted-foreground">Overzicht van alle rondes en toezichthouder-interventies.</p>
+                    <h1 className="text-xl font-black tracking-tight">Tijdlijn Bestuur</h1>
+                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">Alle besluiten en interventies op een rij</p>
                 </div>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" size="sm" className="font-bold border-2">
                     <Link href="/">
-                        <ArrowLeft className="mr-2" />
-                        Terug
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Terug naar Spel
                     </Link>
                 </Button>
             </header>
 
             <main className="flex-1 flex items-center min-h-0 bg-muted/10 relative">
-                <ScrollArea className="w-full h-full pb-10">
-                    <div className="flex items-stretch gap-6 p-8 h-[calc(100vh-12rem)]">
+                <ScrollArea className="w-full h-full pb-12">
+                    <div className="flex items-stretch gap-8 p-8 h-[calc(100vh-10rem)] min-h-[500px]">
                         {timelineItems.map((item, index) => (
                             <div key={item.id} className="relative flex">
                                 {renderCard(item)}
                                 {index < timelineItems.length - 1 && (
-                                    <div className="absolute -right-6 top-1/2 -translate-y-1/2 w-6 flex items-center justify-center">
-                                        <div className="h-0.5 w-full bg-border"></div>
+                                    <div className="absolute -right-8 top-1/2 -translate-y-1/2 w-8 flex items-center justify-center">
+                                        <div className="h-0.5 w-full bg-border border-t-2 border-dashed border-muted-foreground/30"></div>
                                     </div>
                                 )}
                             </div>
                         ))}
                     </div>
-                    <ScrollBar orientation="horizontal" className="h-3.5 bg-muted-foreground/60 hover:bg-muted-foreground/80 transition-colors" />
+                    <ScrollBar orientation="horizontal" className="h-4 bg-muted-foreground/20 hover:bg-muted-foreground/40 transition-colors border-t border-muted-foreground/10" />
                 </ScrollArea>
             </main>
+            
+            <style jsx global>{`
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 4px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background: rgba(0,0,0,0.1);
+                    border-radius: 10px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                    background: rgba(0,0,0,0.2);
+                }
+            `}</style>
         </div>
     );
 }
