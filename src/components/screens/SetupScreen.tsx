@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -220,7 +221,7 @@ export default function SetupScreen() {
   if (showIntro && !isReviewMode) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
-            <div className="flex flex-col items-center py-2 md:py-6">
+            <div className="flex flex-col items-center py-4 md:py-6">
                 <Card className="w-full max-w-2xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
                     <CardHeader className="bg-primary/5 py-4 border-b text-center">
                         <div className="flex justify-center mb-2">
@@ -371,6 +372,21 @@ export default function SetupScreen() {
                         )}
                     />
 
+                    <FormField control={form.control} name="financieleOpzet.ambitieTekst" render={({ field }) => (
+                        <FormItem className="space-y-2">
+                            <FormLabel className="text-sm font-semibold">Wat is in een zin de ambitie van het pensioenfonds voor de deelnemers?</FormLabel>
+                            <FormControl>
+                                <Textarea 
+                                    {...field} 
+                                    placeholder="Bijv: Wij streven naar een stabiel en inflatiebestendig pensioen door collectieve risicodeling en duurzaam rendement."
+                                    disabled={isReviewMode}
+                                    className="resize-none h-20"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}/>
+
                     <FormField control={form.control} name="financieleOpzet.pensioenAmbitie" render={({ field }) => (
                         <FormItem className="space-y-3">
                         <JargonBuster term="Pensioenambitie" definition={GLOSSARY.Pensioendoelstelling.definition}>
@@ -411,21 +427,6 @@ export default function SetupScreen() {
                             </RadioGroup>
                         </FormControl>
                         <FormMessage />
-                        </FormItem>
-                    )}/>
-
-                    <FormField control={form.control} name="financieleOpzet.ambitieTekst" render={({ field }) => (
-                        <FormItem className="space-y-2">
-                            <FormLabel className="text-sm font-semibold">Wat is in een zin de ambitie van het pensioenfonds voor de deelnemers?</FormLabel>
-                            <FormControl>
-                                <Textarea 
-                                    {...field} 
-                                    placeholder="Bijv: Wij streven naar een stabiel en inflatiebestendig pensioen door collectieve risicodeling en duurzaam rendement."
-                                    disabled={isReviewMode}
-                                    className="resize-none h-20"
-                                />
-                            </FormControl>
-                            <FormMessage />
                         </FormItem>
                     )}/>
 
