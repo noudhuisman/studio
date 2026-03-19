@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Loader } from '../ui/loader';
 import { MarkdownReport } from '../MarkdownReport';
-import { AlertCircle, Lightbulb, History, FileText, ArrowRight, Plus, Minus, Info } from 'lucide-react';
+import { AlertCircle, Lightbulb, History, FileText, ArrowRight, Plus, Minus, Info, ShieldAlert } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -718,10 +718,21 @@ export default function SetupScreen() {
                                         <History className="mr-2 h-4 w-4" /> Terug naar Actieve Ronde
                                     </Button>
                                 ) : (
-                                    <ConsensusControl 
-                                        onAllApproved={onAllApproved} 
-                                        disabled={!form.formState.isValid} 
-                                    />
+                                    <div className="space-y-4">
+                                        {!form.formState.isValid && (
+                                            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 text-destructive py-2 animate-in fade-in slide-in-from-bottom-1 duration-300">
+                                                <ShieldAlert className="h-4 w-4" />
+                                                <AlertTitle className="text-xs font-bold uppercase tracking-wider">Inrichting Incompleet</AlertTitle>
+                                                <AlertDescription className="text-[11px] leading-snug">
+                                                    U kunt pas akkoord geven als alle verplichte velden op <strong>alle drie de tabbladen</strong> (Financieel, Risico, Communicatie) zijn ingevuld. Check ook of de ambitie-zin minimaal 10 tekens lang is.
+                                                </AlertDescription>
+                                            </Alert>
+                                        )}
+                                        <ConsensusControl 
+                                            onAllApproved={onAllApproved} 
+                                            disabled={!form.formState.isValid} 
+                                        />
+                                    </div>
                                 )}
                             </div>
                         </CardContent>
