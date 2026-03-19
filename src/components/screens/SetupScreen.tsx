@@ -114,10 +114,24 @@ export default function SetupScreen() {
     mode: "onChange",
     defaultValues: gameState.fundSettings || gameState.pendingDecision || {
       financieleOpzet: {
+        regeling: 'SPR',
         premie: 18,
-        beschermingsRendementPercentage: 50,
+        pensioenAmbitie: 'neutraal',
         ambitieTekst: "",
-      }
+        langlevenRisico: 'collectief',
+        schommelingen: 'gespreid',
+        beschermingsRendementPercentage: 50,
+      },
+      risicoBeleid: {
+        jongeren: 'neutraal',
+        middelbare: 'neutraal',
+        ouderen: 'neutraal',
+      },
+      communicatieBeleid: {
+        kanaal: 'gemengd',
+        begeleiding: 'basis',
+        personalisatie: 'basis',
+      },
     }
   });
 
@@ -350,7 +364,7 @@ export default function SetupScreen() {
                         name="financieleOpzet.beschermingsRendementPercentage"
                         render={({ field }) => (
                         <FormItem className="space-y-3">
-                            <JargonBuster term="Doelstelling Renteafdekking" definition="Bepaalt welk deel van het rendement gereserveerd wordt om de pensioenuitkering te beschermen tegen schommelingen in de marktrente. Het overrendement is het positieve verschil tussen het werkelijke rendement en wat nodig is voor deze bescherming.">
+                            <JargonBuster term="Doelstelling Renteafdekking" definition="Bepaalt welk deel van het rendement gereserveerd wordt om de pensioenuitkering te beschermen tegen schommelingen in de marktrente. Het overrendement is het positieve verschil tussen het werkelijke rendement en wat nodig is for deze bescherming.">
                                 <FormLabel className="text-base font-semibold">Doelstelling Renteafdekking (%)</FormLabel>
                             </JargonBuster>
                             <FormControl>
@@ -372,7 +386,6 @@ export default function SetupScreen() {
                         )}
                     />
 
-                    {/* Pensioenambitie Section */}
                     <div className="space-y-6 pt-6 border-t">
                         <JargonBuster term="Pensioenambitie" definition={GLOSSARY.Pensioendoelstelling.definition}>
                             <h3 className="text-base font-semibold">Pensioenambitie</h3>
@@ -653,6 +666,45 @@ export default function SetupScreen() {
                                             <div className="space-y-1">
                                                 <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
                                                 <FormDescription>Proactieve workshops en webinars.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                    </RadioGroup>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+
+                            <FormField control={form.control} name="communicatieBeleid.personalisatie" render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                    <FormLabel className="text-base font-semibold">Mate van personalisatie</FormLabel>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-2" disabled={isReviewMode}>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="weinig" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Weinig</FormLabel>
+                                                <FormDescription>Standaard communicatie voor iedereen.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="basis" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Basis</FormLabel>
+                                                <FormDescription>Segmentatie op basis van leeftijdscohorten.</FormDescription>
+                                            </div>
+                                        </FormItem>
+                                        <FormItem className={cn(
+                                            "flex items-start space-x-3 space-y-0 rounded-md border p-4 transition-colors hover:bg-muted/50 cursor-pointer has-[:checked]:bg-primary/5 has-[:checked]:border-primary",
+                                            isReviewMode && "cursor-default opacity-80"
+                                        )}>
+                                            <FormControl><RadioGroupItem value="veel" /></FormControl>
+                                            <div className="space-y-1">
+                                                <FormLabel className="font-semibold cursor-pointer">Veel</FormLabel>
+                                                <FormDescription>Individuele benadering en persoonlijke check-ups.</FormDescription>
                                             </div>
                                         </FormItem>
                                     </RadioGroup>
