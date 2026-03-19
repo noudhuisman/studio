@@ -220,8 +220,8 @@ export default function RegulatoryScreen() {
         investmentPerformance: lastReport?.marketConditions.generalMarketDevelopments || 'Stabiel',
         assetAllocation: `J: ${settings.risicoBeleid.jongeren}, M: ${settings.risicoBeleid.middelbare}, O: ${settings.risicoBeleid.ouderen}`,
         reservesLevel: settings.financieleOpzet.schommelingen,
-        liabilitiesCoverage: settings.financieleOpzet.pensioenDoelstelling,
-        riskhouding: `Een ${settings.financieleOpzet.pensioenDoelstelling} doelstelling.`
+        liabilitiesCoverage: settings.financieleOpzet.pensioenAmbitie,
+        riskhouding: settings.financieleOpzet.ambitieTekst
       },
       communicationStrategy: {
         channelPreference: settings.communicatieBeleid.kanaal,

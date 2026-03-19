@@ -28,7 +28,7 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
     'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
-    'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
+    'offensief': { aandelen: 0.75, obligaties: 0.15, some: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
 
@@ -316,7 +316,7 @@ export default function MonthlyScreen() {
             const input = {
                 currentRound: currentRound,
                 previousFundStateSummary: previousFundStateSummary,
-                pensionGoalSummary: settings.financieleOpzet.pensioenDoelstelling,
+                pensionGoalSummary: `${settings.financieleOpzet.pensioenAmbitie}: ${settings.financieleOpzet.ambitieTekst}`,
                 financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
                 communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`,
