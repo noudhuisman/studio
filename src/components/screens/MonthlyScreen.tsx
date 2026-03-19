@@ -28,7 +28,7 @@ const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: numbe
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
     'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
-    'offensief': { aandelen: 0.75, obligaties: 0.15, some: 0.10 },
+    'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
 
@@ -85,14 +85,18 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 // Format helpers for EU style
-const formatPercent = (val: number) => 
-    new Intl.NumberFormat('nl-NL', { 
+const formatPercent = (val: number) => {
+    if (isNaN(val)) return '0,00%';
+    return new Intl.NumberFormat('nl-NL', { 
         minimumFractionDigits: 2, 
         maximumFractionDigits: 2 
     }).format(val * 100) + '%';
+};
 
-const formatWholeNumber = (val: number) => 
-    new Intl.NumberFormat('nl-NL').format(val);
+const formatWholeNumber = (val: number) => {
+    if (isNaN(val)) return '0';
+    return new Intl.NumberFormat('nl-NL').format(val);
+};
 
 function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOutput, prevDecision: string | null, round: number): GenerateMonthlyScenarioOutput {
     if (!prevDecision) return scenario;
@@ -316,10 +320,10 @@ export default function MonthlyScreen() {
             const input = {
                 currentRound: currentRound,
                 previousFundStateSummary: previousFundStateSummary,
-                pensionGoalSummary: `${settings.financieleOpzet.pensioenAmbitie}: ${settings.financieleOpzet.ambitieTekst}`,
-                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%, Bescherming: ${settings.financieleOpzet.beschermingsRendementPercentage}%`,
+                pensionGoalSummary: `Ambitie: ${settings.financieleOpzet.ambitieTekst}`,
+                financialSetupSummary: `Regeling: ${settings.financieleOpzet.regeling}, Premie: ${settings.financieleOpzet.premie}%, Renteafdekking: ${settings.financieleOpzet.beschermingsRendementPercentage}%`,
                 riskAttitudeAndInvestmentPolicySummary: `Jong: ${settings.risicoBeleid.jongeren}, Midden: ${settings.risicoBeleid.middelbare}, Oud: ${settings.risicoBeleid.ouderen}`,
-                communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}`,
+                communicationPolicySummary: `Kanaal: ${settings.communicatieBeleid.kanaal}, Begeleiding: ${settings.communicatieBeleid.begeleiding}, Personalisatie: ${settings.communicatieBeleid.personalisatie}`,
                 askedQuestions: askedQuestions
             };
 
@@ -425,9 +429,9 @@ export default function MonthlyScreen() {
         const weights = RISK_PROFILE_WEIGHTS[profile] || RISK_PROFILE_WEIGHTS['neutraal'];
         const returns = scenario.marketConditions.investmentReturns;
         return (
-            (returns['aandelen'] || 0) * weights.aandelen +
-            (returns['obligaties'] || 0) * weights.obligaties +
-            (returns['vastgoed'] || 0) * weights.vastgoed
+            (returns['aandelen'] || 0) * (weights.aandelen || 0) +
+            (returns['obligaties'] || 0) * (weights.obligaties || 0) +
+            (returns['vastgoed'] || 0) * (weights.vastgoed || 0)
         );
     };
 
@@ -542,8 +546,8 @@ export default function MonthlyScreen() {
 
     const protectionRatio = (gameState.fundSettings?.financieleOpzet.beschermingsRendementPercentage || 50) / 100;
     const excessRatio = 1 - protectionRatio;
-    const returnsList = Object.values(scenario.marketConditions.investmentReturns);
-    const averageTotalReturn = returnsList.reduce((a, b) => a + b, 0) / returnsList.length;
+    const returnsList = scenario?.marketConditions?.investmentReturns ? Object.values(scenario.marketConditions.investmentReturns) : [];
+    const averageTotalReturn = returnsList.length > 0 ? returnsList.reduce((a, b) => a + b, 0) / returnsList.length : 0;
     const totalProtectionReturn = averageTotalReturn * protectionRatio;
     const totalExcessReturn = averageTotalReturn * excessRatio;
 
