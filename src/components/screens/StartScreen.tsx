@@ -4,7 +4,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Info, Wrench, Trophy, Loader2, LogOut } from "lucide-react";
+import { Play, Info, Wrench, Trophy, Loader2, LogOut, Timer, Target, ShieldAlert, Users } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
@@ -23,13 +23,9 @@ export default function StartScreen() {
   const isAdmin = gameState.user?.email && ALLOWED_ADMIN_EMAILS.includes(gameState.user.email.toLowerCase());
 
   const handleStart = () => {
-    // Only proceed if we have a valid session context
     if (!gameState.gameSessionId) return;
     
     setIsStarting(true);
-    // Add a slight delay to ensure user sees the button is working
-    // The startGame call in GameContext will update Firestore, 
-    // which triggers the real-time listener to advance the UI.
     setTimeout(() => {
         startGame();
     }, 100);
@@ -50,7 +46,7 @@ export default function StartScreen() {
                         </div>
                         <CardTitle className="font-headline text-3xl">Welkom bij Pensioenfonds Sim</CardTitle>
                         <CardDescription className="text-sm">
-                            De simulatie for het bestuur van {gameState.fundName}.
+                            De simulatie voor het bestuur van {gameState.fundName}.
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -62,8 +58,7 @@ export default function StartScreen() {
 
   return (
     <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16">
-      <Card className="w-full max-w-2xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
-        {/* Top Navigation Row - Responsive */}
+      <Card className="w-full max-w-3xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
         <div className="flex justify-end items-center gap-1 p-2 sm:p-4 bg-muted/10 border-b">
             <Button asChild variant="ghost" size="sm" className="h-8 px-2" title="Topscores">
                 <Link href="/leaderboard">
@@ -92,33 +87,56 @@ export default function StartScreen() {
         </div>
 
         <CardHeader className="pt-6 sm:pt-8">
-          <CardTitle className="font-headline text-2xl sm:text-3xl">Klaar for de start?</CardTitle>
+          <CardTitle className="font-headline text-2xl sm:text-3xl">Klaar voor de start?</CardTitle>
           <CardDescription className="text-xs sm:text-sm">
             Team: <span className="font-bold text-foreground">{gameState.teamName}</span> | Modus: <span className="font-bold text-foreground">{gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pb-8">
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed px-2">
-            Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord. Bent u klaar om de toekomst van pensioen te beheren?
+            Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord.
           </p>
 
-          <div className="p-4 sm:p-6 bg-muted/30 rounded-xl border border-dashed text-left space-y-3 mx-2">
-            <h4 className="font-semibold text-xs sm:text-sm">Wat u gaat doen:</h4>
-            <ul className="text-[10px] sm:text-xs text-muted-foreground space-y-2 list-disc pl-4">
-              <li>De regeling inrichten (Ronde 1)</li>
-              <li>12 maanden lang het fonds besturen onder wisselende marktomstandigheden</li>
-              <li>Reageren op het sentiment en gedrag van uw deelnemers</li>
-              <li>Verantwoording afleggen aan DNB en de AFM</li>
-              <li>Het jaar afsluiten met een indexatiebesluit (Ronde 14)</li>
-            </ul>
+          <div className="grid md:grid-cols-2 gap-4 text-left mx-2">
+            <div className="p-4 bg-muted/30 rounded-xl border border-dashed space-y-3">
+                <h4 className="font-bold text-xs flex items-center gap-2 uppercase tracking-wider text-primary">
+                    <Target className="h-4 w-4" /> Spelverloop
+                </h4>
+                <ul className="text-[11px] text-muted-foreground space-y-2 list-disc pl-4">
+                    <li><strong>Ronde 1:</strong> Richt de regeling in (ambitie, premie, risicoprofielen).</li>
+                    <li><strong>Ronde 2-13:</strong> Bestuur het fonds 12 maanden lang onder wisselende omstandigheden.</li>
+                    <li><strong>Interventies:</strong> Beantwoord officiële vragen van DNB of de AFM.</li>
+                    <li><strong>Jaarafsluiting:</strong> Neem in ronde 14 een besluit over de indexatie.</li>
+                </ul>
+            </div>
+
+            <div className="p-4 bg-primary/5 rounded-xl border border-primary/20 space-y-3">
+                <h4 className="font-bold text-xs flex items-center gap-2 uppercase tracking-wider text-primary">
+                    <ShieldAlert className="h-4 w-4" /> Regels & Scoring
+                </h4>
+                <div className="space-y-3">
+                    <div className="space-y-1">
+                        <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De 5-minuten Timer</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft 5 minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-25 punten + strike).</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-[11px] font-bold flex items-center gap-1.5"><Trophy className="h-3 w-3" /> Puntentelling</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">Goede keuzes verhogen uw score. Een 'Onvoldoende' bij een toezichthouder kost direct 25 punten en telt als een 'strike'.</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-[11px] font-bold flex items-center gap-1.5"><Users className="h-3 w-3" /> Consensus & Strikes</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">U moet het eens worden. Bij 3 strikes (aanwijzingen) wordt het bestuur ontslagen en eindigt het spel direct.</p>
+                    </div>
+                </div>
+            </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-3 justify-center px-4">
-            <Button size="lg" onClick={handleStart} className="w-full md:w-auto px-12 font-bold" disabled={isStarting}>
-              {isStarting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
+          <div className="flex flex-col md:flex-row gap-3 justify-center px-4 pt-2">
+            <Button size="lg" onClick={handleStart} className="w-full md:w-auto px-12 font-bold h-12 shadow-lg" disabled={isStarting}>
+              {isStarting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Play className="mr-2 h-5 w-5" />}
               Start de Simulatie
             </Button>
-            <Button size="lg" variant="outline" asChild className="w-full md:w-auto font-semibold">
+            <Button size="lg" variant="outline" asChild className="w-full md:w-auto font-semibold h-12">
               <Link href="/leaderboard">
                 <Trophy className="mr-2 h-4 w-4 text-amber-500" />
                 Bekijk Topscores
