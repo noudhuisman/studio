@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -268,7 +267,7 @@ export default function RegulatoryScreen() {
             description: `Beoordeling: ${result.data.isSatisfactory ? 'Voldoende' : 'Onvoldoende'}. ${result.data.evaluationResult}`,
             type: 'regulatory',
             regulator: question.body,
-            score: result.data.isSatisfactory ? 0 : -25,
+            score: result.data.isSatisfactory ? 0 : -10,
             question: question.question,
             answer: answerText,
             isSatisfactory: result.data.isSatisfactory,

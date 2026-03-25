@@ -61,7 +61,7 @@ export default function FinalScreen() {
                                     {roundPerformance >= 0 ? '+' : ''}{roundPerformance}
                                 </span>
                             </div>
-                            <div className="flex justify-between"><span>Aanwijzingen ({gameState.regulatoryStrikes} x -25):</span> <span className="text-destructive">-{gameState.regulatoryStrikes * 25}</span></div>
+                            <div className="flex justify-between"><span>Aanwijzingen ({gameState.regulatoryStrikes} x -10):</span> <span className="text-destructive">-{gameState.regulatoryStrikes * 10}</span></div>
                             <div className="border-t my-2"></div>
                             <div className="flex justify-between font-bold"><span>Eindscore:</span> <span>{finalScore}</span></div>
                         </div>

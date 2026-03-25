@@ -520,7 +520,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     
     const newStrikes = isSatisfactory ? gameState.regulatoryStrikes : gameState.regulatoryStrikes + 1;
     const isGameOver = newStrikes >= MAX_STRIKES;
-    const scoreChange = isSatisfactory ? 0 : -25;
+    const scoreChange = isSatisfactory ? 0 : -10;
     
     const updateData: any = {
         regulatoryStrikes: newStrikes,
@@ -567,7 +567,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const nextRound = gameState.round === 14 ? 15 : gameState.round + 1;
     const newStrikes = gameState.regulatoryStrikes + 1;
     const isGameOver = newStrikes >= MAX_STRIKES;
-    const scoreChange = -25;
+    const scoreChange = -10;
 
     const timeoutEvent: TimelineEvent = {
         round: gameState.round,

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
@@ -117,11 +116,11 @@ export default function StartScreen() {
                 <div className="space-y-3">
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De 5-minuten Timer</p>
-                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft 5 minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-25 punten + strike).</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft 5 minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Trophy className="h-3 w-3" /> Puntentelling</p>
-                        <p className="text-[10px] text-muted-foreground leading-snug">Goede keuzes verhogen uw score. Een 'Onvoldoende' bij een toezichthouder kost direct 25 punten en telt als een 'strike'.</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">Goede keuzes verhogen uw score. Een 'Onvoldoende' bij een toezichthouder kost direct 10 punten en telt als een 'strike'.</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Users className="h-3 w-3" /> Consensus & Strikes</p>
