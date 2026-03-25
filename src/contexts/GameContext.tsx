@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
@@ -352,6 +353,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .filter(([uid, _]) => gameState.approvals[uid])
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
     
+    const nonApproversCount = Object.keys(gameState.memberProfiles).length - approvers.length;
     const nonApprovers = Object.entries(gameState.memberProfiles)
         .filter(([uid, _]) => !gameState.approvals[uid])
         .map(([_, profile]) => profile.displayName);
@@ -365,7 +367,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     updateDoc(sessionRef, {
         history: arrayUnion(historyEvent),
-        totalScore: gameState.totalScore + (event.score || 0)
+        totalScore: gameState.totalScore + (event.score || 0) - nonApproversCount
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -423,11 +425,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
+    const approvers = Object.entries(gameState.memberProfiles)
+        .filter(([uid, _]) => gameState.approvals[uid])
+        .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
+    
+    const nonApproversCount = Object.keys(gameState.memberProfiles).length - approvers.length;
+    const nonApprovers = Object.entries(gameState.memberProfiles)
+        .filter(([uid, _]) => !gameState.approvals[uid])
+        .map(([_, profile]) => profile.displayName);
+
     const setupEvent: TimelineEvent = {
         round: 1,
         title: "Inrichting Pensioenfonds",
         description: `Het bestuur heeft de fundamenten gelegd. Regeling: ${settings.financieleOpzet.regeling}, Ambitie: ${settings.financieleOpzet.pensioenAmbitie}, Renteafdekking: ${settings.financieleOpzet.beschermingsRendementPercentage}%. Ambitie: "${settings.financieleOpzet.ambitieTekst}"`,
-        type: 'decision'
+        type: 'decision',
+        approvers,
+        nonApprovers
     };
 
     updateDoc(sessionRef, { 
@@ -437,14 +450,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'intro',
-        history: arrayUnion(setupEvent)
+        history: arrayUnion(setupEvent),
+        totalScore: gameState.totalScore - nonApproversCount
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.totalScore, gameState.memberProfiles, gameState.approvals]);
 
   const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput, round: number) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
@@ -520,18 +534,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     
     const newStrikes = isSatisfactory ? gameState.regulatoryStrikes : gameState.regulatoryStrikes + 1;
     const isGameOver = newStrikes >= MAX_STRIKES;
-    const scoreChange = isSatisfactory ? 0 : -10;
     
     const updateData: any = {
         regulatoryStrikes: newStrikes,
         activeRegulatoryQuestion: null,
-        lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation },
-        totalScore: gameState.totalScore + scoreChange
+        lastRegulatoryEvaluation: { isSatisfactory, evaluationResult: evaluation }
     };
 
     if (isGameOver) {
         updateData.status = 'GameOver';
-        updateData.finalScore = gameState.totalScore + scoreChange;
+        updateData.finalScore = gameState.totalScore; // Score already updated by addHistoryEvent
         updateData.teamName = gameState.teamName;
         updateData.completedAt = serverTimestamp();
         updateData.currentRoundNumber = 16;

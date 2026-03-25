@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -17,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader } from "../ui/loader";
 import { useToast } from "@/hooks/use-toast";
-import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info, Calculator, TrendingUp, History } from "lucide-react";
+import { ThumbsDown, ThumbsUp, ShieldAlert, ArrowLeft, Landmark, ArrowRight, ShieldCheck, Check, Info, Calculator, TrendingUp, History, Quote } from "lucide-react";
 import predefinedAnswers from '@/lib/predefined-regulatory-answers.json';
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -339,6 +340,13 @@ export default function RegulatoryScreen() {
                         </div>
                         <CardDescription className="text-destructive font-black uppercase tracking-[0.2em] mb-2 text-[10px]">Toezicht: Interventie</CardDescription>
                         <CardTitle className="text-3xl md:text-4xl font-black tracking-tighter">Vraag van de {question.body}</CardTitle>
+                        
+                        <div className="mt-8 px-6 py-4 bg-white/80 rounded-xl border-2 border-destructive/20 shadow-inner relative">
+                            <Quote className="absolute -top-3 left-4 h-6 w-6 text-destructive/20" />
+                            <p className="text-base md:text-lg font-bold text-foreground leading-relaxed italic">
+                                "{question.question}"
+                            </p>
+                        </div>
                     </CardHeader>
                     <CardContent className="p-8 text-center space-y-8">
                         <p className="text-muted-foreground text-lg leading-relaxed font-medium">
