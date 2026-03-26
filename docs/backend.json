@@ -58,9 +58,15 @@
           "description": "The game variant chosen for this team ('AI' or 'Predefined').",
           "enum": ["AI", "Predefined"]
         },
+        "timerMode": {
+          "type": "string",
+          "description": "The type of timer used for the rounds ('minutes' or 'daily').",
+          "enum": ["minutes", "daily"],
+          "default": "minutes"
+        },
         "defaultTimerMins": {
           "type": "number",
-          "description": "The default duration of a game round in minutes.",
+          "description": "The duration of a game round in minutes (only if timerMode is 'minutes').",
           "default": 5
         },
         "invitedUserEmails": {

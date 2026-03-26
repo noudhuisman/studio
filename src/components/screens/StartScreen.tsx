@@ -56,6 +56,10 @@ export default function StartScreen() {
     );
   }
 
+  const timerDescription = gameState.timerMode === 'daily' 
+    ? "U heeft elke dag tot middernacht (00:00) de tijd voor een besluit."
+    : `U heeft ${gameState.defaultTimerMins} minuten per maand.`;
+
   return (
     <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16 overflow-y-auto pb-12">
       <Card className="w-full max-w-3xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
@@ -117,7 +121,7 @@ export default function StartScreen() {
                 <div className="space-y-3">
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De Timer</p>
-                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft {gameState.defaultTimerMins} minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">{timerDescription} Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Trophy className="h-3 w-3" /> Puntentelling</p>

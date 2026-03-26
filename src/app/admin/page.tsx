@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock, Timer } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock, Timer, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 // Import the raw JSON data for Content Editor
 import scenariosData from '@/lib/predefined-scenarios.json';
@@ -76,6 +77,17 @@ function AdminPage() {
       toast({ title: "Team verwijderd", description: `Team ${teamId} is succesvol gewist.` });
     } catch (e) {
       toast({ variant: 'destructive', title: "Fout", description: "Kon team niet verwijderen." });
+    }
+  };
+
+  const handleUpdateTimerMode = async (teamId: string, mode: 'minutes' | 'daily') => {
+    if (!db) return;
+    try {
+        const teamRef = doc(db, 'teams', teamId);
+        await updateDoc(teamRef, { timerMode: mode });
+        toast({ title: "Timer modus bijgewerkt", description: `Modus ingesteld op ${mode === 'daily' ? 'Middernacht deadline' : 'Vaste minuten'}.` });
+    } catch (e) {
+        toast({ variant: 'destructive', title: "Fout", description: "Kon timer modus niet bijwerken." });
     }
   };
 
@@ -250,26 +262,60 @@ function AdminPage() {
                       </CardHeader>
                       <CardContent className="pt-6 space-y-6">
                         <div className="grid md:grid-cols-2 gap-6">
-                            <div className="space-y-3">
+                            <div className="space-y-4">
                                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Spelinstellingen</Label>
-                                <div className="flex items-center gap-4 p-3 rounded border bg-card shadow-sm">
-                                    <Timer className="h-5 w-5 text-primary" />
-                                    <div className="flex-1 space-y-1">
-                                        <Label className="text-[10px] font-bold">Standaard Ronde-tijd</Label>
-                                        <Select 
-                                            value={(team.defaultTimerMins || 5).toString()} 
-                                            onValueChange={(val) => handleUpdateTimer(team.id, val)}
+                                <div className="space-y-4">
+                                    <div className="p-3 rounded border bg-card shadow-sm space-y-3">
+                                        <div className="flex items-center gap-2">
+                                            <Timer className="h-4 w-4 text-primary" />
+                                            <Label className="text-xs font-bold">Timer Type</Label>
+                                        </div>
+                                        <RadioGroup 
+                                            value={team.timerMode || 'minutes'} 
+                                            onValueChange={(val) => handleUpdateTimerMode(team.id, val as any)}
+                                            className="grid grid-cols-2 gap-2"
                                         >
-                                            <SelectTrigger className="h-8 text-xs">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15].map(m => (
-                                                    <SelectItem key={m} value={m.toString()}>{m} minuten</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            <div className="flex items-center space-x-2 border p-2 rounded cursor-pointer hover:bg-muted/50">
+                                                <RadioGroupItem value="minutes" id={`timer-min-${team.id}`} />
+                                                <Label htmlFor={`timer-min-${team.id}`} className="text-[10px] cursor-pointer">Minuten</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2 border p-2 rounded cursor-pointer hover:bg-muted/50">
+                                                <RadioGroupItem value="daily" id={`timer-day-${team.id}`} />
+                                                <Label htmlFor={`timer-day-${team.id}`} className="text-[10px] cursor-pointer">Dagelijks (00:00)</Label>
+                                            </div>
+                                        </RadioGroup>
                                     </div>
+
+                                    {(team.timerMode !== 'daily') && (
+                                        <div className="flex items-center gap-4 p-3 rounded border bg-card shadow-sm">
+                                            <Timer className="h-5 w-5 text-primary" />
+                                            <div className="flex-1 space-y-1">
+                                                <Label className="text-[10px] font-bold">Ronde-tijd (Minuten)</Label>
+                                                <Select 
+                                                    value={(team.defaultTimerMins || 5).toString()} 
+                                                    onValueChange={(val) => handleUpdateTimer(team.id, val)}
+                                                >
+                                                    <SelectTrigger className="h-8 text-xs">
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 30, 60].map(m => (
+                                                            <SelectItem key={m} value={m.toString()}>{m} minuten</SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+                                    )}
+                                    
+                                    {team.timerMode === 'daily' && (
+                                        <div className="flex items-center gap-3 p-3 rounded border bg-amber-50 border-amber-200">
+                                            <Calendar className="h-5 w-5 text-amber-600" />
+                                            <p className="text-[10px] text-amber-800 leading-tight">
+                                                <strong>Dagelijkse modus actief:</strong> De deadline voor elke ronde is middernacht (00:00) van de huidige dag.
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 

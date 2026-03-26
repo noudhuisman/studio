@@ -13,6 +13,7 @@ export const INITIAL_GAME_STATE: GameState = {
   lastRegulatoryEvaluation: null,
   totalScore: 100,
   scenarioMode: 'Predefined',
+  timerMode: 'minutes',
   roundScores: [],
   user: null,
   teamId: null,

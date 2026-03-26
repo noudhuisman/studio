@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
-import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, RoundScore, StoredMonthlyReport, TransitionStep } from '@/lib/types';
+import { GameState, FundSettings, TimelineEvent, RegulatoryQuestion, ScenarioMode, TimerMode, RoundScore, StoredMonthlyReport, TransitionStep } from '@/lib/types';
 import { INITIAL_GAME_STATE, MAX_ROUNDS, MAX_STRIKES } from '@/lib/game-state';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
 import { User, signOut } from 'firebase/auth';
@@ -23,6 +23,14 @@ const sanitizeData = (data: any): any => {
     );
   }
   return data;
+};
+
+// Helper to calculate seconds until midnight
+const getSecondsUntilMidnight = () => {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    return Math.floor((midnight.getTime() - now.getTime()) / 1000);
 };
 
 interface GameContextType {
@@ -97,9 +105,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     if (shouldTimerRun) {
       if (!timerRef.current) {
+        // Initial sync for Daily mode
+        if (gameState.timerMode === 'daily') {
+            setGameState(prev => ({ ...prev, timeLeft: getSecondsUntilMidnight() }));
+        }
+
         timerRef.current = setInterval(() => {
           setGameState(prev => {
             if (prev.timeLeft <= 0) return prev;
+            
+            // In Daily mode, we recalibrate slightly every tick to stay in sync with system clock
+            if (prev.timerMode === 'daily') {
+                return { ...prev, timeLeft: getSecondsUntilMidnight() };
+            }
             return { ...prev, timeLeft: prev.timeLeft - 1 };
           });
         }, 1000);
@@ -111,7 +129,11 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       }
       // If we are in evaluation/intro or setup, keep/reset timer to default
       if (gameState.transitionStep !== 'none' || gameState.round < 2) {
-          setGameState(prev => ({ ...prev, timeLeft: prev.defaultTimerMins * 60 }));
+          if (gameState.timerMode === 'daily') {
+              setGameState(prev => ({ ...prev, timeLeft: getSecondsUntilMidnight() }));
+          } else {
+              setGameState(prev => ({ ...prev, timeLeft: prev.defaultTimerMins * 60 }));
+          }
       }
     }
 
@@ -121,7 +143,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         timerRef.current = null;
       }
     };
-  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins]);
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins, gameState.timerMode]);
 
   // Firestore Listeners
   useEffect(() => {
@@ -196,6 +218,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 ...prev,
                 memberProfiles: data.memberProfiles || {},
                 scenarioMode: data.scenarioMode || prev.scenarioMode,
+                timerMode: data.timerMode || 'minutes',
                 chairpersonId: data.chairpersonId || null,
                 teamName: data.name || prev.teamName,
                 defaultTimerMins: data.defaultTimerMins || 5
@@ -649,7 +672,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'none',
-        timeLeft: prev.defaultTimerMins * 60
+        timeLeft: prev.timerMode === 'daily' ? getSecondsUntilMidnight() : prev.defaultTimerMins * 60
     }));
   }, []);
 

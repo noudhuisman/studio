@@ -56,6 +56,7 @@ export type RegulatoryQuestion = {
 };
 
 export type ScenarioMode = 'AI' | 'Predefined';
+export type TimerMode = 'minutes' | 'daily';
 
 export type RoundScore = {
   round: number;
@@ -93,6 +94,7 @@ export type GameState = {
   lastRegulatoryEvaluation: { isSatisfactory: boolean; evaluationResult: string } | null;
   totalScore: number;
   scenarioMode: ScenarioMode;
+  timerMode: TimerMode;
   roundScores: RoundScore[];
   // Team properties
   user: User | null;
