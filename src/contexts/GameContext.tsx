@@ -382,6 +382,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .filter(([uid, _]) => !gameState.approvals[uid])
         .map(([_, profile]) => profile.displayName);
 
+    // Apply consensus penalty: -1 point for each board member not agreed
+    const consensusPenalty = -nonApproversCount;
+
     const historyEvent: TimelineEvent = {
         round: event.round || gameState.round, 
         ...event,
@@ -391,7 +394,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     updateDoc(sessionRef, {
         history: arrayUnion(historyEvent),
-        totalScore: gameState.totalScore + (event.score || 0) - nonApproversCount
+        totalScore: gameState.totalScore + (event.score || 0) + consensusPenalty
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -461,6 +464,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .filter(([uid, _]) => !gameState.approvals[uid])
         .map(([_, profile]) => profile.displayName);
 
+    // Apply consensus penalty: -1 point for each board member not agreed
+    const consensusPenalty = -nonApproversCount;
+
     const setupEvent: TimelineEvent = {
         round: 1,
         title: "Inrichting Pensioenfonds",
@@ -478,7 +484,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         approvals: {},
         transitionStep: 'intro',
         history: arrayUnion(setupEvent),
-        totalScore: gameState.totalScore - nonApproversCount
+        totalScore: gameState.totalScore + consensusPenalty
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,

@@ -140,7 +140,7 @@ export default function YearClosingScreen() {
                                     <p className="text-[12px] text-muted-foreground">Een evenwichtige keuze. U geeft een deel van de winst terug, maar houdt ook reserves achter de hand.</p>
                                     {!canPartial && (
                                         <p className="text-[10px] font-bold text-destructive uppercase mt-1 flex items-center gap-1">
-                                            <ShieldAlert className="h-3 w-3" /> Geblokkeerd: Minimaal 1,00% ruimte vereist.
+                                            <ShieldAlert className="h-3 w-3" /> Geblokkeerd: Onvoldoende ruimte (min. 1,00% nodig).
                                         </p>
                                     )}
                                 </div>
@@ -156,7 +156,7 @@ export default function YearClosingScreen() {
                                     <p className="text-[12px] text-muted-foreground">Maximale ondersteuning van de koopkracht. U keert alle beschikbare ruimte uit aan de deelnemers.</p>
                                     {!canFull && (
                                         <p className="text-[10px] font-bold text-destructive uppercase mt-1 flex items-center gap-1">
-                                            <ShieldAlert className="h-3 w-3" /> Geblokkeerd: {indexationSpace > 0 ? `Ruimte (${formatPercentNL(indexationSpace)}%) is onvoldoende voor volledige indexatie (min. 2,00% nodig).` : "Er is dit jaar geen ruimte opgebouwd."}
+                                            <ShieldAlert className="h-3 w-3" /> Geblokkeerd: {indexationSpace > 0 ? `Ruimte (${formatPercentNL(indexationSpace)}%) is te laag (min. 2,00% nodig).` : "Er is dit jaar geen ruimte opgebouwd."}
                                         </p>
                                     )}
                                 </div>

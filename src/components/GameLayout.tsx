@@ -92,11 +92,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     }
   }, [latestMsg, showChat, gameState.gameSessionId, gameState.user?.uid]);
 
-  const sessionsRef = useMemoFirebase(() => {
-    if (!db || !gameState.teamId) return null;
-    return collection(db, 'teams', gameState.teamId);
-  }, [db, gameState.teamId]); // Dummy trigger for sessions, we actually listen to team sessions below
-
   // We need to query sessions collection specifically
   const sessionsColRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
@@ -460,12 +455,18 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                   {formatTime(gameState.timeLeft)}
                 </span>
               </div>
-              <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative h-8 w-8" onClick={() => setShowChat(!showChat)}>
+              <button 
+                onClick={() => setShowChat(!showChat)}
+                className={cn(
+                  "relative flex items-center justify-center h-8 w-8 rounded-md transition-colors",
+                  showChat ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                )}
+              >
                 <MessageSquare className="h-4 w-4" />
                 {hasUnread && !showChat && (
                   <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-destructive rounded-full border-2 border-background animate-pulse" />
                 )}
-              </Button>
+              </button>
             </div>
           </header>
           <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
