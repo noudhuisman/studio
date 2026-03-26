@@ -407,12 +407,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Speluitleg" onClick={() => setIsInstructionsOpen(true)} className="h-8 px-2">
-                    <HelpCircle className="h-3.5 w-3.5" />
-                    <span className="text-xs">Speluitleg</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Toezichthouders" className="h-8">
                     <Link href="/supervision" className="w-full flex justify-between items-center px-2">
                         <div className="flex items-center gap-2"><Landmark className="h-3.5 w-3.5" /><span className="text-xs">Toezicht</span></div>
@@ -421,6 +415,17 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                              <dnbSentiment.Icon className={`h-3 w-3 ${dnbSentiment.color}`} />
                         </div>
                     </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              
+              <div className="px-2 py-1">
+                <div className="h-px bg-sidebar-border w-full" />
+              </div>
+
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Speluitleg" onClick={() => setIsInstructionsOpen(true)} className="h-8 px-2">
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span className="text-xs">Speluitleg</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
