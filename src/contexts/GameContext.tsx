@@ -436,7 +436,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         roundScores: [],
         monthlyReports: [],
         transitionStep: 'intro',
-        startedAt: serverTimestamp()
+        startedAt: serverTimestamp(),
+        pendingDecision: null,
+        pendingMonthlyDecision: null,
+        approvals: {}
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,

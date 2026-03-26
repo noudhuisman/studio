@@ -109,10 +109,19 @@ export default function SetupScreen() {
 
   const isReviewMode = gameState.viewingRound !== null;
 
+  // Defensive check for pendingDecision to ensure it matches FundSettings shape and is not a string from a later round
+  const validatedPendingDecision = useMemo(() => {
+    const pd = gameState.pendingDecision;
+    if (pd && typeof pd === 'object' && !Array.isArray(pd) && pd.financieleOpzet) {
+        return pd;
+    }
+    return null;
+  }, [gameState.pendingDecision]);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
-    defaultValues: gameState.fundSettings || gameState.pendingDecision || {
+    defaultValues: gameState.fundSettings || validatedPendingDecision || {
       financieleOpzet: {
         regeling: 'SPR',
         premie: 18,
@@ -142,7 +151,7 @@ export default function SetupScreen() {
   }, [showIntro]);
 
   useEffect(() => {
-    const sourceData = isReviewMode ? gameState.fundSettings : gameState.pendingDecision;
+    const sourceData = isReviewMode ? gameState.fundSettings : validatedPendingDecision;
     if (sourceData) {
         const currentValsStr = JSON.stringify(form.getValues());
         const remoteValsStr = JSON.stringify(sourceData);
@@ -153,7 +162,7 @@ export default function SetupScreen() {
             setTimeout(() => { isUpdatingFromSync.current = false; }, 100);
         }
     }
-  }, [gameState.pendingDecision, gameState.fundSettings, isReviewMode, form]);
+  }, [validatedPendingDecision, gameState.fundSettings, isReviewMode, form]);
 
   useEffect(() => {
     if (isReviewMode) return;
@@ -462,7 +471,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="collectief" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Collectief Delen</FormLabel>
-                                        <FormDescription>Het delen van het langlevenrisico via de <strong>solidariteitsreserve</strong> en daarmee het collectief. Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bij een lang leven.</FormDescription>
+                                        <FormDescription>Het delen van het langlevenrisico via de <strong>solidariteitsreserve</strong> en daarmee het collectief. Voordeel: Bescherming voor alle deelnemers; niemand heeft 'pech' bei een lang leven.</FormDescription>
                                     </div>
                             </FormItem>
                             <FormItem className={cn(
@@ -472,7 +481,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="individueel" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Individueel Dragen</FormLabel>
-                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Nadeel: Het risico op een tekort bij een langer leven ligt volledig bij het individu.</FormDescription>
+                                        <FormDescription>Voordeel: Potentieel hogere startuitkering. Nadeel: Het risico op een tekort bei een langer leven ligt volledig bei het individu.</FormDescription>
                                     </div>
                             </FormItem>
                             </RadioGroup>
