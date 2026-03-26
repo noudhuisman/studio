@@ -1,4 +1,3 @@
-
 "use server";
 
 import { generateInitialFundSetupReport } from '@/ai/flows/generate-initial-fund-setup-report';
@@ -64,7 +63,7 @@ export async function evaluateAnswerAction(
 export async function notifyTeamOfNewRoundAction(emails: string[], roundNumber: number) {
     console.log(`[MOCK EMAIL] Versturen naar: ${emails.join(', ')}`);
     console.log(`[MOCK EMAIL] Onderwerp: Ronde ${roundNumber} is gestart in Pensioenfonds Sim!`);
-    console.log(`[MOCK EMAIL] Inhoud: Beste bestuurder, een nieuwe maand is aangebroken. De timer van 5 minuten loopt nu. Log direct in om mee te beslissen.`);
+    console.log(`[MOCK EMAIL] Inhoud: Beste bestuurder, een nieuwe maand is aangebroken. De timer loopt nu. Log direct in om mee te beslissen.`);
     
     // In een productie-omgeving zou hier Resend of SendGrid worden aangeroepen.
     return { success: true };

@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -67,7 +66,7 @@ const FEEDBACK_POOLS = {
     },
     overkill: {
         participants: [
-            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik wil gewoon bakken,' klinkt het.",
+            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik want gewoon bakken,' klinkt het.",
             "Er ontstaat irritatie in de bakkerijen. De koekebakkers vinden de constante stroom aan video's en webinars overdreven en vragen zich af wat dit allemaal kost.",
             "De overdaad aan communicatie werkt averechts: mensen raken in de war door de vele details en de roep om eenvoud groeit.",
             "Het bestuur lijkt door te schieten in transparantie. De achterban ervaart de constante updates als paniekerig, wat het vertrouwen juist schaadt."
@@ -309,7 +308,7 @@ export default function MonthlyScreen() {
 - Belangrijkste gebeurtenis: ${lastReport.eventDescription}
 - Marktontwikkelingen: ${lastReport.marketConditions.generalMarketDevelopments}
 - Sentiment deelnemers: ${lastReport.participantBehavior.generalSentiment}
-- BESLUIT VAN HET BESTUUR: ${lastDecisionText || "Geen specifieke actie ondernomen."}
+- BESLUIT VAN HET BESTUUR: ${lastDecisionText || "Geen actie ondernomen."}
 `;
             }
 
@@ -534,7 +533,7 @@ export default function MonthlyScreen() {
                                 </Button>
                                 <div className="flex items-center gap-2 bg-muted px-3 py-1 rounded-full border border-dashed">
                                     <TrendingUp className="h-3.5 w-3.5 text-primary" />
-                                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">De 5-minuten timer start nu</p>
+                                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">De timer start nu</p>
                                 </div>
                             </div>
                         </CardContent>
