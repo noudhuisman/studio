@@ -20,27 +20,37 @@ export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
   const { user, isUserLoading } = useUser();
   const [mounted, setMounted] = useState(false);
+  const [autoShownQuestion, setAutoShownQuestion] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Effect to automatically show the regulatory popup ONLY at the 5-second mark (at 4:55)
+  // Effect to automatically show the regulatory popup after 5 seconds of round activity
   useEffect(() => {
     if (!mounted) return;
     
-    const hasQuestion = !!gameState.activeRegulatoryQuestion;
+    const questionText = gameState.activeRegulatoryQuestion?.question;
     const isHidden = gameState.localHideRegulatory;
     const isTimerRunning = gameState.transitionStep === 'none';
     const isNormalRound = gameState.round >= 4 && gameState.round <= 14;
 
-    // Trigger popup exactly when timer hits 4:55 (295 seconds)
-    // We check for a narrow window (294-295) to ensure it triggers even with minor tick drift,
-    // but stops triggering once the user manually hides it after this window.
-    if (hasQuestion && isHidden && isTimerRunning && isNormalRound && gameState.timeLeft <= 295 && gameState.timeLeft >= 294) {
-        setLocalHideRegulatory(false);
+    // Clear tracker if no question is active to prepare for next round/intervention
+    if (!questionText) {
+        if (autoShownQuestion !== null) setAutoShownQuestion(null);
+        return;
     }
-  }, [gameState.activeRegulatoryQuestion, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, gameState.timeLeft, setLocalHideRegulatory, mounted]);
+
+    // Trigger popup after 5 seconds of the round being active if there is a question
+    // This is mode-agnostic: it works for both 'minutes' and 'daily' timer modes
+    if (isHidden && isTimerRunning && isNormalRound && autoShownQuestion !== questionText) {
+        const timer = setTimeout(() => {
+            setLocalHideRegulatory(false);
+            setAutoShownQuestion(questionText);
+        }, 5000);
+        return () => clearTimeout(timer);
+    }
+  }, [gameState.activeRegulatoryQuestion?.question, gameState.localHideRegulatory, gameState.transitionStep, gameState.round, setLocalHideRegulatory, mounted, autoShownQuestion]);
 
   if (!mounted || isUserLoading) {
     return (
