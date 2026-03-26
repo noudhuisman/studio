@@ -1,10 +1,9 @@
-
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -20,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { GameInstructions } from './GameInstructions';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
   const { gameState, setViewingRound, setViewingIntervention, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
@@ -29,6 +29,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const [showChat, setShowChat] = useState(false);
   const [hasUnread, setHasUnread] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
 
   useEffect(() => {
@@ -380,6 +381,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
            <SidebarSeparator />
            <SidebarMenu>
               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Speluitleg" onClick={() => setIsInstructionsOpen(true)} className="h-8 px-2">
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span className="text-xs">Speluitleg</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Toezichthouders" className="h-8">
                     <Link href="/supervision" className="w-full flex justify-between items-center px-2">
                         <div className="flex items-center gap-2"><Landmark className="h-3.5 w-3.5" /><span className="text-xs">Toezicht</span></div>
@@ -448,6 +455,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         )}
       </SidebarInset>
 
+      {/* Team Settings Dialog */}
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
         <DialogContent>
             <DialogHeader>
@@ -499,6 +507,22 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                     </p>
                 </div>
             </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Game Instructions Dialog */}
+      <Dialog open={isInstructionsOpen} onOpenChange={setIsInstructionsOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+                <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+                    <HelpCircle className="h-6 w-6 text-primary" /> Speluitleg & Regels
+                </DialogTitle>
+                <DialogDescription>Alles over het verloop van de PensioenMeester simulatie.</DialogDescription>
+            </DialogHeader>
+            <GameInstructions />
+            <DialogFooter>
+                <Button onClick={() => setIsInstructionsOpen(false)}>Begrepen</Button>
+            </DialogFooter>
         </DialogContent>
       </Dialog>
     </SidebarProvider>
