@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
@@ -147,7 +146,7 @@ export default function StartScreen() {
                     </p>
                     <div className="p-3 bg-amber-50/50 border border-amber-200 rounded-lg">
                         <p className="text-[10px] text-amber-800 leading-normal italic">
-                            <strong>Duidelijke Disclaimer:</strong> Omdat de feedback wordt gegenereerd door AI, kunnen er fouten of onlogische beoordelingen voorkomen. Dit spel is uitsluitend bedoeld voor plezier en educatieve doeleinden en representeert <strong>geen</strong> officieel standpunt of beleid van de AFM of DNB.
+                            <strong>Disclaimer:</strong> Omdat de feedback wordt gegenereerd door AI, kunnen er fouten of onlogische beoordelingen voorkomen. Dit spel is uitsluitend bedoeld voor plezier en educatieve doeleinden en representeert <strong>geen</strong> officieel standpunt of beleid van de AFM of DNB.
                         </p>
                     </div>
                 </div>
