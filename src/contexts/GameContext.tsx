@@ -109,9 +109,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
-      // If we are in evaluation/intro or setup, keep/reset timer to 300
+      // If we are in evaluation/intro or setup, keep/reset timer to default
       if (gameState.transitionStep !== 'none' || gameState.round < 2) {
-          setGameState(prev => ({ ...prev, timeLeft: 300 }));
+          setGameState(prev => ({ ...prev, timeLeft: prev.defaultTimerMins * 60 }));
       }
     }
 
@@ -121,7 +121,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         timerRef.current = null;
       }
     };
-  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId]);
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins]);
 
   // Firestore Listeners
   useEffect(() => {
@@ -197,7 +197,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 memberProfiles: data.memberProfiles || {},
                 scenarioMode: data.scenarioMode || prev.scenarioMode,
                 chairpersonId: data.chairpersonId || null,
-                teamName: data.name || prev.teamName
+                teamName: data.name || prev.teamName,
+                defaultTimerMins: data.defaultTimerMins || 5
             }));
         }
       },
@@ -648,7 +649,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'none',
-        timeLeft: 300
+        timeLeft: prev.defaultTimerMins * 60
     }));
   }, []);
 

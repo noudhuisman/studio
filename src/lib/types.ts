@@ -100,6 +100,7 @@ export type GameState = {
   teamName: string | null;
   gameSessionId: string | null;
   chairpersonId: string | null;
+  defaultTimerMins: number;
   // Session Sync Properties
   pendingDecision: any;
   pendingMonthlyDecision: any;

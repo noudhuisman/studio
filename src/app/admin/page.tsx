@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock, Timer } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
@@ -76,6 +76,17 @@ function AdminPage() {
       toast({ title: "Team verwijderd", description: `Team ${teamId} is succesvol gewist.` });
     } catch (e) {
       toast({ variant: 'destructive', title: "Fout", description: "Kon team niet verwijderen." });
+    }
+  };
+
+  const handleUpdateTimer = async (teamId: string, mins: string) => {
+    if (!db) return;
+    try {
+        const teamRef = doc(db, 'teams', teamId);
+        await updateDoc(teamRef, { defaultTimerMins: parseInt(mins) });
+        toast({ title: "Timer bijgewerkt", description: `Standaardtijd ingesteld op ${mins} minuten.` });
+    } catch (e) {
+        toast({ variant: 'destructive', title: "Fout", description: "Kon timer niet bijwerken." });
     }
   };
 
@@ -228,7 +239,7 @@ function AdminPage() {
                     <Card key={team.id} className="border-2">
                       <CardHeader className="bg-muted/30 pb-4">
                         <div className="flex justify-between items-start">
-                          <div>
+                          <div className="space-y-1">
                             <CardTitle className="text-lg">{team.name}</CardTitle>
                             <CardDescription className="font-mono text-xs">ID: {team.id} | Modus: {team.scenarioMode}</CardDescription>
                           </div>
@@ -238,26 +249,51 @@ function AdminPage() {
                         </div>
                       </CardHeader>
                       <CardContent className="pt-6 space-y-6">
-                        <div className="space-y-3">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Teamleden</Label>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {Object.entries(team.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
-                              <div key={uid} className="flex items-center justify-between p-2 rounded border bg-card text-sm">
-                                <div className="flex flex-col">
-                                  <span className="font-semibold">{profile.displayName}</span>
-                                  <span className="text-[10px] text-muted-foreground">{profile.email}</span>
+                        <div className="grid md:grid-cols-2 gap-6">
+                            <div className="space-y-3">
+                                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Spelinstellingen</Label>
+                                <div className="flex items-center gap-4 p-3 rounded border bg-card shadow-sm">
+                                    <Timer className="h-5 w-5 text-primary" />
+                                    <div className="flex-1 space-y-1">
+                                        <Label className="text-[10px] font-bold">Standaard Ronde-tijd</Label>
+                                        <Select 
+                                            value={(team.defaultTimerMins || 5).toString()} 
+                                            onValueChange={(val) => handleUpdateTimer(team.id, val)}
+                                        >
+                                            <SelectTrigger className="h-8 text-xs">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15].map(m => (
+                                                    <SelectItem key={m} value={m.toString()}>{m} minuten</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleRemoveMember(team.id, uid)}>
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </div>
-                            ))}
-                          </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Teamleden ({Object.keys(team.memberProfiles || {}).length})</Label>
+                                <div className="grid gap-2">
+                                    {Object.entries(team.memberProfiles || {}).map(([uid, profile]: [string, any]) => (
+                                    <div key={uid} className="flex items-center justify-between p-2 rounded border bg-card text-sm">
+                                        <div className="flex flex-col">
+                                        <span className="font-semibold">{profile.displayName}</span>
+                                        <span className="text-[10px] text-muted-foreground">{profile.email}</span>
+                                        </div>
+                                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleRemoveMember(team.id, uid)}>
+                                        <Trash2 className="h-3 w-3" />
+                                        </Button>
+                                    </div>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
 
                         <div className="pt-4 border-t">
                           <div className="space-y-2">
-                            <Label className="text-xs font-semibold">Toevoegen uit Database</Label>
+                            <Label className="text-xs font-semibold">Lid Toevoegen uit Database</Label>
                             <div className="flex gap-2">
                               <Select 
                                 value={selectedUserToAdd[team.id] || ''} 

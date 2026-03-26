@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useGame } from "@/contexts/GameContext";
@@ -115,8 +116,8 @@ export default function StartScreen() {
                 </h4>
                 <div className="space-y-3">
                     <div className="space-y-1">
-                        <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De 5-minuten Timer</p>
-                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft 5 minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
+                        <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De Timer</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">U heeft {gameState.defaultTimerMins} minuten per maand. Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Trophy className="h-3 w-3" /> Puntentelling</p>

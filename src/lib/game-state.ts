@@ -19,6 +19,7 @@ export const INITIAL_GAME_STATE: GameState = {
   teamName: null,
   gameSessionId: null,
   chairpersonId: null,
+  defaultTimerMins: 5,
   pendingDecision: null,
   pendingMonthlyDecision: null,
   approvals: {},

@@ -58,6 +58,11 @@
           "description": "The game variant chosen for this team ('AI' or 'Predefined').",
           "enum": ["AI", "Predefined"]
         },
+        "defaultTimerMins": {
+          "type": "number",
+          "description": "The default duration of a game round in minutes.",
+          "default": 5
+        },
         "invitedUserEmails": {
           "type": "array",
           "description": "A list of email addresses of users who have been invited to join this team.",
