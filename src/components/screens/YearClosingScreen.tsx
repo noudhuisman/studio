@@ -56,6 +56,11 @@ export default function YearClosingScreen() {
     const canPartial = indexationSpace >= 1.0;
     const canFull = indexationSpace >= 2.0;
 
+    const disabledReason = useMemo(() => {
+        if (!gameState.pendingDecision) return "Selecteer een indexatie-niveau";
+        return undefined;
+    }, [gameState.pendingDecision]);
+
     return (
         <GameLayout title="Ronde 14: Jaarafsluiting" subtitle="Het jaar zit erop. Tijd voor de balans en indexatie.">
             <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
@@ -171,6 +176,7 @@ export default function YearClosingScreen() {
                         <ConsensusControl 
                             onAllApproved={handleConfirm} 
                             disabled={!gameState.pendingDecision} 
+                            disabledReason={disabledReason}
                         />
                     </CardContent>
                 </Card>

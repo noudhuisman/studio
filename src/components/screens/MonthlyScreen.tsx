@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -434,6 +435,13 @@ export default function MonthlyScreen() {
         );
     };
 
+    const disabledReason = useMemo(() => {
+        if (hasActiveRegulatory) return "Los eerst de toezicht-interventie op";
+        if (gameState.scenarioMode === 'Predefined' && Object.keys(currentPredefinedDecision).length === 0) return "Selecteer minimaal één strategie";
+        if (gameState.scenarioMode === 'AI' && !gameState.pendingMonthlyDecision) return "Omschrijf uw maand-besluit";
+        return undefined;
+    }, [hasActiveRegulatory, gameState.scenarioMode, currentPredefinedDecision, gameState.pendingMonthlyDecision]);
+
     if (isLoading && (!scenario || scenario.round !== currentRound)) {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
@@ -841,6 +849,7 @@ export default function MonthlyScreen() {
                                     (gameState.scenarioMode === 'Predefined' && Object.keys(currentPredefinedDecision).length === 0) || 
                                     (gameState.scenarioMode === 'AI' && !gameState.pendingMonthlyDecision) 
                                 }
+                                disabledReason={disabledReason}
                             />
                         </div>
                     )}

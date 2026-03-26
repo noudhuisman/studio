@@ -241,6 +241,14 @@ export default function SetupScreen() {
     </TabsTrigger>
   );
 
+  const disabledReason = useMemo(() => {
+    if (form.formState.isValid) return undefined;
+    if (isTabInvalid('financieel')) return "Check tabblad Financiële Opzet (min. 10 tekens ambitie)";
+    if (isTabInvalid('risico')) return "Maak keuzes op tabblad Risicobeleid";
+    if (isTabInvalid('communicatie')) return "Maak keuzes op tabblad Communicatie";
+    return "Inrichting is nog incompleet";
+  }, [form.formState.isValid, form.formState.errors]);
+
   if (showIntro && !isReviewMode) {
     return (
         <GameLayout title="Ronde 1: Voorbereiding" subtitle="U bent aangesteld als bestuur.">
@@ -503,7 +511,7 @@ export default function SetupScreen() {
                                     <FormControl><RadioGroupItem value="gespreid" /></FormControl>
                                     <div className="space-y-1">
                                         <FormLabel className="font-semibold cursor-pointer">Spreiden over Tijd</FormLabel>
-                                        <FormDescription>Zorgt voor een stabielere uitkering. 
+                                        <FormDescription>Zorgt for een stabielere uitkering. 
                                             <span className="block mt-1 text-destructive font-semibold text-[10px] flex items-center gap-1 uppercase">
                                                 <Info className="h-3 w-3" /> Attentie AFM: Risico op een te rooskleurig beeld voor de deelnemer.
                                             </span>
@@ -740,6 +748,7 @@ export default function SetupScreen() {
                                         <ConsensusControl 
                                             onAllApproved={onAllApproved} 
                                             disabled={!form.formState.isValid} 
+                                            disabledReason={disabledReason}
                                         />
                                     </div>
                                 )}

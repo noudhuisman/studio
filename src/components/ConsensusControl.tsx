@@ -1,17 +1,19 @@
+
 "use client";
 
 import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from './ui/button';
-import { CheckCircle2, Circle, Users, Crown } from 'lucide-react';
+import { CheckCircle2, Circle, Users, Crown, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ConsensusControlProps {
     onAllApproved: () => void;
     disabled?: boolean;
+    disabledReason?: string;
 }
 
-export default function ConsensusControl({ onAllApproved, disabled }: ConsensusControlProps) {
+export default function ConsensusControl({ onAllApproved, disabled, disabledReason }: ConsensusControlProps) {
     const { gameState, toggleApproval } = useGame();
     
     const members = Object.entries(gameState.memberProfiles || {});
@@ -98,9 +100,17 @@ export default function ConsensusControl({ onAllApproved, disabled }: ConsensusC
                 </Button>
                 
                 {isChairperson ? (
-                    <p className="text-center text-[10px] font-medium text-amber-600">
-                        U bent de voorzitter (VZ). Klik om het besluit definitief te maken.
-                    </p>
+                    <div className="space-y-1">
+                        <p className="text-center text-[10px] font-medium text-amber-600">
+                            U bent de voorzitter (VZ). Klik om het besluit definitief te maken.
+                        </p>
+                        {disabled && disabledReason && (
+                            <div className="flex items-center justify-center gap-1.5 text-destructive animate-in fade-in slide-in-from-top-1">
+                                <AlertCircle className="h-3 w-3" />
+                                <p className="text-[10px] font-bold uppercase tracking-tight">{disabledReason}</p>
+                            </div>
+                        )}
+                    </div>
                 ) : (
                     <p className="text-center text-[10px] font-medium text-muted-foreground">
                         Wachten op de voorzitter (VZ) om de ronde af te sluiten...
