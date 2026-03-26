@@ -4,7 +4,7 @@
 import { useGame } from "@/contexts/GameContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Play, Info, Wrench, Trophy, Loader2, LogOut, Timer, Target, ShieldAlert, Users } from "lucide-react";
+import { Play, Info, Wrench, Trophy, Loader2, LogOut, Timer, Target, ShieldAlert, Users, Sparkles } from "lucide-react";
 import React, { useState } from "react";
 import { CookieLogo } from "../CookieLogo";
 import Link from "next/link";
@@ -57,7 +57,7 @@ export default function StartScreen() {
   }
 
   return (
-    <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16">
+    <div className="flex items-start justify-center min-h-svh bg-background p-4 pt-8 md:pt-16 overflow-y-auto pb-12">
       <Card className="w-full max-w-3xl text-center shadow-2xl border relative animate-in fade-in-0 zoom-in-95 duration-500 overflow-hidden">
         <div className="flex justify-end items-center gap-1 p-2 sm:p-4 bg-muted/10 border-b">
             <Button asChild variant="ghost" size="sm" className="h-8 px-2" title="Topscores">
@@ -92,13 +92,13 @@ export default function StartScreen() {
             Team: <span className="font-bold text-foreground">{gameState.teamName}</span> | Modus: <span className="font-bold text-foreground">{gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}</span>
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6 pb-8">
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed px-2">
+        <CardContent className="space-y-6 pb-8 px-4 sm:px-8">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Stap in de schoenen van een pensioenfondsbestuur en navigeer door de uitdagingen van de nieuwe Wet Toekomst Pensioenen. Neem cruciale beslissingen, reageer op marktontwikkelingen en sta de toezichthouders te woord.
           </p>
 
-          <div className="grid md:grid-cols-2 gap-4 text-left mx-2">
-            <div className="p-4 bg-muted/30 rounded-xl border border-dashed space-y-3">
+          <div className="grid md:grid-cols-2 gap-4 text-left">
+            <div className="p-4 bg-muted/30 rounded-xl border border-dashed space-y-3 h-full">
                 <h4 className="font-bold text-xs flex items-center gap-2 uppercase tracking-wider text-primary">
                     <Target className="h-4 w-4" /> Spelverloop
                 </h4>
@@ -110,7 +110,7 @@ export default function StartScreen() {
                 </ul>
             </div>
 
-            <div className="p-4 bg-primary/5 rounded-xl border border-primary/20 space-y-3">
+            <div className="p-4 bg-primary/5 rounded-xl border border-primary/20 space-y-3 h-full">
                 <h4 className="font-bold text-xs flex items-center gap-2 uppercase tracking-wider text-primary">
                     <ShieldAlert className="h-4 w-4" /> Regels & Scoring
                 </h4>
@@ -125,13 +125,36 @@ export default function StartScreen() {
                     </div>
                     <div className="space-y-1">
                         <p className="text-[11px] font-bold flex items-center gap-1.5"><Users className="h-3 w-3" /> Consensus & Penalty</p>
-                        <p className="text-[10px] text-muted-foreground leading-snug">Bij 3 strikes wordt het bestuur ontslagen. <strong>Let op:</strong> Voor elk bestuurslid dat geen 'Akkoord' geeft bij een besluit, verliest het fonds 1 punt.</p>
+                        <p className="text-[10px] text-muted-foreground leading-snug">Bij 3 strikes wordt het bestuur ontslagen. Voor elk bestuurslid dat geen 'Akkoord' geeft, verliest het fonds 1 punt.</p>
                     </div>
                 </div>
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-3 justify-center px-4 pt-2">
+          <div className="p-4 rounded-xl border bg-muted/10 text-left space-y-3">
+             <h4 className="font-bold text-[10px] sm:text-xs flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
+                {gameState.scenarioMode === 'AI' ? <Sparkles className="h-4 w-4 text-primary" /> : <Info className="h-4 w-4 text-primary" />} 
+                Variant: {gameState.scenarioMode === 'AI' ? 'AI Gestimuleerd' : 'Vast Scenario'}
+             </h4>
+             {gameState.scenarioMode === 'Predefined' ? (
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    In deze variant maakt u keuzes uit vaste <strong>multiple-choice lijsten</strong>. Hierbij kunt u vaak <strong>meerdere antwoorden tegelijk</strong> aanvinken om uw specifieke maandstrategie samen te stellen.
+                </p>
+             ) : (
+                <div className="space-y-3">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                        In de AI variant formuleert u <strong>open antwoorden</strong> op de situaties en vragen. Deze worden door een taalmodel geanalyseerd en beïnvloeden direct het sentiment in de volgende rondes.
+                    </p>
+                    <div className="p-3 bg-amber-50/50 border border-amber-200 rounded-lg">
+                        <p className="text-[10px] text-amber-800 leading-normal italic">
+                            <strong>Duidelijke Disclaimer:</strong> Omdat de feedback wordt gegenereerd door AI, kunnen er fouten of onlogische beoordelingen voorkomen. Dit spel is uitsluitend bedoeld voor plezier en educatieve doeleinden en representeert <strong>geen</strong> officieel standpunt of beleid van de AFM of DNB.
+                        </p>
+                    </div>
+                </div>
+             )}
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-3 justify-center pt-2">
             <Button size="lg" onClick={handleStart} className="w-full md:w-auto px-12 font-bold h-12 shadow-lg" disabled={isStarting}>
               {isStarting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Play className="mr-2 h-5 w-5" />}
               Start de Simulatie
