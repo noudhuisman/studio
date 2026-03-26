@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle } from 'lucide-react';
@@ -31,12 +32,36 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
+  
+  // State to delay sidebar alert visibility to match the popup delay
+  const [canShowSidebarIntervention, setCanShowSidebarIntervention] = useState(false);
+  const lastQuestionRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (gameState.teamName) {
         setEditableTeamName(gameState.teamName);
     }
   }, [gameState.teamName]);
+
+  // Handle sidebar alert delay
+  useEffect(() => {
+    const questionText = gameState.activeRegulatoryQuestion?.question;
+    if (!questionText) {
+      setCanShowSidebarIntervention(false);
+      lastQuestionRef.current = null;
+      return;
+    }
+
+    // If it's a new question, start the 5s timer
+    if (questionText !== lastQuestionRef.current) {
+      setCanShowSidebarIntervention(false);
+      lastQuestionRef.current = questionText;
+      const timer = setTimeout(() => {
+        setCanShowSidebarIntervention(true);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [gameState.activeRegulatoryQuestion?.question]);
 
   // Monitor for latest chat message to show unread indicator
   const latestMessageRef = useMemoFirebase(() => {
@@ -69,10 +94,16 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
 
   const sessionsRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
+    return collection(db, 'teams', gameState.teamId);
+  }, [db, gameState.teamId]); // Dummy trigger for sessions, we actually listen to team sessions below
+
+  // We need to query sessions collection specifically
+  const sessionsColRef = useMemoFirebase(() => {
+    if (!db || !gameState.teamId) return null;
     return collection(db, 'teams', gameState.teamId, 'gameSessions');
   }, [db, gameState.teamId]);
   
-  const { data: teamSessions } = useCollection(sessionsRef);
+  const { data: teamSessions } = useCollection(sessionsColRef);
 
   const sortedSessions = React.useMemo(() => {
     if (!teamSessions) return [];
@@ -322,7 +353,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
           <SidebarSeparator />
           
           <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
-            {hasActiveRegulatory && gameState.localHideRegulatory && (
+            {hasActiveRegulatory && gameState.localHideRegulatory && canShowSidebarIntervention && (
                 <div className="p-2 group-data-[collapsible=icon]:hidden shrink-0">
                     <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-pulse text-[10px] h-8 font-bold" onClick={() => setLocalHideRegulatory(false)}>
                         <ShieldAlert className="h-3 w-3" /> Interventie
