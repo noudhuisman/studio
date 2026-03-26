@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
 import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save } from 'lucide-react';
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import Chat from './Chat';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, updateDoc, collection, query, orderBy } from 'firebase/firestore';
+import { doc, updateDoc, collection, query, orderBy, limit } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from './ui/dialog';
 import { Input } from './ui/input';
@@ -27,6 +27,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const db = useFirestore();
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
+  const [hasUnread, setHasUnread] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
 
@@ -35,6 +36,35 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         setEditableTeamName(gameState.teamName);
     }
   }, [gameState.teamName]);
+
+  // Monitor for latest chat message to show unread indicator
+  const latestMessageRef = useMemoFirebase(() => {
+    if (!db || !gameState.teamId || !gameState.gameSessionId) return null;
+    return query(
+      collection(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId, 'chatMessages'),
+      orderBy('timestamp', 'desc'),
+      limit(1)
+    );
+  }, [db, gameState.teamId, gameState.gameSessionId]);
+
+  const { data: latestMsg } = useCollection(latestMessageRef);
+
+  useEffect(() => {
+    if (showChat) {
+      setHasUnread(false);
+      if (latestMsg && latestMsg.length > 0) {
+        const time = latestMsg[0].timestamp?.toMillis?.() || Date.now();
+        localStorage.setItem(`lastReadChat_${gameState.gameSessionId}`, time.toString());
+      }
+    } else if (latestMsg && latestMsg.length > 0) {
+      const lastRead = parseInt(localStorage.getItem(`lastReadChat_${gameState.gameSessionId}`) || "0");
+      const msgTime = latestMsg[0].timestamp?.toMillis?.() || 0;
+      // Only show unread if the message is from someone else or significantly newer
+      if (msgTime > lastRead && latestMsg[0].senderId !== gameState.user?.uid) {
+        setHasUnread(true);
+      }
+    }
+  }, [latestMsg, showChat, gameState.gameSessionId, gameState.user?.uid]);
 
   const sessionsRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
@@ -394,7 +424,9 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               </div>
               <Button variant={showChat ? "default" : "ghost"} size="icon" className="relative h-8 w-8" onClick={() => setShowChat(!showChat)}>
                 <MessageSquare className="h-4 w-4" />
-                {!showChat && <div className="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full" />}
+                {hasUnread && !showChat && (
+                  <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-destructive rounded-full border-2 border-background animate-pulse" />
+                )}
               </Button>
             </div>
           </header>
