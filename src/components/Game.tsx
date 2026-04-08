@@ -14,7 +14,20 @@ import CrisisScreen from './screens/CrisisScreen';
 import YearClosingScreen from './screens/YearClosingScreen';
 import AuthScreen from './screens/AuthScreen';
 import TeamScreen from './screens/TeamScreen';
+import WaitingNextDayScreen from './screens/WaitingNextDayScreen';
 import { Loader } from './ui/loader';
+
+const isToday = (timestamp: any) => {
+  if (!timestamp) return false;
+  // If it's a Firestore timestamp, it has toDate()
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  const now = new Date();
+  return (
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+  );
+};
 
 export default function Game() {
   const { gameState, setLocalHideRegulatory } = useGame();
@@ -42,7 +55,6 @@ export default function Game() {
     }
 
     // Trigger popup after 5 seconds of the round being active if there is a question
-    // This is mode-agnostic: it works for both 'minutes' and 'daily' timer modes
     if (isHidden && isTimerRunning && isNormalRound && autoShownQuestion !== questionText) {
         const timer = setTimeout(() => {
             setLocalHideRegulatory(false);
@@ -65,8 +77,6 @@ export default function Game() {
       return <AuthScreen />;
     }
 
-    // If we have a teamId/gameSessionId in state but we are still syncing data from Firestore, show loader
-    // to prevent white screen / flashing components with null data.
     if (gameState.teamId && gameState.gameSessionId && gameState.isSyncing) {
         return (
             <div className="flex items-center justify-center min-h-svh bg-background">
@@ -92,6 +102,19 @@ export default function Game() {
       return <MonthlyScreen />;
     }
 
+    // DAILY LOCK LOGIC
+    // If we are in daily mode, and we finished a round today, show waiting screen
+    // unless we are in the lobby (round 0) or the game is over.
+    const isWaitingForNextDay = 
+        gameState.timerMode === 'daily' && 
+        gameState.status === 'InProgress' &&
+        gameState.lastRoundCompletedAt && 
+        isToday(gameState.lastRoundCompletedAt);
+
+    if (isWaitingForNextDay) {
+        return <WaitingNextDayScreen />;
+    }
+
     // NORMAL FLOW
     
     // PRIORITY 1: TRANSITION FLOW (Evaluation -> Intro)
@@ -102,7 +125,6 @@ export default function Game() {
     }
 
     // PRIORITY 2: REGULATORY INTERVENTIONS
-    // Show popup if a question exists AND it's not explicitly hidden by user/timer
     if ((gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation) && !gameState.localHideRegulatory) {
       return <RegulatoryScreen />;
     }

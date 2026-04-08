@@ -29,7 +29,8 @@ export const INITIAL_GAME_STATE: GameState = {
   localHideRegulatory: false,
   timeLeft: 300,
   isSyncing: true,
-  viewingInterventionIndex: null
+  viewingInterventionIndex: null,
+  lastRoundCompletedAt: null
 };
 
 export const MAX_ROUNDS = 14; // Setup (1) + 12 Months (2-13) + Year Closing (14)

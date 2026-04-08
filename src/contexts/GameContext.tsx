@@ -194,6 +194,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               activeRegulatoryQuestion: data.activeRegulatoryQuestion || null,
               lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
               transitionStep: data.transitionStep || 'none',
+              lastRoundCompletedAt: data.lastRoundCompletedAt || null,
               localHideRegulatory: nextHide,
               isSyncing: false
             };
@@ -442,7 +443,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         startedAt: serverTimestamp(),
         pendingDecision: null,
         pendingMonthlyDecision: null,
-        approvals: {}
+        approvals: {},
+        lastRoundCompletedAt: null
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -484,7 +486,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         approvals: {},
         transitionStep: 'intro',
         history: arrayUnion(setupEvent),
-        totalScore: gameState.totalScore + consensusPenalty
+        totalScore: gameState.totalScore + consensusPenalty,
+        lastRoundCompletedAt: serverTimestamp()
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -528,7 +531,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         approvals: {}, 
         pendingDecision: null,
         pendingMonthlyDecision: null,
-        transitionStep: startStep
+        transitionStep: startStep,
+        lastRoundCompletedAt: serverTimestamp()
     };
 
     if (isLastAction) {
@@ -643,7 +647,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingDecision: null,
         pendingMonthlyDecision: null,
         approvals: {},
-        transitionStep: startStep
+        transitionStep: startStep,
+        lastRoundCompletedAt: serverTimestamp()
     };
 
     if (isGameOver) {
@@ -681,6 +686,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingMonthlyDecision: null,
         approvals: {},
         transitionStep: 'none',
+        lastRoundCompletedAt: null,
         timeLeft: prev.timerMode === 'daily' ? getSecondsUntilMidnight() : prev.defaultTimerMins * 60
     }));
   }, []);

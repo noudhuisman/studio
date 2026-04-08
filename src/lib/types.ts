@@ -109,6 +109,7 @@ export type GameState = {
   approvals: Record<string, boolean>;
   memberProfiles: Record<string, { displayName: string; email: string }>;
   transitionStep: TransitionStep;
+  lastRoundCompletedAt: any;
   // Local (non-synced) UI state
   localHideRegulatory: boolean;
   timeLeft: number;

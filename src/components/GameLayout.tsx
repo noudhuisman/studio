@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Clock, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -33,7 +33,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
   const [editableTeamName, setEditableTeamName] = useState(gameState.teamName || '');
   
-  // State to delay sidebar alert visibility to match the popup delay
   const [canShowSidebarIntervention, setCanShowSidebarIntervention] = useState(false);
   const lastQuestionRef = useRef<string | null>(null);
 
@@ -43,7 +42,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     }
   }, [gameState.teamName]);
 
-  // Handle sidebar alert delay
   useEffect(() => {
     const questionText = gameState.activeRegulatoryQuestion?.question;
     if (!questionText) {
@@ -52,7 +50,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
       return;
     }
 
-    // If it's a new question, start the 5s timer
     if (questionText !== lastQuestionRef.current) {
       setCanShowSidebarIntervention(false);
       lastQuestionRef.current = questionText;
@@ -63,7 +60,6 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     }
   }, [gameState.activeRegulatoryQuestion?.question]);
 
-  // Monitor for latest chat message to show unread indicator
   const latestMessageRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return null;
     return query(
@@ -85,14 +81,12 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
     } else if (latestMsg && latestMsg.length > 0) {
       const lastRead = parseInt(localStorage.getItem(`lastReadChat_${gameState.gameSessionId}`) || "0");
       const msgTime = latestMsg[0].timestamp?.toMillis?.() || 0;
-      // Only show unread if the message is from someone else or significantly newer
       if (msgTime > lastRead && latestMsg[0].senderId !== gameState.user?.uid) {
         setHasUnread(true);
       }
     }
   }, [latestMsg, showChat, gameState.gameSessionId, gameState.user?.uid]);
 
-  // We need to query sessions collection specifically
   const sessionsColRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
     return collection(db, 'teams', gameState.teamId, 'gameSessions');
@@ -123,8 +117,13 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast]);
 
   const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
+    
+    if (gameState.timerMode === 'daily') {
+        return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
@@ -455,8 +454,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full border">
-                <Timer className={cn("h-3.5 w-3.5", gameState.timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />
-                <span className={cn("font-mono text-xs font-bold", gameState.timeLeft < 60 && "text-destructive")}>
+                {gameState.timerMode === 'daily' ? <Clock className="h-3.5 w-3.5 text-primary" /> : <Timer className={cn("h-3.5 w-3.5", gameState.timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />}
+                <span className={cn("font-mono text-xs font-bold", gameState.timeLeft < 60 && gameState.timerMode === 'minutes' && "text-destructive")}>
                   {formatTime(gameState.timeLeft)}
                 </span>
               </div>
