@@ -375,13 +375,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
+    // Chairperson is always considered an approver
     const approvers = Object.entries(gameState.memberProfiles)
-        .filter(([uid, _]) => gameState.approvals[uid])
+        .filter(([uid, _]) => gameState.approvals[uid] || uid === gameState.chairpersonId)
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
     
     const nonApproversCount = Object.keys(gameState.memberProfiles).length - approvers.length;
     const nonApprovers = Object.entries(gameState.memberProfiles)
-        .filter(([uid, _]) => !gameState.approvals[uid])
+        .filter(([uid, _]) => !gameState.approvals[uid] && uid !== gameState.chairpersonId)
         .map(([_, profile]) => profile.displayName);
 
     // Apply consensus penalty: -1 point for each board member not agreed
@@ -404,7 +405,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         requestResourceData: { history: historyEvent }
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore, gameState.approvals, gameState.memberProfiles]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.totalScore, gameState.approvals, gameState.memberProfiles, gameState.chairpersonId]);
 
   const addRoundScore = useCallback((round: number, score: number, text: string, regulator?: 'DNB' | 'AFM') => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
@@ -458,13 +459,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
+    // Chairperson is always considered an approver
     const approvers = Object.entries(gameState.memberProfiles)
-        .filter(([uid, _]) => gameState.approvals[uid])
+        .filter(([uid, _]) => gameState.approvals[uid] || uid === gameState.chairpersonId)
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
     
     const nonApproversCount = Object.keys(gameState.memberProfiles).length - approvers.length;
     const nonApprovers = Object.entries(gameState.memberProfiles)
-        .filter(([uid, _]) => !gameState.approvals[uid])
+        .filter(([uid, _]) => !gameState.approvals[uid] && uid !== gameState.chairpersonId)
         .map(([_, profile]) => profile.displayName);
 
     // Apply consensus penalty: -1 point for each board member not agreed
@@ -495,7 +497,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId, gameState.totalScore, gameState.memberProfiles, gameState.approvals]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.totalScore, gameState.memberProfiles, gameState.approvals, gameState.chairpersonId]);
 
   const addMonthlyReport = useCallback((report: GenerateMonthlyScenarioOutput, round: number) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;

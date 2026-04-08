@@ -21,7 +21,8 @@ export default function ConsensusControl({ onAllApproved, disabled, disabledReas
     const isChairperson = myUid === gameState.chairpersonId;
     const myApproval = myUid ? (gameState.approvals[myUid] || false) : false;
 
-    const approvedCount = Object.values(gameState.approvals).filter(Boolean).length;
+    // Chairperson is always considered approved
+    const approvedCount = members.filter(([uid]) => gameState.approvals[uid] || uid === gameState.chairpersonId).length;
 
     const handleAction = (e: React.FormEvent) => {
         e.preventDefault();
@@ -43,7 +44,8 @@ export default function ConsensusControl({ onAllApproved, disabled, disabledReas
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {members.map(([uid, profile]) => {
-                        const isApproved = gameState.approvals[uid] || false;
+                        // Chairperson is always green/approved in UI
+                        const isApproved = gameState.approvals[uid] || uid === gameState.chairpersonId;
                         const isMe = uid === myUid;
                         const isMemberChair = uid === gameState.chairpersonId;
                         return (
@@ -78,7 +80,7 @@ export default function ConsensusControl({ onAllApproved, disabled, disabledReas
                     type="button"
                     onClick={handleAction}
                     disabled={disabled}
-                    variant={myApproval ? "default" : "outline"}
+                    variant={(isChairperson || myApproval) ? "default" : "outline"}
                     className={cn(
                         "w-full h-10 text-sm font-bold transition-all border shadow-sm",
                         isChairperson 
@@ -94,7 +96,7 @@ export default function ConsensusControl({ onAllApproved, disabled, disabledReas
                         myApproval ? (
                             <><CheckCircle2 className="mr-2 h-4 w-4" /> U bent Akkoord</>
                         ) : (
-                            "Ik geef Akkoord voor dit besluit"
+                            "Ik geef Akkoord for dit besluit"
                         )
                     )}
                 </Button>
