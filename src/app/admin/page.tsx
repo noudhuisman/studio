@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock, Timer, Calendar } from 'lucide-react';
+import { Terminal, Users, Trash2, UserPlus, ShieldAlert, Lock, Timer, Calendar, Infinity } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
@@ -80,12 +80,12 @@ function AdminPage() {
     }
   };
 
-  const handleUpdateTimerMode = async (teamId: string, mode: 'minutes' | 'daily') => {
+  const handleUpdateTimerMode = async (teamId: string, mode: 'minutes' | 'daily' | 'none') => {
     if (!db) return;
     try {
         const teamRef = doc(db, 'teams', teamId);
         await updateDoc(teamRef, { timerMode: mode });
-        toast({ title: "Timer modus bijgewerkt", description: `Modus ingesteld op ${mode === 'daily' ? 'Middernacht deadline' : 'Vaste minuten'}.` });
+        toast({ title: "Timer modus bijgewerkt", description: `Modus ingesteld op ${mode === 'daily' ? 'Middernacht deadline' : mode === 'none' ? 'Geen limiet' : 'Vaste minuten'}.` });
     } catch (e) {
         toast({ variant: 'destructive', title: "Fout", description: "Kon timer modus niet bijwerken." });
     }
@@ -273,7 +273,7 @@ function AdminPage() {
                                         <RadioGroup 
                                             value={team.timerMode || 'minutes'} 
                                             onValueChange={(val) => handleUpdateTimerMode(team.id, val as any)}
-                                            className="grid grid-cols-2 gap-2"
+                                            className="grid grid-cols-1 sm:grid-cols-3 gap-2"
                                         >
                                             <div className="flex items-center space-x-2 border p-2 rounded cursor-pointer hover:bg-muted/50">
                                                 <RadioGroupItem value="minutes" id={`timer-min-${team.id}`} />
@@ -281,12 +281,16 @@ function AdminPage() {
                                             </div>
                                             <div className="flex items-center space-x-2 border p-2 rounded cursor-pointer hover:bg-muted/50">
                                                 <RadioGroupItem value="daily" id={`timer-day-${team.id}`} />
-                                                <Label htmlFor={`timer-day-${team.id}`} className="text-[10px] cursor-pointer">Dagelijks (00:00)</Label>
+                                                <Label htmlFor={`timer-day-${team.id}`} className="text-[10px] cursor-pointer">Dagelijks</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2 border p-2 rounded cursor-pointer hover:bg-muted/50">
+                                                <RadioGroupItem value="none" id={`timer-none-${team.id}`} />
+                                                <Label htmlFor={`timer-none-${team.id}`} className="text-[10px] cursor-pointer">Geen limiet</Label>
                                             </div>
                                         </RadioGroup>
                                     </div>
 
-                                    {(team.timerMode !== 'daily') && (
+                                    {(team.timerMode === 'minutes' || !team.timerMode) && (
                                         <div className="flex items-center gap-4 p-3 rounded border bg-card shadow-sm">
                                             <Timer className="h-5 w-5 text-primary" />
                                             <div className="flex-1 space-y-1">
@@ -313,6 +317,15 @@ function AdminPage() {
                                             <Calendar className="h-5 w-5 text-amber-600" />
                                             <p className="text-[10px] text-amber-800 leading-tight">
                                                 <strong>Dagelijkse modus actief:</strong> De deadline voor elke ronde is middernacht (00:00) van de huidige dag.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {team.timerMode === 'none' && (
+                                        <div className="flex items-center gap-3 p-3 rounded border bg-blue-50 border-blue-200">
+                                            <Infinity className="h-5 w-5 text-blue-600" />
+                                            <p className="text-[10px] text-blue-800 leading-tight">
+                                                <strong>Geen tijdslimiet:</strong> Er loopt geen klok en het bestuur kan onbeperkt de tijd nemen voor een besluit.
                                             </p>
                                         </div>
                                     )}

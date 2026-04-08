@@ -104,7 +104,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    if (gameState.timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
+    if (gameState.timerMode !== 'none' && gameState.timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
         if (gameState.user?.uid === gameState.chairpersonId) {
             failRoundByTimeout();
             toast({
@@ -114,7 +114,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             });
         }
     }
-  }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast]);
+  }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast, gameState.timerMode]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -453,12 +453,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full border">
-                {gameState.timerMode === 'daily' ? <Clock className="h-3.5 w-3.5 text-primary" /> : <Timer className={cn("h-3.5 w-3.5", gameState.timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />}
-                <span className={cn("font-mono text-xs font-bold", gameState.timeLeft < 60 && gameState.timerMode === 'minutes' && "text-destructive")}>
-                  {formatTime(gameState.timeLeft)}
-                </span>
-              </div>
+              {gameState.timerMode !== 'none' && (
+                <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full border">
+                  {gameState.timerMode === 'daily' ? <Clock className="h-3.5 w-3.5 text-primary" /> : <Timer className={cn("h-3.5 w-3.5", gameState.timeLeft < 60 ? "text-destructive animate-pulse" : "text-primary")} />}
+                  <span className={cn("font-mono text-xs font-bold", gameState.timeLeft < 60 && gameState.timerMode === 'minutes' && "text-destructive")}>
+                    {formatTime(gameState.timeLeft)}
+                  </span>
+                </div>
+              )}
               <button 
                 onClick={() => setShowChat(!showChat)}
                 className={cn(
@@ -496,7 +498,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Team Instellingen</DialogTitle>
-                <DialogDescription>Pas de instellingen voor {gameState.teamName} aan.</DialogDescription>
+                <DialogDescription>Pas de instellingen for {gameState.teamName} aan.</DialogDescription>
             </DialogHeader>
             <div className="space-y-6 py-4">
                 <div className="space-y-2">

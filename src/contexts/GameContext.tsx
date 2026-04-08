@@ -96,6 +96,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   // Real-time Timer Logic
   useEffect(() => {
     const shouldTimerRun = 
+        gameState.timerMode !== 'none' &&
         gameState.round >= 2 && 
         gameState.round <= 14 && 
         !gameState.viewingRound && 
@@ -131,7 +132,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       if (gameState.transitionStep !== 'none' || gameState.round < 2) {
           if (gameState.timerMode === 'daily') {
               setGameState(prev => ({ ...prev, timeLeft: getSecondsUntilMidnight() }));
-          } else {
+          } else if (gameState.timerMode === 'minutes') {
               setGameState(prev => ({ ...prev, timeLeft: prev.defaultTimerMins * 60 }));
           }
       }

@@ -60,8 +60,8 @@
         },
         "timerMode": {
           "type": "string",
-          "description": "The type of timer used for the rounds ('minutes' or 'daily').",
-          "enum": ["minutes", "daily"],
+          "description": "The type of timer used for the rounds ('minutes', 'daily' or 'none').",
+          "enum": ["minutes", "daily", "none"],
           "default": "minutes"
         },
         "defaultTimerMins": {

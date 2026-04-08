@@ -56,7 +56,7 @@ export type RegulatoryQuestion = {
 };
 
 export type ScenarioMode = 'AI' | 'Predefined';
-export type TimerMode = 'minutes' | 'daily';
+export type TimerMode = 'minutes' | 'daily' | 'none';
 
 export type RoundScore = {
   round: number;

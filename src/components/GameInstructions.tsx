@@ -3,13 +3,15 @@
 
 import React from 'react';
 import { useGame } from "@/contexts/GameContext";
-import { Target, ShieldAlert, Timer, Trophy, Users, Sparkles, Info } from "lucide-react";
+import { Target, ShieldAlert, Timer, Trophy, Users, Sparkles, Info, Infinity } from "lucide-react";
 
 export function GameInstructions() {
   const { gameState } = useGame();
 
   const timerDescription = gameState.timerMode === 'daily' 
     ? "U heeft elke dag tot middernacht (00:00) de tijd voor een besluit."
+    : gameState.timerMode === 'none'
+    ? "Er is voor dit team geen tijdslimiet ingesteld. U kunt rustig overleggen."
     : `U heeft ${gameState.defaultTimerMins} minuten per maand.`;
 
   return (
@@ -33,8 +35,14 @@ export function GameInstructions() {
             </h4>
             <div className="space-y-3">
                 <div className="space-y-1">
-                    <p className="text-[11px] font-bold flex items-center gap-1.5"><Timer className="h-3 w-3" /> De Timer</p>
-                    <p className="text-[10px] text-muted-foreground leading-snug">{timerDescription} Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike).</p>
+                    <p className="text-[11px] font-bold flex items-center gap-1.5">
+                        {gameState.timerMode === 'none' ? <Infinity className="h-3 w-3" /> : <Timer className="h-3 w-3" />} 
+                        De Timer
+                    </p>
+                    <p className="text-[10px] text-muted-foreground leading-snug">
+                        {timerDescription} 
+                        {gameState.timerMode !== 'none' && " Lukt een besluit niet op tijd? Dan grijpt de AFM in wegens besluiteloosheid (-10 punten + strike)."}
+                    </p>
                 </div>
                 <div className="space-y-1">
                     <p className="text-[11px] font-bold flex items-center gap-1.5"><Trophy className="h-3 w-3" /> Puntentelling</p>
