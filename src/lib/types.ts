@@ -40,6 +40,8 @@ export type TimelineEvent = {
   description: string;
   type: 'report' | 'decision' | 'event' | 'regulatory' | 'score';
   score?: number;
+  consensusPenalty?: number;
+  totalScoreChange?: number;
   regulator?: 'DNB' | 'AFM';
   approvers?: string[];
   nonApprovers?: string[];

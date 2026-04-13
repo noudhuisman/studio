@@ -70,7 +70,6 @@ export default function RegulatoryScreen() {
   const viewingEvent = gameState.viewingInterventionIndex !== null ? gameState.history[gameState.viewingInterventionIndex] : null;
   const isReviewMode = !!viewingEvent;
 
-  // Scroll to top when question or evaluation appears
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [showIntro, gameState.lastRegulatoryEvaluation]);
@@ -151,10 +150,16 @@ export default function RegulatoryScreen() {
   useEffect(() => {
     if (isReviewMode) return;
     if (question && question.question !== lastQuestionTextRef.current) {
+        const isActuallyNewQuestion = lastQuestionTextRef.current !== null;
         lastQuestionTextRef.current = question.question;
-        setShowIntro(true);
-        const initialVal = isFixedMode ? {} : "";
-        form.reset({ answer: initialVal });
+        
+        if (isActuallyNewQuestion && !gameState.pendingDecision) {
+            setShowIntro(true);
+            const initialVal = isFixedMode ? {} : "";
+            form.reset({ answer: initialVal });
+        } else {
+            setShowIntro(false);
+        }
         
         const options = answerMap[question.question];
         if (options && Array.isArray(options)) {
@@ -163,7 +168,7 @@ export default function RegulatoryScreen() {
             setShuffledOptions([]);
         }
     }
-  }, [question, form, isFixedMode, isReviewMode]);
+  }, [question, form, isFixedMode, isReviewMode, gameState.pendingDecision]);
 
   const currentAnswerValue = form.watch('answer');
 

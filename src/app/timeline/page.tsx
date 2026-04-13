@@ -5,7 +5,7 @@ import React from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle, History, Expand } from 'lucide-react';
+import { ArrowLeft, FileText, Hand, Drama, ShieldCheck, Star, Users, Quote, TrendingUp, Landmark, AlertCircle, History, Expand, Calculator } from 'lucide-react';
 import Link from 'next/link';
 import { TimelineEvent } from '@/lib/types';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -37,7 +37,9 @@ export default function TimelinePage() {
                     decision,
                     evaluations,
                     title: report?.title || decision?.title || (r === 1 ? "Inrichting van het Fonds" : `Maandoverzicht Ronde ${r}`),
-                    totalScore: evaluations.reduce((acc, s) => acc + (s.score || 0), 0)
+                    totalScore: evaluations.reduce((acc, s) => acc + (s.score || 0), 0),
+                    consensusPenalty: decision?.consensusPenalty,
+                    eventScore: decision?.score
                 });
             }
 
@@ -52,6 +54,8 @@ export default function TimelinePage() {
                     title: `Tussenronde: Interventie ${reg.regulator}`,
                     description: reg.description,
                     score: reg.score,
+                    consensusPenalty: reg.consensusPenalty,
+                    totalScoreChange: reg.totalScoreChange,
                     approvers: reg.approvers,
                     historyIndex
                 });
@@ -75,6 +79,7 @@ export default function TimelinePage() {
 
     const renderCard = (item: any) => {
         if (item.type === 'round') {
+            const totalChange = (item.eventScore || 0) + (item.consensusPenalty || 0);
             return (
                 <Card 
                     className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full overflow-hidden"
@@ -83,18 +88,30 @@ export default function TimelinePage() {
                     <CardHeader className="pb-3 border-b bg-muted/10 shrink-0">
                         <div className="flex items-center justify-between">
                             <Badge variant="outline" className="font-bold text-[10px]">Ronde {item.round}</Badge>
-                            {item.totalScore !== 0 && (
+                            {totalChange !== 0 && (
                                 <Badge className={cn(
                                     "font-mono text-[10px]",
-                                    item.totalScore > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
+                                    totalChange > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
                                 )}>
-                                    {item.totalScore > 0 ? '+' : ''}{item.totalScore} ptn
+                                    {totalChange > 0 ? '+' : ''}{totalChange} ptn
                                 </Badge>
                             )}
                         </div>
                         <CardTitle className="text-sm pt-2 line-clamp-2 leading-tight font-bold">{item.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
+                        {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
+                            <div className="p-2 rounded bg-destructive/5 border border-destructive/10 space-y-1">
+                                <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
+                                    <Calculator className="h-3 w-3" /> Scoreverloop
+                                </div>
+                                <div className="flex justify-between text-[10px] font-medium">
+                                    <span className="text-muted-foreground">Consensus Penalty:</span>
+                                    <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
+                                </div>
+                            </div>
+                        )}
+
                         {item.report && (
                             <div className="space-y-1">
                                 <div className="flex items-center gap-1.5 text-[9px] font-black text-muted-foreground uppercase tracking-widest">
@@ -123,9 +140,16 @@ export default function TimelinePage() {
                                 </div>
                                 <div className="space-y-2">
                                     {item.evaluations.map((ev: any, i: number) => (
-                                        <div key={i} className="text-[10px] leading-relaxed p-2 rounded bg-muted/20 border border-muted/30">
-                                            <span className="font-bold text-foreground block mb-0.5">{ev.regulator}</span>
-                                            <span className="text-muted-foreground">{ev.description}</span>
+                                        <div key={i} className="text-[10px] leading-relaxed p-2 rounded bg-muted/20 border border-muted/30 flex justify-between items-start gap-2">
+                                            <div className="flex-1">
+                                                <span className="font-bold text-foreground block mb-0.5">{ev.regulator}</span>
+                                                <span className="text-muted-foreground">{ev.description}</span>
+                                            </div>
+                                            {ev.score !== 0 && (
+                                                <span className={cn("font-bold shrink-0", ev.score > 0 ? "text-primary" : "text-destructive")}>
+                                                    {ev.score > 0 ? '+' : ''}{ev.score}
+                                                </span>
+                                            )}
                                         </div>
                                     ))}
                                 </div>
@@ -147,12 +171,12 @@ export default function TimelinePage() {
                             <Badge variant="destructive" className="font-bold text-[10px]">Interventie</Badge>
                             <span className="text-[9px] font-black text-destructive/70 uppercase">RONDE {item.round}</span>
                         </div>
-                        {item.score !== undefined && (
+                        {item.totalScoreChange !== undefined && item.totalScoreChange !== 0 && (
                             <Badge className={cn(
                                 "font-mono text-[10px]",
-                                item.score === 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
+                                item.totalScoreChange > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
                             )}>
-                                {item.score > 0 ? '+' : ''}{item.score} ptn
+                                {item.totalScoreChange > 0 ? '+' : ''}{item.totalScoreChange} ptn
                             </Badge>
                         )}
                     </div>
@@ -161,6 +185,28 @@ export default function TimelinePage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
+                    {(item.score !== 0 || (item.consensusPenalty !== undefined && item.consensusPenalty !== 0)) && (
+                        <div className="p-2 rounded bg-destructive/10 border border-destructive/20 space-y-1">
+                            <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
+                                <Calculator className="h-3 w-3" /> Scoreverloop
+                            </div>
+                            <div className="space-y-0.5">
+                                {item.score !== 0 && (
+                                    <div className="flex justify-between text-[10px] font-medium">
+                                        <span className="text-muted-foreground">Toezicht Oordeel:</span>
+                                        <span className="text-destructive font-bold">{item.score} ptn</span>
+                                    </div>
+                                )}
+                                {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
+                                    <div className="flex justify-between text-[10px] font-medium">
+                                        <span className="text-muted-foreground">Consensus Penalty:</span>
+                                        <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
                     <div className="space-y-2">
                         <div className="flex items-center gap-1.5 text-[9px] font-black text-destructive uppercase tracking-widest">
                             <ShieldCheck className="h-3 w-3" /> Beoordeling Toezicht

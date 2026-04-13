@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Loader } from '../ui/loader';
 import { getMonthlyScenarioAction } from '@/app/actions';
 import { GenerateMonthlyScenarioOutput } from '@/ai/flows/generate-monthly-scenario';
-import { FundSettings, StoredMonthlyReport, RisicoBeleid } from '@/lib/types';
+import { FundSettings, StoredMonthlyReport, RisicoBeleid, TimelineEvent } from '@/lib/types';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { getRandomScenario } from '@/lib/scenarios';
@@ -27,7 +27,7 @@ import { Badge } from '../ui/badge';
 const RISK_PROFILE_WEIGHTS: Record<string, { aandelen: number; obligaties: number; vastgoed: number }> = {
     'zeer defensief': { aandelen: 0.10, obligaties: 0.80, vastgoed: 0.10 },
     'defensief': { aandelen: 0.25, obligaties: 0.65, vastgoed: 0.10 },
-    'neutraal': { aandelen: 0.50, obligaties: 0.40, vastgoed: 0.10 },
+    'neutraal': { aandelen: 0.50, optimistisch: 0.40, vastgoed: 0.10 },
     'offensief': { aandelen: 0.75, obligaties: 0.15, vastgoed: 0.10 },
     'zeer offensief': { aandelen: 0.90, obligaties: 0.00, vastgoed: 0.10 }
 };
@@ -84,7 +84,6 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
-// Format helpers for EU style
 const formatPercent = (val: number) => {
     if (isNaN(val)) return '0,00%';
     return new Intl.NumberFormat('nl-NL', { 
@@ -171,7 +170,22 @@ export default function MonthlyScreen() {
         return gameState.monthlyReports.find(r => r.round === currentRound - 1);
     }, [currentRound, gameState.monthlyReports]);
 
-    // Scroll to top on every step change or round change
+    const prevRoundEvents = useMemo(() => {
+        return gameState.history.filter(e => e.round === currentRound - 1);
+    }, [currentRound, gameState.history]);
+
+    const prevScoreBreakdown = useMemo(() => {
+        const decision = prevRoundEvents.find(e => e.type === 'decision');
+        const scores = prevRoundEvents.filter(e => e.type === 'score');
+        const interventions = prevRoundEvents.filter(e => e.type === 'regulatory');
+
+        return {
+            consensusPenalty: decision?.consensusPenalty || 0,
+            baseScores: scores.map(s => ({ label: s.regulator || 'Toezicht', score: s.score || 0 })),
+            interventionScores: interventions.map(i => ({ label: `Interventie ${i.regulator}`, score: i.totalScoreChange || 0 }))
+        };
+    }, [prevRoundEvents]);
+
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         const scrollContainers = document.querySelectorAll('.overflow-y-auto');
@@ -232,11 +246,6 @@ export default function MonthlyScreen() {
         updatePendingMonthlyDecision(next);
     };
 
-    const handleTextareaChange = (value: string) => {
-        if (isReviewMode) return;
-        handleTextareaChangeInternal(value);
-    };
-
     const handleTextareaChangeInternal = (value: string) => {
         updatePendingMonthlyDecision(value);
     }
@@ -278,7 +287,6 @@ export default function MonthlyScreen() {
 
                     let pref: 'AFM' | 'DNB' | 'NONE' | 'STRICT_NO_QUESTIONS' = 'NONE';
                     
-                    // CRUCIAAL: Geen vragen in ronde 1, 2 en 3
                     if (currentRound < 4) {
                         pref = 'STRICT_NO_QUESTIONS';
                     } else {
@@ -347,7 +355,6 @@ export default function MonthlyScreen() {
                 type: 'report'
             });
 
-            // STRIKTE CONTROLE: Alleen vragen vanaf ronde 4
             if (currentRound >= 4) {
                 const afmCount = gameState.history.filter(h => h.regulator === 'AFM' && h.type === 'regulatory').length;
                 const dnbCount = gameState.history.filter(h => h.regulator === 'DNB' && h.type === 'regulatory').length;
@@ -419,7 +426,8 @@ export default function MonthlyScreen() {
         addHistoryEvent({
             title: `Besluit Ronde ${currentRound}`,
             description: decisionText || "Geen actie ondernomen.",
-            type: 'decision'
+            type: 'decision',
+            score: 0
         });
         advanceRound();
     }
@@ -476,9 +484,13 @@ export default function MonthlyScreen() {
     if (!scenario || scenario.round !== currentRound) return null;
 
     if (transitionStep === 'evaluation') {
+        const totalRoundChange = prevScoreBreakdown.consensusPenalty + 
+            prevScoreBreakdown.baseScores.reduce((a, b) => a + b.score, 0) +
+            prevScoreBreakdown.interventionScores.reduce((a, b) => a + b.score, 0);
+
         return (
             <GameLayout title={`Ronde ${currentRound}: Terugblik`} subtitle="Impact van uw besluiten">
-                <div className="flex items-center justify-center py-2 md:py-6">
+                <div className="flex flex-col items-center py-2 md:py-6 gap-6">
                     <Card className="w-full max-w-2xl border-primary/20 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden">
                         <CardHeader className="bg-primary/5 py-4 text-center border-b">
                             <div className="flex justify-center mb-2">
@@ -487,7 +499,7 @@ export default function MonthlyScreen() {
                                 </div>
                             </div>
                             <CardTitle className="text-xl md:text-2xl font-extrabold tracking-tight">Beleving van de Deelnemers</CardTitle>
-                            <CardDescription className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">Evaluatie van uw vorige keuzes</CardDescription>
+                            <CardDescription className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">Evaluatie van ronde {currentRound - 1}</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 pb-6 space-y-6">
                             <div className="space-y-4">
@@ -497,14 +509,48 @@ export default function MonthlyScreen() {
                                         "{scenario.participantFeedback || "De koekebakkers wachten uw acties af."}"
                                     </p>
                                 </div>
-                                <div className="text-center px-4">
-                                    <p className="text-[11px] text-muted-foreground leading-relaxed italic">
-                                        Gebaseerd op reacties van de werkvloer en het 'Koekebakkers-forum'.
-                                    </p>
-                                </div>
                             </div>
+                        </CardContent>
+                    </Card>
 
-                            <div className="flex justify-center pt-2">
+                    <Card className="w-full max-w-2xl border-accent/20 shadow-xl animate-in slide-in-from-bottom-4 duration-700 delay-300">
+                        <CardHeader className="py-3 bg-accent/5 border-b">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Calculator className="h-5 w-5 text-accent-foreground" />
+                                    <CardTitle className="text-base font-bold">Financieel & Toezicht Resultaat</CardTitle>
+                                </div>
+                                <Badge className={cn("font-mono font-black", totalRoundChange >= 0 ? "bg-primary" : "bg-destructive")}>
+                                    {totalRoundChange >= 0 ? '+' : ''}{totalRoundChange} punten
+                                </Badge>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="pt-4 space-y-3">
+                            {prevScoreBreakdown.baseScores.map((s, i) => (
+                                <div key={i} className="flex justify-between items-center text-sm p-2 rounded bg-muted/20">
+                                    <span className="font-medium">{s.label} oordeel</span>
+                                    <span className={cn("font-bold", s.score >= 0 ? "text-primary" : "text-destructive")}>
+                                        {s.score >= 0 ? '+' : ''}{s.score}
+                                    </span>
+                                </div>
+                            ))}
+                            {prevScoreBreakdown.interventionScores.map((s, i) => (
+                                <div key={i} className="flex justify-between items-center text-sm p-2 rounded bg-destructive/5 border border-destructive/10">
+                                    <span className="font-medium text-destructive">{s.label}</span>
+                                    <span className="font-bold text-destructive">{s.score}</span>
+                                </div>
+                            ))}
+                            {prevScoreBreakdown.consensusPenalty !== 0 && (
+                                <div className="flex justify-between items-center text-sm p-2 rounded bg-amber-50 border border-amber-100">
+                                    <div className="flex flex-col">
+                                        <span className="font-medium text-amber-800">Consensus Penalty</span>
+                                        <span className="text-[10px] text-amber-600 italic">-1 punt per lid dat niet op 'Akkoord' stond</span>
+                                    </div>
+                                    <span className="font-bold text-amber-700">{prevScoreBreakdown.consensusPenalty}</span>
+                                </div>
+                            )}
+                            
+                            <div className="flex justify-center pt-4">
                                 <Button size="lg" onClick={() => setTransitionStep('intro')} className="w-full md:w-auto px-10 h-12 text-base font-extrabold shadow-xl hover:scale-[1.02] transition-transform">
                                     Naar Ronde {currentRound} <ArrowRight className="ml-2 h-5 w-5" />
                                 </Button>
@@ -811,7 +857,7 @@ export default function MonthlyScreen() {
                                     ) : (
                                         <Textarea 
                                             value={typeof gameState.pendingMonthlyDecision === 'string' ? gameState.pendingMonthlyDecision : ""}
-                                            onChange={(e) => handleTextareaChange(e.target.value)}
+                                            onChange={(e) => handleTextareaChangeInternal(e.target.value)}
                                             placeholder="Beschrijf hier uw communicatie actie(s) en de doelgroepen..." 
                                             rows={4}
                                         />

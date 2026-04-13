@@ -11,7 +11,6 @@ import { doc, onSnapshot, updateDoc, serverTimestamp, arrayUnion, deleteField } 
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-// Helper to remove undefined values from objects before Firestore updates
 const sanitizeData = (data: any): any => {
   if (Array.isArray(data)) {
     return data.map(v => (v && typeof v === 'object') ? sanitizeData(v) : v).filter(v => v !== undefined);
@@ -25,7 +24,6 @@ const sanitizeData = (data: any): any => {
   return data;
 };
 
-// Helper to calculate seconds until midnight
 const getSecondsUntilMidnight = () => {
     const now = new Date();
     const midnight = new Date(now);
@@ -93,7 +91,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, user: firebaseUser }));
   }, [firebaseUser]);
 
-  // Real-time Timer Logic
   useEffect(() => {
     const shouldTimerRun = 
         gameState.timerMode !== 'none' &&
@@ -106,7 +103,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     if (shouldTimerRun) {
       if (!timerRef.current) {
-        // Initial sync for Daily mode
         if (gameState.timerMode === 'daily') {
             setGameState(prev => ({ ...prev, timeLeft: getSecondsUntilMidnight() }));
         }
@@ -114,8 +110,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         timerRef.current = setInterval(() => {
           setGameState(prev => {
             if (prev.timeLeft <= 0) return prev;
-            
-            // In Daily mode, we recalibrate slightly every tick to stay in sync with system clock
             if (prev.timerMode === 'daily') {
                 return { ...prev, timeLeft: getSecondsUntilMidnight() };
             }
@@ -128,7 +122,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
-      // If we are in evaluation/intro or setup, keep/reset timer to default
       if (gameState.transitionStep !== 'none' || gameState.round < 2) {
           if (gameState.timerMode === 'daily') {
               setGameState(prev => ({ ...prev, timeLeft: getSecondsUntilMidnight() }));
@@ -146,7 +139,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins, gameState.timerMode]);
 
-  // Firestore Listeners
   useEffect(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) {
         setGameState(prev => ({ ...prev, isSyncing: false }));
@@ -375,7 +367,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    // Chairperson is always considered an approver
     const approvers = Object.entries(gameState.memberProfiles)
         .filter(([uid, _]) => gameState.approvals[uid] || uid === gameState.chairpersonId)
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
@@ -385,19 +376,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .filter(([uid, _]) => !gameState.approvals[uid] && uid !== gameState.chairpersonId)
         .map(([_, profile]) => profile.displayName);
 
-    // Apply consensus penalty: -1 point for each board member not agreed
     const consensusPenalty = -nonApproversCount;
+    const totalScoreChange = (event.score || 0) + consensusPenalty;
 
     const historyEvent: TimelineEvent = {
         round: event.round || gameState.round, 
         ...event,
+        score: event.score || 0,
+        consensusPenalty,
+        totalScoreChange,
         approvers: event.approvers || approvers,
         nonApprovers: event.nonApprovers || nonApprovers
     } as TimelineEvent;
 
     updateDoc(sessionRef, {
         history: arrayUnion(historyEvent),
-        totalScore: gameState.totalScore + (event.score || 0) + consensusPenalty
+        totalScore: gameState.totalScore + totalScoreChange
     }).catch(async (e) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: sessionRef.path,
@@ -459,7 +453,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return;
     const sessionRef = doc(db, 'teams', gameState.teamId, 'gameSessions', gameState.gameSessionId);
     
-    // Chairperson is always considered an approver
     const approvers = Object.entries(gameState.memberProfiles)
         .filter(([uid, _]) => gameState.approvals[uid] || uid === gameState.chairpersonId)
         .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
@@ -469,7 +462,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         .filter(([uid, _]) => !gameState.approvals[uid] && uid !== gameState.chairpersonId)
         .map(([_, profile]) => profile.displayName);
 
-    // Apply consensus penalty: -1 point for each board member not agreed
     const consensusPenalty = -nonApproversCount;
 
     const setupEvent: TimelineEvent = {
@@ -477,6 +469,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         title: "Inrichting Pensioenfonds",
         description: `Het bestuur heeft de fundamenten gelegd. Regeling: ${settings.financieleOpzet.regeling}, Ambitie: ${settings.financieleOpzet.pensioenAmbitie}, Renteafdekking: ${settings.financieleOpzet.beschermingsRendementPercentage}%. Ambitie: "${settings.financieleOpzet.ambitieTekst}"`,
         type: 'decision',
+        score: 0,
+        consensusPenalty,
+        totalScoreChange: consensusPenalty,
         approvers,
         nonApprovers
     };
@@ -583,7 +578,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     if (isGameOver) {
         updateData.status = 'GameOver';
-        updateData.finalScore = gameState.totalScore; // Score already updated by addHistoryEvent
+        updateData.finalScore = gameState.totalScore; 
         updateData.teamName = gameState.teamName;
         updateData.completedAt = serverTimestamp();
         updateData.currentRoundNumber = 16;
@@ -619,7 +614,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const nextRound = gameState.round === 14 ? 15 : gameState.round + 1;
     const newStrikes = gameState.regulatoryStrikes + 1;
     const isGameOver = newStrikes >= MAX_STRIKES;
-    const scoreChange = -10;
+    const baseScore = -10;
+    
+    const approvers = Object.entries(gameState.memberProfiles)
+        .filter(([uid, _]) => gameState.approvals[uid] || uid === gameState.chairpersonId)
+        .map(([uid, _]) => gameState.memberProfiles[uid]?.displayName || "Onbekend");
+    
+    const nonApproversCount = Object.keys(gameState.memberProfiles).length - approvers.length;
+    const consensusPenalty = -nonApproversCount;
+    const totalScoreChange = baseScore + consensusPenalty;
 
     const timeoutEvent: TimelineEvent = {
         round: gameState.round,
@@ -627,7 +630,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         description: `De AFM heeft een officiële aanwijzing gegeven omdat het bestuur niet binnen de gestelde tijd tot een besluit kon komen. Dit wordt gezien als een ernstig gebrek aan beheersing.`,
         type: 'regulatory',
         regulator: 'AFM',
-        score: scoreChange,
+        score: baseScore,
+        consensusPenalty,
+        totalScoreChange,
         question: "Geen besluit genomen binnen de tijd.",
         answer: "Geen antwoord gegeven.",
         isSatisfactory: false,
@@ -641,7 +646,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const updateData: any = {
         currentRoundNumber: nextRound,
         regulatoryStrikes: newStrikes,
-        totalScore: gameState.totalScore + scoreChange,
+        totalScore: gameState.totalScore + totalScoreChange,
         history: arrayUnion(timeoutEvent),
         lastRegulatoryEvaluation: { 
             isSatisfactory: false, 
@@ -656,7 +661,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     if (isGameOver) {
         updateData.status = 'GameOver';
-        updateData.finalScore = gameState.totalScore + scoreChange;
+        updateData.finalScore = gameState.totalScore + totalScoreChange;
         updateData.teamName = gameState.teamName;
         updateData.completedAt = serverTimestamp();
         updateData.currentRoundNumber = 16;
@@ -668,7 +673,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         operation: 'update'
       }));
     });
-  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.regulatoryStrikes, gameState.totalScore, gameState.teamName]);
+  }, [db, gameState.teamId, gameState.gameSessionId, gameState.round, gameState.regulatoryStrikes, gameState.totalScore, gameState.teamName, gameState.memberProfiles, gameState.approvals, gameState.chairpersonId]);
 
   const resetGame = useCallback(() => {
     localStorage.removeItem('pm_sessionId');
