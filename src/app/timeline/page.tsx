@@ -39,7 +39,8 @@ export default function TimelinePage() {
                     title: report?.title || decision?.title || (r === 1 ? "Inrichting van het Fonds" : `Maandoverzicht Ronde ${r}`),
                     totalScore: evaluations.reduce((acc, s) => acc + (s.score || 0), 0),
                     consensusPenalty: decision?.consensusPenalty,
-                    eventScore: decision?.score
+                    eventScore: decision?.score,
+                    totalScoreChange: decision?.totalScoreChange
                 });
             }
 
@@ -79,7 +80,8 @@ export default function TimelinePage() {
 
     const renderCard = (item: any) => {
         if (item.type === 'round') {
-            const totalChange = (item.eventScore || 0) + (item.consensusPenalty || 0);
+            const displayTotalChange = item.totalScoreChange !== undefined ? item.totalScoreChange : (item.eventScore || 0) + (item.consensusPenalty || 0);
+            
             return (
                 <Card 
                     className="w-full md:w-96 shrink-0 cursor-pointer transition-all hover:border-primary/50 shadow-sm flex flex-col h-full overflow-hidden"
@@ -88,29 +90,41 @@ export default function TimelinePage() {
                     <CardHeader className="pb-3 border-b bg-muted/10 shrink-0">
                         <div className="flex items-center justify-between">
                             <Badge variant="outline" className="font-bold text-[10px]">Ronde {item.round}</Badge>
-                            {totalChange !== 0 && (
+                            {(displayTotalChange !== 0 || item.round === 1) && (
                                 <Badge className={cn(
                                     "font-mono text-[10px]",
-                                    totalChange > 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
+                                    displayTotalChange >= 0 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
                                 )}>
-                                    {totalChange > 0 ? '+' : ''}{totalChange} ptn
+                                    {displayTotalChange > 0 ? '+' : ''}{displayTotalChange} ptn
                                 </Badge>
                             )}
                         </div>
                         <CardTitle className="text-sm pt-2 line-clamp-2 leading-tight font-bold">{item.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
-                        {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
-                            <div className="p-2 rounded bg-destructive/5 border border-destructive/10 space-y-1">
-                                <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
+                        {(item.consensusPenalty !== undefined && item.consensusPenalty !== 0) || (item.eventScore !== undefined && item.eventScore !== 0) ? (
+                            <div className="p-2 rounded bg-muted/30 border border-muted/20 space-y-1">
+                                <div className="flex items-center gap-1 text-[9px] font-black text-muted-foreground uppercase tracking-widest">
                                     <Calculator className="h-3 w-3" /> Scoreverloop
                                 </div>
-                                <div className="flex justify-between text-[10px] font-medium">
-                                    <span className="text-muted-foreground">Consensus Penalty:</span>
-                                    <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
+                                <div className="space-y-0.5">
+                                    {item.eventScore !== undefined && item.eventScore !== 0 && (
+                                        <div className="flex justify-between text-[10px] font-medium">
+                                            <span className="text-muted-foreground">Basis Score:</span>
+                                            <span className={cn("font-bold", item.eventScore > 0 ? "text-primary" : "text-destructive")}>
+                                                {item.eventScore > 0 ? '+' : ''}{item.eventScore} ptn
+                                            </span>
+                                        </div>
+                                    )}
+                                    {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
+                                        <div className="flex justify-between text-[10px] font-medium">
+                                            <span className="text-muted-foreground">Consensus Penalty:</span>
+                                            <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
-                        )}
+                        ) : null}
 
                         {item.report && (
                             <div className="space-y-1">
