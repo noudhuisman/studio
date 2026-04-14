@@ -159,11 +159,9 @@ export default function TimelinePage() {
                                                 <span className="font-bold text-foreground block mb-0.5">{ev.regulator}</span>
                                                 <span className="text-muted-foreground">{ev.description}</span>
                                             </div>
-                                            {ev.score !== 0 && (
-                                                <span className={cn("font-bold shrink-0", ev.score > 0 ? "text-primary" : "text-destructive")}>
-                                                    {ev.score > 0 ? '+' : ''}{ev.score}
-                                                </span>
-                                            )}
+                                            <span className={cn("font-bold shrink-0", ev.score >= 0 ? "text-primary" : "text-destructive")}>
+                                                {ev.score >= 0 ? '+' : ''}{ev.score}
+                                            </span>
                                         </div>
                                     ))}
                                 </div>
@@ -199,27 +197,27 @@ export default function TimelinePage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
-                    {(item.score !== 0 || (item.consensusPenalty !== undefined && item.consensusPenalty !== 0)) && (
-                        <div className="p-2 rounded bg-destructive/10 border border-destructive/20 space-y-1">
-                            <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
-                                <Calculator className="h-3 w-3" /> Scoreverloop
-                            </div>
-                            <div className="space-y-0.5">
-                                {item.score !== 0 && (
-                                    <div className="flex justify-between text-[10px] font-medium">
-                                        <span className="text-muted-foreground">Toezicht Oordeel:</span>
-                                        <span className="text-destructive font-bold">{item.score} ptn</span>
-                                    </div>
-                                )}
-                                {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
-                                    <div className="flex justify-between text-[10px] font-medium">
-                                        <span className="text-muted-foreground">Consensus Penalty:</span>
-                                        <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
-                                    </div>
-                                )}
-                            </div>
+                    <div className="p-2 rounded bg-destructive/10 border border-destructive/20 space-y-1">
+                        <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
+                            <Calculator className="h-3 w-3" /> Scoreverloop
                         </div>
-                    )}
+                        <div className="space-y-0.5">
+                            {item.score !== undefined && (
+                                <div className="flex justify-between text-[10px] font-medium">
+                                    <span className="text-muted-foreground">Toezicht Oordeel:</span>
+                                    <span className={cn("font-bold", item.score >= 0 ? "text-primary" : "text-destructive")}>
+                                        {item.score >= 0 ? '+' : ''}{item.score} ptn
+                                    </span>
+                                </div>
+                            )}
+                            {item.consensusPenalty !== undefined && item.consensusPenalty !== 0 && (
+                                <div className="flex justify-between text-[10px] font-medium">
+                                    <span className="text-muted-foreground">Consensus Penalty:</span>
+                                    <span className="text-destructive font-bold">{item.consensusPenalty} ptn</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
                     <div className="space-y-2">
                         <div className="flex items-center gap-1.5 text-[9px] font-black text-destructive uppercase tracking-widest">
