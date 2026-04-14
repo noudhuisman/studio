@@ -58,7 +58,8 @@ export default function TimelinePage() {
                     consensusPenalty: reg.consensusPenalty,
                     totalScoreChange: reg.totalScoreChange,
                     approvers: reg.approvers,
-                    historyIndex
+                    historyIndex,
+                    isSatisfactory: reg.isSatisfactory ?? (reg.score !== undefined && reg.score >= 0)
                 });
             });
         });
@@ -142,7 +143,7 @@ export default function TimelinePage() {
                                 </div>
                                 <div className="p-3 rounded-lg bg-primary/5 border-l-2 border-primary relative">
                                     <Quote className="absolute -top-1 -left-1 h-3 w-3 text-primary/20" />
-                                    <p className="text-[11px] font-semibold leading-relaxed italic text-foreground/90">"{item.decision.description}"</p>
+                                    <p className="text-[11px] font-semibold leading-relaxed italic text-foreground/90 font-semibold">"{item.decision.description}"</p>
                                 </div>
                             </div>
                         )}
@@ -172,16 +173,30 @@ export default function TimelinePage() {
             );
         }
 
+        // Intervention items (Regulatory)
+        const isSatisfactory = item.isSatisfactory;
+
         return (
             <Card 
-                className="w-full md:w-96 shrink-0 cursor-pointer transition-all border-destructive/30 hover:border-destructive shadow-sm flex flex-col h-full bg-destructive/5 overflow-hidden"
+                className={cn(
+                    "w-full md:w-96 shrink-0 cursor-pointer transition-all shadow-sm flex flex-col h-full overflow-hidden",
+                    isSatisfactory 
+                        ? "border-primary/30 hover:border-primary bg-primary/5" 
+                        : "border-destructive/30 hover:border-destructive bg-destructive/5"
+                )}
                 onClick={() => handleItemClick(item)}
             >
-                <CardHeader className="pb-3 border-b bg-destructive/10 shrink-0">
+                <CardHeader className={cn(
+                    "pb-3 border-b shrink-0",
+                    isSatisfactory ? "bg-primary/10" : "bg-destructive/10"
+                )}>
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Badge variant="destructive" className="font-bold text-[10px]">Interventie</Badge>
-                            <span className="text-[9px] font-black text-destructive/70 uppercase">RONDE {item.round}</span>
+                            <Badge variant={isSatisfactory ? "default" : "destructive"} className="font-bold text-[10px]">Interventie</Badge>
+                            <span className={cn(
+                                "text-[9px] font-black uppercase",
+                                isSatisfactory ? "text-primary/70" : "text-destructive/70"
+                            )}>RONDE {item.round}</span>
                         </div>
                         {item.totalScoreChange !== undefined && item.totalScoreChange !== 0 && (
                             <Badge className={cn(
@@ -192,13 +207,22 @@ export default function TimelinePage() {
                             </Badge>
                         )}
                     </div>
-                    <CardTitle className="text-sm pt-2 text-destructive flex items-center gap-2 font-bold">
+                    <CardTitle className={cn(
+                        "text-sm pt-2 flex items-center gap-2 font-bold",
+                        isSatisfactory ? "text-primary" : "text-destructive"
+                    )}>
                         <Landmark className="h-4 w-4" /> {item.regulator}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-4 flex-1 overflow-y-auto min-h-0 custom-scrollbar">
-                    <div className="p-2 rounded bg-destructive/10 border border-destructive/20 space-y-1">
-                        <div className="flex items-center gap-1 text-[9px] font-black text-destructive uppercase tracking-widest">
+                    <div className={cn(
+                        "p-2 rounded border space-y-1",
+                        isSatisfactory ? "bg-primary/10 border-primary/20" : "bg-destructive/10 border-destructive/20"
+                    )}>
+                        <div className={cn(
+                            "flex items-center gap-1 text-[9px] font-black uppercase tracking-widest",
+                            isSatisfactory ? "text-primary" : "text-destructive"
+                        )}>
                             <Calculator className="h-3 w-3" /> Scoreverloop
                         </div>
                         <div className="space-y-0.5">
@@ -220,19 +244,30 @@ export default function TimelinePage() {
                     </div>
 
                     <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 text-[9px] font-black text-destructive uppercase tracking-widest">
+                        <div className={cn(
+                            "flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest",
+                            isSatisfactory ? "text-primary" : "text-destructive"
+                        )}>
                             <ShieldCheck className="h-3 w-3" /> Beoordeling Toezicht
                         </div>
-                        <div className="p-3 rounded-lg bg-white/60 border border-destructive/20 text-[11px] leading-relaxed italic text-destructive/90 font-medium shadow-inner">
+                        <div className={cn(
+                            "p-3 rounded-lg border text-[11px] leading-relaxed italic font-medium shadow-inner",
+                            isSatisfactory 
+                                ? "bg-white/60 border-primary/20 text-primary/90" 
+                                : "bg-white/60 border-destructive/20 text-destructive/90"
+                        )}>
                             "{item.description}"
                         </div>
                     </div>
                     {item.approvers && item.approvers.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-destructive/10">
+                        <div className="space-y-2 pt-2 border-t border-muted">
                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Akkoord door:</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {item.approvers.map((name: string, i: number) => (
-                                    <Badge key={i} variant="outline" className="text-[9px] px-2 py-0 bg-white/50 border-destructive/20 text-destructive/80">{name}</Badge>
+                                    <Badge key={i} variant="outline" className={cn(
+                                        "text-[9px] px-2 py-0 bg-white/50",
+                                        isSatisfactory ? "border-primary/20 text-primary/80" : "border-destructive/20 text-destructive/80"
+                                    )}>{name}</Badge>
                                 ))}
                             </div>
                         </div>
