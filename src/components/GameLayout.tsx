@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from '@/components/ui/sidebar';
 import { useGame } from '@/contexts/GameContext';
-import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Clock, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle } from 'lucide-react';
+import { Bot, Play, Landmark, FileText, Hand, Drama, ShieldCheck, Star, Expand, Smile, Meh, Frown, History, MessageSquare, Clock, Timer, Users, Copy, UserCircle, LogOut, Crown, Settings, ShieldAlert, LayoutGrid, Award, ShieldOff, AlertCircle, Save, HelpCircle, AlertTriangle } from 'lucide-react';
 import { MAX_ROUNDS } from '@/lib/game-state';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import Link from 'next/link';
@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { GameInstructions } from './GameInstructions';
 
 export function GameLayout({ children, title, subtitle }: { children: React.ReactNode, title: string, subtitle: string }) {
-  const { gameState, setViewingRound, setViewingIntervention, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
+  const { gameState, setViewingRound, setViewingIntervention, logout, setChairperson, updateTeamName, setLocalHideRegulatory, setLocalHideCrisis, setTeam, setGameSession, failRoundByTimeout, leaveTeam } = useGame();
   const { toast } = useToast();
   const db = useFirestore();
   const router = useRouter();
@@ -104,7 +104,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   }, [teamSessions]);
 
   useEffect(() => {
-    if (gameState.timerMode !== 'none' && gameState.timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none') {
+    if (gameState.timerMode !== 'none' && gameState.timeLeft === 0 && (gameState.round >= 2 && gameState.round <= 14) && !gameState.viewingRound && !gameState.viewingInterventionIndex && gameState.transitionStep === 'none' && (!gameState.localHideCrisis || gameState.round !== 7)) {
         if (gameState.user?.uid === gameState.chairpersonId) {
             failRoundByTimeout();
             toast({
@@ -114,7 +114,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
             });
         }
     }
-  }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast, gameState.timerMode]);
+  }, [gameState.timeLeft, gameState.round, gameState.user, gameState.chairpersonId, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, failRoundByTimeout, toast, gameState.timerMode, gameState.localHideCrisis]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -189,6 +189,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   };
 
   const hasActiveRegulatory = !!(gameState.activeRegulatoryQuestion || gameState.lastRegulatoryEvaluation);
+  const isCrisisActive = gameState.round === 7;
 
   const flatTimeline = React.useMemo(() => {
     const items: any[] = [];
@@ -283,7 +284,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                             <div className="relative cursor-help">
                                 <UserCircle className={cn(
                                     "h-5 w-5 transition-all duration-300", 
-                                    gameState.approvals[uid] ? "text-primary opacity-100 scale-110" : "text-muted-foreground opacity-40"
+                                    (gameState.approvals[uid] || uid === gameState.chairpersonId) ? "text-primary opacity-100 scale-110" : "text-muted-foreground opacity-40"
                                 )} />
                                 {uid === gameState.chairpersonId && (
                                     <div className="absolute -top-1.5 -right-1.5 bg-background rounded-full p-0.5 shadow-sm border border-amber-200">
@@ -295,8 +296,8 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                         <TooltipContent side="bottom" className="text-[10px] flex flex-col gap-0.5 py-1 px-2">
                             <span className="font-bold">{profile.displayName}</span>
                             <span className="text-[8px] opacity-70">{uid === gameState.chairpersonId ? "Voorzitter (VZ)" : "Bestuurslid"}</span>
-                            <span className={cn("text-[8px] font-medium", gameState.approvals[uid] ? "text-green-500" : "text-amber-500")}>
-                                {gameState.approvals[uid] ? "Akkoord gegeven" : "Nog niet akkoord"}
+                            <span className={cn("text-[8px] font-medium", (gameState.approvals[uid] || uid === gameState.chairpersonId) ? "text-green-500" : "text-amber-500")}>
+                                {(gameState.approvals[uid] || uid === gameState.chairpersonId) ? "Akkoord gegeven" : "Nog niet akkoord"}
                             </span>
                         </TooltipContent>
                     </Tooltip>
@@ -351,6 +352,14 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
                 <div className="p-2 group-data-[collapsible=icon]:hidden shrink-0">
                     <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-pulse text-[10px] h-8 font-bold" onClick={() => setLocalHideRegulatory(false)}>
                         <ShieldAlert className="h-3 w-3" /> Interventie
+                    </Button>
+                </div>
+            )}
+
+            {isCrisisActive && gameState.localHideCrisis && (
+                <div className="p-2 group-data-[collapsible=icon]:hidden shrink-0">
+                    <Button variant="destructive" size="sm" className="w-full flex items-center justify-center gap-2 animate-urgent-glow text-[10px] h-8 font-bold bg-red-600 hover:bg-red-700" onClick={() => setLocalHideCrisis(false)}>
+                        <AlertTriangle className="h-3 w-3" /> WERELDNIEUWS
                     </Button>
                 </div>
             )}

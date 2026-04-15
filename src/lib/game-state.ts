@@ -27,6 +27,7 @@ export const INITIAL_GAME_STATE: GameState = {
   memberProfiles: {},
   transitionStep: 'none',
   localHideRegulatory: false,
+  localHideCrisis: false,
   timeLeft: 300,
   isSyncing: true,
   viewingInterventionIndex: null,

@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserCheck, ShieldAlert } from 'lucide-react';
+import { History, ArrowRight, Info, Users, MessageCircle, Zap, TrendingUp, Landmark, Calculator, Star, Quote, Check, Sparkles, UserCheck, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
 import ConsensusControl from '../ConsensusControl';
@@ -147,7 +147,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
 }
 
 export default function MonthlyScreen() {
-    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingMonthlyDecision, setLocalHideRegulatory, setTransitionStep } = useGame();
+    const { gameState, addMonthlyReport, addHistoryEvent, advanceRound, openRegulatoryQuestion, addRoundScore, setViewingRound, updatePendingMonthlyDecision, setLocalHideRegulatory, setTransitionStep, setLocalHideCrisis } = useGame();
     const [scenario, setScenario] = useState<StoredMonthlyReport | null>(null);
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -251,15 +251,14 @@ export default function MonthlyScreen() {
     }
 
     useEffect(() => {
-        if (roundData && (scenario === null || scenario.round !== currentRound)) {
-            setScenario(roundData);
-            setIsLoading(false);
-        }
-    }, [roundData, currentRound, scenario]);
-
-    useEffect(() => {
         if (isReviewMode || roundData || isFetchingRef.current) return;
         if (gameState.user?.uid !== gameState.chairpersonId) return;
+        
+        // Don't fetch normal monthly scenario for round 7 (Crisis)
+        if (currentRound === 7) {
+            setIsLoading(false);
+            return;
+        }
 
         async function fetchScenario() {
             if (!gameState.fundSettings) {
@@ -450,7 +449,7 @@ export default function MonthlyScreen() {
         return undefined;
     }, [hasActiveRegulatory, gameState.scenarioMode, currentPredefinedDecision, gameState.pendingMonthlyDecision]);
 
-    if (isLoading && (!scenario || scenario.round !== currentRound)) {
+    if (isLoading && (!scenario || scenario.round !== currentRound) && currentRound !== 7) {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
             ? "De resultaten van uw besluit worden geanalyseerd..."
@@ -479,6 +478,66 @@ export default function MonthlyScreen() {
 
     if (error) {
         return <GameLayout title="Fout" subtitle="Er is iets misgegaan"><p className="text-destructive">{error}</p></GameLayout>
+    }
+
+    // Special view for Round 7 (Crisis) when Dashboard is hidden
+    if (currentRound === 7 && gameState.localHideCrisis && !isReviewMode) {
+        const prevReport = previousRoundData;
+        return (
+            <GameLayout title="Ronde 7: Crisis Dashboard" subtitle="Monitoring tijdens wereldwijde onrust">
+                <div className="space-y-6">
+                    <Alert variant="destructive" className="animate-urgent-glow bg-red-50 border-red-200">
+                        <AlertTriangle className="h-5 w-5 text-red-600" />
+                        <div className="flex justify-between items-center w-full">
+                            <div>
+                                <AlertTitle className="text-red-800 font-bold">CRISIS ACTIEF: INVASIE GROENLAND</AlertTitle>
+                                <AlertDescription className="text-red-700">De financiële markten zijn in vrije val. Het bestuur moet per direct reageren.</AlertDescription>
+                            </div>
+                            <Button size="sm" onClick={() => setLocalHideCrisis(false)} className="bg-red-600 hover:bg-red-700 text-white font-bold ml-4">
+                                Naar Crisisbesluit <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        </div>
+                    </Alert>
+
+                    {prevReport && (
+                        <div className="opacity-60 pointer-events-none">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <Card>
+                                    <CardHeader className="bg-muted/30">
+                                        <CardTitle className="text-base">Status per Eind Ronde 6</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="pt-4 space-y-4">
+                                        <div className="flex justify-between border-b pb-2">
+                                            <span className="text-sm">Totaal Vermogen</span>
+                                            <span className="font-bold">€{formatWholeNumber(prevReport.financialMetrics.totalPensionAssets)}M</span>
+                                        </div>
+                                        <div className="flex justify-between border-b pb-2">
+                                            <span className="text-sm">Sentiment Deelnemers</span>
+                                            <span className="font-bold">{prevReport.participantBehavior.generalSentiment}</span>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                                <Card>
+                                    <CardHeader className="bg-muted/30">
+                                        <CardTitle className="text-base">Vorige Marktontwikkeling</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="pt-4">
+                                        <p className="text-xs italic">"{prevReport.marketConditions.generalMarketDevelopments}"</p>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    )}
+                    
+                    <div className="p-8 text-center bg-muted/20 rounded-xl border-2 border-dashed">
+                        <p className="text-muted-foreground text-sm italic">
+                            De actuele cijfers voor Ronde 7 zijn op dit moment onvoorspelbaar door de crisis. 
+                            Keer terug naar het crisisscherm om de koers te bepalen.
+                        </p>
+                    </div>
+                </div>
+            </GameLayout>
+        );
     }
 
     if (!scenario || scenario.round !== currentRound) return null;

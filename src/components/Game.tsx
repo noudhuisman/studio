@@ -129,16 +129,19 @@ export default function Game() {
       return <RegulatoryScreen />;
     }
 
-    // PRIORITY 3: MAIN ROUND SCREENS
+    // PRIORITY 3: CRISIS (Round 7)
+    if (gameState.round === 7 && !gameState.localHideCrisis) {
+        return <CrisisScreen />;
+    }
+
+    // PRIORITY 4: MAIN ROUND SCREENS
     if (gameState.round === 0) {
       return <StartScreen />;
     }
     if (gameState.round === 1) {
       return <SetupScreen />;
     }
-    if (gameState.round === 7) {
-        return <CrisisScreen />;
-    }
+    // Round 7 when hidden falls through to MonthlyScreen logic below
     if (gameState.round >= 2 && gameState.round <= 13) {
       return <MonthlyScreen />;
     }

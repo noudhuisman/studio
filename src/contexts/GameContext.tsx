@@ -56,6 +56,7 @@ interface GameContextType {
   updatePendingMonthlyDecision: (decision: any) => void;
   toggleApproval: () => void;
   setLocalHideRegulatory: (hidden: boolean) => void;
+  setLocalHideCrisis: (hidden: boolean) => void;
   setTransitionStep: (step: TransitionStep) => void;
   failRoundByTimeout: () => void;
   leaveTeam: () => Promise<void>;
@@ -99,7 +100,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         !gameState.viewingRound && 
         gameState.viewingInterventionIndex === null &&
         gameState.transitionStep === 'none' &&
-        gameState.gameSessionId !== null;
+        gameState.gameSessionId !== null &&
+        (!gameState.localHideCrisis || gameState.round !== 7);
 
     if (shouldTimerRun) {
       if (!timerRef.current) {
@@ -137,7 +139,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         timerRef.current = null;
       }
     };
-  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins, gameState.timerMode]);
+  }, [gameState.round, gameState.viewingRound, gameState.viewingInterventionIndex, gameState.transitionStep, gameState.gameSessionId, gameState.defaultTimerMins, gameState.timerMode, gameState.localHideCrisis]);
 
   useEffect(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) {
@@ -162,13 +164,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             const newEvalStr = JSON.stringify(data.lastRegulatoryEvaluation);
             const evalChanged = oldEvalStr !== newEvalStr;
             
-            let nextHide = prev.localHideRegulatory;
+            let nextHideReg = prev.localHideRegulatory;
             
             if (questionTextChanged && data.activeRegulatoryQuestion) {
-                nextHide = true;
+                nextHideReg = true;
             } 
             else if (evalChanged || (questionTextChanged && !data.activeRegulatoryQuestion)) {
-                nextHide = false;
+                nextHideReg = false;
+            }
+
+            // Reset hide crisis when moving into or out of round 7
+            let nextHideCrisis = prev.localHideCrisis;
+            if (data.currentRoundNumber === 7 && prev.round !== 7) {
+                nextHideCrisis = false;
             }
 
             return {
@@ -188,7 +196,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
               lastRegulatoryEvaluation: data.lastRegulatoryEvaluation || null,
               transitionStep: data.transitionStep || 'none',
               lastRoundCompletedAt: data.lastRoundCompletedAt || null,
-              localHideRegulatory: nextHide,
+              localHideRegulatory: nextHideReg,
+              localHideCrisis: nextHideCrisis,
               isSyncing: false
             };
           });
@@ -745,6 +754,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setGameState(prev => ({ ...prev, localHideRegulatory: hidden }));
   }, []);
 
+  const setLocalHideCrisis = useCallback((hidden: boolean) => {
+    setGameState(prev => ({ ...prev, localHideCrisis: hidden }));
+  }, []);
+
   const value = useMemo(() => ({
     gameState,
     startGame,
@@ -770,6 +783,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingMonthlyDecision,
     toggleApproval,
     setLocalHideRegulatory,
+    setLocalHideCrisis,
     setTransitionStep,
     failRoundByTimeout,
     leaveTeam
@@ -798,6 +812,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     updatePendingMonthlyDecision,
     toggleApproval,
     setLocalHideRegulatory,
+    setLocalHideCrisis,
     setTransitionStep,
     failRoundByTimeout,
     leaveTeam

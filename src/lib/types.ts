@@ -114,6 +114,7 @@ export type GameState = {
   lastRoundCompletedAt: any;
   // Local (non-synced) UI state
   localHideRegulatory: boolean;
+  localHideCrisis: boolean;
   timeLeft: number;
   isSyncing: boolean;
 };

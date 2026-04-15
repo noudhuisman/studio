@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -5,10 +6,11 @@ import { useGame } from '@/contexts/GameContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
-import { AlertTriangle, Check } from 'lucide-react';
+import { AlertTriangle, Check, LayoutGrid, ArrowLeft } from 'lucide-react';
 import { Checkbox } from '../ui/checkbox';
 import ConsensusControl from '../ConsensusControl';
 import { cn } from '@/lib/utils';
+import { GameLayout } from '../GameLayout';
 
 const crisisDecisionOptions = [
     {
@@ -46,7 +48,7 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export default function CrisisScreen() {
-    const { addHistoryEvent, advanceRound, updatePendingDecision, gameState } = useGame();
+    const { addHistoryEvent, advanceRound, updatePendingDecision, gameState, setLocalHideCrisis } = useGame();
     const [shuffledOptions, setShuffledOptions] = useState<any[]>([]);
 
     useEffect(() => {
@@ -103,24 +105,32 @@ export default function CrisisScreen() {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-svh bg-background p-2 md:p-4 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto py-12">
-            <div className="w-full max-w-3xl space-y-6">
-                <Card className="border-destructive border-2 animate-urgent-glow shadow-xl">
+        <GameLayout title="Ronde 7: WERELDNIEUWS" subtitle="Trump valt Groenland binnen">
+            <div className="flex flex-col items-center py-4 md:py-6 gap-6 animate-in fade-in zoom-in-95 duration-500 max-w-4xl mx-auto">
+                <Card className="border-destructive border-2 animate-urgent-glow shadow-xl w-full">
                     <CardHeader className="bg-destructive/5 py-4">
                         <div className="flex items-start gap-4">
                             <AlertTriangle className="h-10 w-10 text-destructive mt-1 animate-pulse shrink-0" />
-                            <div>
-                                <CardTitle className="text-lg md:text-xl font-bold text-destructive">WERELDNIEUWS: CRISIS!</CardTitle>
-                                <CardDescription className="text-foreground font-medium text-[13px] md:text-sm">Trump valt Groenland binnen. De beurzen reageren extreem negatief en er heerst grote onrust onder deelnemers.</CardDescription>
+                            <div className="flex-1">
+                                <div className="flex justify-between items-start gap-4">
+                                    <CardTitle className="text-lg md:text-xl font-bold text-destructive">CRISIS OP DE WERELDMARKT</CardTitle>
+                                    <Button variant="outline" size="sm" onClick={() => setLocalHideCrisis(true)} className="shrink-0 h-7 text-[10px] border-destructive/20 text-destructive hover:bg-destructive/5">
+                                        <ArrowLeft className="mr-1 h-3 w-3" /> Dashboard
+                                    </Button>
+                                </div>
+                                <CardDescription className="text-foreground font-medium text-[13px] md:text-sm mt-1">De beurzen reageren extreem negatief en er heerst grote onrust onder de koekebakkers.</CardDescription>
                             </div>
                         </div>
                     </CardHeader>
                     <CardContent className="pt-4">
-                        <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">De financiële markten zijn in chaos. Aandelen kelderen wereldwijd. Deelnemers en werkgevers zijn in paniek en bellen massaal naar het fonds. De media richt zijn pijlen op de pensioensector. Als bestuur moet u per direct een ad-hocbesluit nemen over de communicatiestrategie.</p>
+                        <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">
+                            De financiële markten zijn in chaos. Aandelen kelderen wereldwijd. Deelnemers en werkgevers zijn in paniek en bellen massaal naar het fonds. 
+                            Als bestuur moet u per direct een ad-hocbesluit nemen over de communicatiestrategie om het vertrouwen te behouden.
+                        </p>
                     </CardContent>
                 </Card>
 
-                <div>
+                <div className="w-full">
                     <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 px-1">Uw Gezamenlijke Ad-Hoc Besluit</h3>
                     <Card className="shadow-lg border-2 border-primary/10">
                         <CardHeader className="bg-muted/30 border-b py-3 md:py-4">
@@ -181,6 +191,6 @@ export default function CrisisScreen() {
                     </Card>
                 </div>
             </div>
-        </div>
+        </GameLayout>
     )
 }
