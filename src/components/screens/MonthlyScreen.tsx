@@ -54,20 +54,20 @@ const FEEDBACK_POOLS = {
             "Er heerst onbegrip en frustratie in de bakkerijen. Men vindt de summiere informatievoorziening 'mager' en heeft het gevoel dat het bestuur liever zwijgt.",
             "De afwachtende houding van het bestuur wordt op het forum geïnterpreteerd als onzekerheid of desinteresse in de zorgen van de koekebakkers.",
             "Deelnemers voelen zich aan hun lot overgelaten in deze onzekere markt. 'Horen we nog wat van ons bestuur?' is een veelgehoorde kreet in de pauzeruimtes.",
-            "De radiostilte zorgt for een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en geruchten, wat het vertrouwen geen goed doet."
+            "De radiostilte zorgt voor een gevaarlijk vacuüm dat nu wordt ingevuld door speculaties en geruchten, wat het vertrouwen geen goed doet."
         ]
     },
     neutral: {
         participants: [
-            "De gekozen communicatie heeft gezorgd for een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
+            "De gekozen communicatie heeft gezorgd voor een basisniveau van rust, al blijven er bij de meer betrokken koekebakkers nog wel wat kritische vragen hangen.",
             "Deelnemers hebben de informatie ontvangen en geaccepteerd, maar de echte betrokkenheid bij het fonds blijft op dit moment nog wat achter.",
-            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend, maar het dekt de lading for de meeste koekebakkers op dit moment.",
+            "Een degelijke en zakelijke reactie van het bestuur. Het is niet verrassend, maar het dekt de lading voor de meeste koekebakkers op dit moment.",
             "Men is gematigd tevreden. De verstrekte informatie is technisch correct en duidelijk, maar mist soms de persoonlijke 'touch'."
         ]
     },
     overkill: {
         participants: [
-            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik want gewoon bakken,' klinkt het.",
+            "Deelnemers klagen over een 'informatie-overload'. Men krijgt zo veel mailtjes en updates dat het overzicht volledig verloren gaat. 'Ik wil gewoon bakken,' klinkt het.",
             "Er ontstaat irritatie in de bakkerijen. De koekebakkers vinden de constante stroom aan video's en webinars overdreven en vragen zich af wat dit allemaal kost.",
             "De overdaad aan communicatie werkt averechts: mensen raken in de war door de vele details en de roep om eenvoud groeit.",
             "Het bestuur lijkt door te schieten in transparantie. De achterban ervaart de constante updates als paniekerig, wat het vertrouwen juist schaadt."
@@ -103,7 +103,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const decisionLower = prevDecision.toLowerCase();
     
     const isProactive = decisionLower.includes('proactief') || decisionLower.includes('webinar') || decisionLower.includes('video') || decisionLower.includes('dialoog') || decisionLower.includes('focusgroep') || decisionLower.includes('campagne') || decisionLower.includes('mailing op maat') || decisionLower.includes('rekentool') || decisionLower.includes('bijeenkomsten') || decisionLower.includes('podcast') || decisionLower.includes('infolijn');
-    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('minimum') || decisionLower.includes('beperken') || decisionLower.includes('geen actie') || decisionLower.includes('beheerst blijven');
+    const isMinimal = decisionLower.includes('niets doen') || decisionLower.includes('kort bericht') || decisionLower.includes('geen commentaar') || decisionLower.includes('stilzwijgend') || decisionLower.includes('status quo') || decisionLower.includes('standaard proces') || decisionLower.includes('beperken') || decisionLower.includes('geen actie') || decisionLower.includes('beheerst blijven');
     
     const optionCount = prevDecision.split('; ').length;
     const highImpactKeywords = ['webinar', 'video', 'campagne', 'bijeenkomsten', 'podcast', 'audit'].filter(k => decisionLower.includes(k));
@@ -124,7 +124,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
     const index = round % pool.length;
 
     if (poolType === 'overkill') {
-        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de hoge kosten for deze brede inzet drukken zwaar op de efficiency-normen van DNB.`;
+        scenario.participantBehavior.communicationImpact = `Het bestuur schiet door in haar zendingsdrang. Deelnemers ervaren een overload aan informatie en de hoge kosten voor deze brede inzet drukken zwaar op de efficiency-normen van DNB.`;
         scenario.afmScore = -2;
         scenario.dnbScore = -4;
     } else if (poolType === 'proactive') {
@@ -136,7 +136,7 @@ function enhanceScenarioWithDynamicFeedback(scenario: GenerateMonthlyScenarioOut
         scenario.afmScore = -4;
         scenario.dnbScore = -2;
     } else {
-        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd for een basisniveau van rust in de bakkerijen, maar de echte betrokkenheid bij het fonds blijft nog wat achter.`;
+        scenario.participantBehavior.communicationImpact = `De gekozen communicatie heeft gezorgd voor een basisniveau van rust in de bakkerijen, maar de echte betrokkenheid bij het fonds blijft nog wat achter.`;
         scenario.afmScore = 1;
         scenario.dnbScore = 1;
     }
@@ -194,13 +194,27 @@ export default function MonthlyScreen() {
         });
     }, [transitionStep, currentRound]);
 
+    // Update scenario and isLoading based on context data (roundData)
     useEffect(() => {
-        if (lastSeenRoundRef.current !== currentRound && !isReviewMode) {
-            setScenario(null);
+        if (roundData) {
+            setScenario(roundData);
+            setIsLoading(false);
+        } else if (!isReviewMode && currentRound !== 7) {
             setIsLoading(true);
+        } else if (currentRound === 7) {
+            setIsLoading(false);
+        }
+    }, [roundData, currentRound, isReviewMode]);
+
+    useEffect(() => {
+        if (lastSeenRoundRef.current !== currentRound && !isReviewMode && currentRound !== 7) {
+            if (!roundData) {
+                setScenario(null);
+                setIsLoading(true);
+            }
             lastSeenRoundRef.current = currentRound;
         }
-    }, [currentRound, isReviewMode]);
+    }, [currentRound, isReviewMode, roundData]);
 
     const currentPredefinedDecision = useMemo(() => {
         if (gameState.scenarioMode === 'Predefined' && typeof gameState.pendingMonthlyDecision === 'object' && gameState.pendingMonthlyDecision !== null) {
@@ -252,13 +266,15 @@ export default function MonthlyScreen() {
 
     useEffect(() => {
         if (isReviewMode || roundData || isFetchingRef.current) return;
-        if (gameState.user?.uid !== gameState.chairpersonId) return;
         
         // Don't fetch normal monthly scenario for round 7 (Crisis)
         if (currentRound === 7) {
             setIsLoading(false);
             return;
         }
+
+        // Only Chairperson fetches the scenario to avoid conflicts
+        if (gameState.user?.uid !== gameState.chairpersonId) return;
 
         async function fetchScenario() {
             if (!gameState.fundSettings) {
@@ -449,11 +465,14 @@ export default function MonthlyScreen() {
         return undefined;
     }, [hasActiveRegulatory, gameState.scenarioMode, currentPredefinedDecision, gameState.pendingMonthlyDecision]);
 
-    if (isLoading && (!scenario || scenario.round !== currentRound) && currentRound !== 7) {
+    // Use currentRound in the check to ensure we are showing a loader for the CORRECT round
+    const isActuallyLoading = (isLoading || !scenario || scenario.round !== currentRound) && currentRound !== 7 && !isReviewMode;
+
+    if (isActuallyLoading) {
         const loadingTitle = currentRound > 2 ? "Terugblik" : "Nieuwe Maand";
         const loadingText = currentRound > 2 
             ? "De resultaten van uw besluit worden geanalyseerd..."
-            : "De situatie for deze maand wordt voorbereid...";
+            : "De situatie voor deze maand wordt voorbereid...";
 
         return (
             <GameLayout title={`Ronde ${currentRound}: ${loadingTitle}`} subtitle="Moment geduld...">
@@ -603,7 +622,7 @@ export default function MonthlyScreen() {
                                 <div className="flex justify-between items-center text-sm p-2 rounded bg-amber-50 border border-amber-100">
                                     <div className="flex flex-col">
                                         <span className="font-medium text-amber-800">Consensus Penalty</span>
-                                        <span className="text-[10px] text-amber-600 italic">-1 punt per lid dat niet op 'Akkoord' stond</span>
+                                        <span className="text-[9px] text-amber-600 italic">-1 punt per lid dat niet op 'Akkoord' stond</span>
                                     </div>
                                     <span className="font-bold text-amber-700">{prevScoreBreakdown.consensusPenalty}</span>
                                 </div>
@@ -853,7 +872,7 @@ export default function MonthlyScreen() {
                         <CardHeader className="py-3 md:py-4">
                             <CardTitle className="text-base font-semibold">Communicatie Actieplan</CardTitle>
                             <CardDescription className="text-sm">
-                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u for deze maand?"}
+                                {isReviewMode ? "Dit is wat u in deze ronde heeft besloten." : "Welke strategische keuze maakt u voor deze maand?"}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pb-4">
