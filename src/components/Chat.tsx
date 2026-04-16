@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -8,17 +9,37 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, Send, X, ThumbsUp } from 'lucide-react';
+import { MessageSquare, Send, X, ThumbsUp, Bell, BellOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Chat({ onClose }: { onClose?: () => void }) {
   const { gameState } = useGame();
   const db = useFirestore();
+  const { toast } = useToast();
   const [messageInput, setMessageInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
+
+  useEffect(() => {
+    if (!("Notification" in window)) {
+      setNotifPermission('unsupported');
+    } else {
+      setNotifPermission(Notification.permission);
+    }
+  }, []);
+
+  const handleRequestPermission = async () => {
+    if (!("Notification" in window)) return;
+    const permission = await Notification.requestPermission();
+    setNotifPermission(permission);
+    if (permission === 'granted') {
+      toast({ title: "Meldingen ingeschakeld", description: "Je ontvangt nu meldingen bij nieuwe berichten." });
+    }
+  };
 
   const chatRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId || !gameState.gameSessionId) return null;
@@ -92,11 +113,24 @@ export default function Chat({ onClose }: { onClose?: () => void }) {
           <MessageSquare className="h-5 w-5 text-primary" />
           <CardTitle className="text-base">Team Chat</CardTitle>
         </div>
-        {onClose && (
-          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
-            <X className="h-4 w-4" />
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {notifPermission !== 'unsupported' && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={handleRequestPermission} 
+              className={cn("h-8 w-8", notifPermission === 'granted' ? "text-primary" : "text-muted-foreground")}
+              title={notifPermission === 'granted' ? "Meldingen staan aan" : "Meldingen inschakelen"}
+            >
+              {notifPermission === 'granted' ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+            </Button>
+          )}
+          {onClose && (
+            <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden p-0 flex flex-col relative">
         <ScrollArea className="flex-1">

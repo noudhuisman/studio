@@ -35,6 +35,7 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
   
   const [canShowSidebarIntervention, setCanShowSidebarIntervention] = useState(false);
   const lastQuestionRef = useRef<string | null>(null);
+  const lastNotifiedMsgId = useRef<string | null>(null);
 
   useEffect(() => {
     if (gameState.teamName) {
@@ -79,13 +80,27 @@ export function GameLayout({ children, title, subtitle }: { children: React.Reac
         localStorage.setItem(`lastReadChat_${gameState.gameSessionId}`, time.toString());
       }
     } else if (latestMsg && latestMsg.length > 0) {
+      const msg = latestMsg[0];
+      const isFromOthers = msg.senderId !== gameState.user?.uid;
+      const msgTime = msg.timestamp?.toMillis?.() || 0;
       const lastRead = parseInt(localStorage.getItem(`lastReadChat_${gameState.gameSessionId}`) || "0");
-      const msgTime = latestMsg[0].timestamp?.toMillis?.() || 0;
-      if (msgTime > lastRead && latestMsg[0].senderId !== gameState.user?.uid) {
+
+      if (msgTime > lastRead && isFromOthers) {
         setHasUnread(true);
+
+        // Browser Notification Logic
+        if (msg.id !== lastNotifiedMsgId.current) {
+          lastNotifiedMsgId.current = msg.id;
+          
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(`Nieuw bericht in ${gameState.teamName}`, {
+              body: `${msg.senderName}: ${msg.content}`,
+            });
+          }
+        }
       }
     }
-  }, [latestMsg, showChat, gameState.gameSessionId, gameState.user?.uid]);
+  }, [latestMsg, showChat, gameState.gameSessionId, gameState.user?.uid, gameState.teamName]);
 
   const sessionsColRef = useMemoFirebase(() => {
     if (!db || !gameState.teamId) return null;
